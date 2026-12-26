@@ -1,6 +1,8 @@
 # SLUG V2  -  native compiler release
 SLUG (Symbolic Low-Overhead Unified Grammar) is a compact compiled language with dense syntax, deterministic ambiguity resolution and native x86-64 machine-code generation.
 
+[Installation guide](INSTALL.md) · [Documentation master](DOCUMENTATION_MASTER.md) · [Repository home](../README.md)
+
 ## Download and use
 Download the appropriate platform ZIP from the GitHub Releases page, extract it, and follow its README.
 For a minimal program, write `co[42];` to hello.slg; the native compiler takes input and output paths as its two arguments. There is no Python, Node, C compiler or LLVM runtime dependency for these native compiler executables.
