@@ -1,0 +1,4 @@
+>'n2_parser.slg':PA
+>'local_pack.slg':LP
+>'@std/sys':SY
+a:=SY.av[];r:=PA.pa[a[0]];r=LP.pk[r];co[ln[r[0][0]]];

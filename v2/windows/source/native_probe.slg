@@ -1,0 +1,18 @@
+##! First SLUG V2 native-backend probe.
+##! Generates a complete ELF64 executable directly from SLUG data structures.
+>'x86_64.slg':XA
+>'elf64.slg':EL
+>'@std/fs':FS
+>'@std/sys':SY
+
+##! argv: <output> [exit-code]
+a:=SY.av[];
+?ln[a]<1 { er 'usage: native_probe <output> [exit-code]'; }
+o:=a[0];x:=42;
+?ln[a]>1 { x=@i|a[1]|; }
+?x<0 { er 'exit code must be nonnegative'; }
+?x>255 { er 'exit code must be <=255'; }
+c:=XA.ex[x];
+e:=EL.ex[c];
+FS.fw[o,e];
+co[ln[e]];

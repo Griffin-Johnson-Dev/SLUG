@@ -1,0 +1,46 @@
+##! Windows x86-64 hosted validation backend for SLUG V2.
+##! Emits a tiny Win64 entry body that uses stable Kernel32 imports.
+##! The PE writer resolves the RIP-relative message/IAT fixups.
+>'bytebuf.slg':BT
+
+##! Return [code,msg-fixup,getstd-fixup,writefile-fixup,exitprocess-fixup].
+##! Entry stack follows Win64 ABI. 56 bytes gives 32-byte shadow space,
+##! one stack argument, one qword scratch result, and correct call alignment.
+~ot s {
+    d:=by[s];n:=ln[d];?n>4294967295${er'V2 Windows stdout payload exceeds DWORD length';}
+    b:=BT.nb[];
+
+    ## sub rsp,56
+    BT.ab[b,72];BT.ab[b,131];BT.ab[b,236];BT.ab[b,56];
+
+    ## GetStdHandle(STD_OUTPUT_HANDLE=-11)
+    BT.ab[b,185];BT.le[b,4294967285$,4];
+    BT.ab[b,255];BT.ab[b,21];g:=ln[b];BT.zr[b,4];
+
+    ## WriteFile(handle,msg,len,&written,NULL)
+    BT.ab[b,72];BT.ab[b,137];BT.ab[b,193];                  ## mov rcx,rax
+    BT.ab[b,72];BT.ab[b,141];BT.ab[b,21];m:=ln[b];BT.zr[b,4]; ## lea rdx,[rip+msg]
+    BT.ab[b,65];BT.ab[b,184];BT.le[b,n,4];                 ## mov r8d,len
+    BT.ab[b,76];BT.ab[b,141];BT.ab[b,76];BT.ab[b,36];BT.ab[b,40]; ## lea r9,[rsp+40]
+    BT.ab[b,72];BT.ab[b,199];BT.ab[b,68];BT.ab[b,36];BT.ab[b,32];BT.le[b,0,4]; ## arg5=NULL
+    BT.ab[b,255];BT.ab[b,21];w:=ln[b];BT.zr[b,4];
+
+    ## ExitProcess(0)
+    BT.ab[b,49];BT.ab[b,201];
+    BT.ab[b,255];BT.ab[b,21];e:=ln[b];BT.zr[b,4];
+
+    ## Defensive return if a test oracle supplies a returning ExitProcess stub.
+    BT.ab[b,72];BT.ab[b,131];BT.ab[b,196];BT.ab[b,56];BT.ab[b,195];
+    rv [b,m,g,w,e];
+}
+
+##! General Win64 hosted-call helpers used by the N2 Windows lowering.
+~su b n {BT.ab[b,72];BT.ab[b,131];BT.ab[b,236];BT.ab[b,n];rv b;}
+~au b n {BT.ab[b,72];BT.ab[b,131];BT.ab[b,196];BT.ab[b,n];rv b;}
+~ip b {BT.ab[b,255];BT.ab[b,21];p:=ln[b];BT.zr[b,4];rv p;}
+~gh b {BT.ab[b,185];BT.le[b,4294967285$,4];rv b;}
+~ge b {BT.ab[b,185];BT.le[b,4294967284$,4];rv b;}
+~li b n {BT.ab[b,65];BT.ab[b,184];BT.le[b,n,4];rv b;}
+~lj b {BT.ab[b,76];BT.ab[b,141];BT.ab[b,76];BT.ab[b,36];BT.ab[b,40];rv b;}
+~zn b {BT.ab[b,72];BT.ab[b,199];BT.ab[b,68];BT.ab[b,36];BT.ab[b,32];BT.le[b,0,4];rv b;}
+~zc b {BT.ab[b,49];BT.ab[b,201];rv b;}

@@ -1,0 +1,1699 @@
+>'bootstrap_null.slg':BN
++:_kb_:=0;
+##! SLUG V2 N2 lowering from compact target-independent IR to x86-64 bytes.
+>'bytebuf.slg':BT
+>'x86_64.slg':XA
+>'local_pack.slg':LP
+>'@std/list':LI
+
+##! C41 cross-bootstrap dynamic-map shims for the internal function-address map.
+##! V1.0.2 uses native m[k] semantics; deterministic native bundles rewrite
+##! these two bodies to explicit mg/mu intrinsics.
+~gm m k {x:=mg[m,k];rv x;}
+~sm m k v {mu[m,k,v];rv 0;}
+
+##! simple operand -> rax
+~xv b o {
+    ?o[0]==1{XA.ra[b,o[1]];rv b;}
+    ?o[0]==2{XA.lr[b,o[1]];rv b;}
+    ?o[0]==64{XA.lr[b,o[1]];rv b;}
+    ?o[0]==7{XA.gl[b,o[1]];rv b;}
+    er'N3 invalid simple operand';
+}
+
+##! simple operand -> rcx
+~xq b o {
+    ?o[0]==1{XA.rc[b,o[1]];rv b;}
+    ?o[0]==2{XA.lc[b,o[1]];rv b;}
+    ?o[0]==64{XA.lc[b,o[1]];rv b;}
+    ?o[0]==7{XA.gl[b,o[1]];XA.cr[b];rv b;}
+    er'N3 invalid simple operand';
+}
+
+##! simple operand -> UEFI integer argument register (1=rcx,2=rdx,3=r8,4=r9,5=r10)
+~xa b o k {
+    ?k==1{xq[b,o];rv b;}
+    if ?o[0]==1{
+        ?k==2{XA.di[b,o[1]];rv b;}?k==3{XA.ai[b,o[1]];rv b;}?k==4{XA.bi[b,o[1]];rv b;}?k==5{XA.ki[b,o[1]];rv b;}
+    }
+    ei ?o[0]==2{
+        ?k==2{XA.dl[b,o[1]];rv b;}?k==3{XA.tl[b,o[1]];rv b;}?k==4{XA.nl[b,o[1]];rv b;}?k==5{XA.kl[b,o[1]];rv b;}
+    }
+    er'N6 invalid target argument operand';
+}
+
+##! C15 full expression arguments. Evaluate left-to-right into aligned scratch.
+##! <=4 retains the original 32-byte path byte-for-byte. 5..7 use a private
+##! 64-byte block: first four are loaded into registers and the tail remains
+##! addressable by the callee until the call returns.
+~ia b a y f v h {
+    i:=0;n:=ln[a];?n>7{er'C15 internal call arity exceeds seven';}?ln[y]!=n{er'C60-I5 internal kind-lane arity mismatch';}
+    XA.ua[b,112];
+    wl ?i<n {xe[b,a[i],f,v,h];XA.as[b,i];q:=y[i];if ?ln[q]==1{_qk_@i:=q[0];if ?_qk_>0{if ?_qk_!=11{XA.ki[b,_qk_];}ee{_e_:=a[i];?ln[_e_]==1{_t_:=_e_[0];?_t_[0]==2{XA.kl[b,_kb_ _t_[1] +];}}}}}XA.ak[b,i];i=i 1 +;}
+    i=0;w:=n;?w>4{w=4;}wl ?i<w {XA.ag[b,i,i 1 +];i=i 1 +;}rv b;
+}
+##! Release the C60-I5 payload+kind caller scratch after the call returns.
+~iu b n {XA.ru[b,112];rv b;}
+
+##! R2 compact list literal lowering. Stable header; inline backing buffer sized at least four qwords.
+~xl b a {
+    n:=ln[a];c:=n;?c<4{c=4;}XA.ra[b,c];XA.nw[b];XA.cr[b];_lk_:=1;_li_:=0;?n==0{_lk_=0;}wl ?_li_<n{?a[_li_][0]!=1{_lk_=0;bl;}_li_=_li_ 1 +;}?_lk_==1{XA.lh[b,1];}i:=0;
+    wl ?i<n {xv[b,a[i]];XA.le[b,i];i=i 1 +;}XA.lf[b,n];rv b;
+}
+
+##! C22 general-expression list literal. Evaluate elements left-to-right onto the
+##! machine stack, allocate the outer list, then install values in reverse pop order.
+##! The original xl path remains untouched for simple R2 literals.
+~xj b a y z f v h {
+    n:=ln[a];
+    if ?z==0{_unknown_:=0;_i_:=0;wl ?_i_<n{?y[_i_]==0{_unknown_=1;bl;}_i_=_i_ 1 +;}?_unknown_==1{z=1;}}
+    if ?z==0{
+        _hk_:=0;if ?n>0{_hk_=y[0];if ?_hk_>0{j:=1;wl ?j<n{?y[j]!=_hk_{_hk_=0;bl;}j=j 1 +;}?_hk_>15{_hk_=0;}}}
+        if ?_hk_==0{_hi_:=1;_hj_:=0;?n==0{_hi_=0;}wl ?_hj_<n{?_hi_==0{bl;}_he_:=a[_hj_];?ln[_he_]!=1{_hi_=0;bl;}_ht_:=_he_[0];?_ht_[0]!=1{_hi_=0;bl;}_hj_=_hj_ 1 +;}?_hi_==1{_hk_=1;}}
+        if ?_hk_==0{_hi_:=1;_hj_:=0;?n==0{_hi_=0;}wl ?_hj_<n{?_hi_==0{bl;}_he_:=a[_hj_];?ln[_he_]!=1{_hi_=0;bl;}_ht_:=_he_[0];?_ht_[0]!=1{_hi_=0;bl;}_hj_=_hj_ 1 +;}?_hi_==1{_hk_=1;}}
+        i:=0;wl ?i<n {xe[b,a[i],f,v,h];XA.pa[b];i=i 1 +;}
+        c:=n;?c<4{c=4;}XA.ra[b,c];XA.nw[b];XA.cr[b];?_hk_>0{XA.lh[b,_hk_];}i=n;
+        if ?n<=16{wl ?i>0 {i=i 1 -;XA.px[b];XA.le[b,i];}XA.lf[b,n];XA.ki[b,3];rv b;}
+        wl ?i>0 {i=i 1 -;XA.px[b];XA.di[b,i];XA.ls[b];}XA.lf[b,n];XA.ki[b,3];rv b;
+    }
+    i:=0;wl ?i<n {xe[b,a[i],f,v,h];q:=y[i];if ?q==0{_src_:=a[i];if ?ln[_src_]==1{_sop_:=_src_[0];if ?_sop_[0]==2{?_kb_>0{XA.kl[b,_kb_ _sop_[1] +];}}}}if ?q==0{_rpn_:=a[i];if ?ln[_rpn_]>0{_last_:=_rpn_[ln[_rpn_] 1 -];if ?_last_[0]==5{if ?_last_[1]!=9{?_last_[2]!=9{q=1;}}}}}?q==0{_rpn_:=a[i];?ln[_rpn_]>0{_last_:=_rpn_[ln[_rpn_] 1 -];?_last_[0]==19{q=11;}}}?q==0{q=11;}?q!=11{XA.ki[b,q];}XA.pa[b];XA.ps[b];i=i 1 +;}
+    c:=n;?c<4{c=4;}XA.ra[b,c];XA.nt[b];XA.cr[b];i=n;
+    wl ?i>0 {i=i 1 -;XA.pk[b];XA.px[b];XA.di[b,i];XA.ts[b];}XA.lf[b,n];XA.ki[b,3];rv b;
+}
+
+##! PRIVATE: Reject updates of frozen list/map objects.
+##! RCX points to the container header; its capacity sign bit is the frozen marker.
+##! Candidate-B error uses a provisional structured TYPE record; V1 requires IMMUTABLE.
+~fu b h {
+    XA.zz[b];_ok_:=XA.jf[b,2];XA.wm[b];XA.pt[b,_ok_,ln[b]];rv b;
+}
+##! C27 general/chained list indexed store. Value is evaluated first and kept
+##! on the machine stack while the target chain is resolved left-to-right.
+##! C61 compact runtime-fault guard emitter. mode 0=read index, 1=store index,
+##! 2=map lookup, 14=integer quotient, 15=integer remainder.
+~nb b h o {
+    if ?o==0{XA.lb[b];XA.zd[b];_ok_:=XA.jf[b,1];XA.ei[b];XA.pt[b,_ok_,ln[b]];rv b;}
+    ei ?o==1{XA.ix[b];_ok_:=XA.jf[b,1];XA.ei[b];XA.pt[b,_ok_,ln[b]];rv b;}
+    ei ?o==2{XA.mh[b];_ok_:=XA.jf[b,1];XA.ek[b];XA.pt[b,_ok_,ln[b]];rv b;}
+    ei ?o==14{XA.dh[b,0];_nz_:=XA.jf[b,1];XA.kv[b];XA.ej[b,h];XA.pt[b,_nz_,ln[b]];XA.dh[b,1];_nm_:=XA.jf[b,1];XA.dh[b,2];_ni_:=XA.jf[b,1];XA.ku[b,1163022890];XA.ej[b,h];_sf_:=ln[b];XA.pt[b,_nm_,_sf_];XA.pt[b,_ni_,_sf_];XA.dv[b];XA.ki[b,1];rv b;}
+    ei ?o==15{XA.dh[b,0];_nz_:=XA.jf[b,1];XA.kv[b];XA.ej[b,h];XA.pt[b,_nz_,ln[b]];XA.dh[b,1];_nm_:=XA.jf[b,1];XA.dh[b,2];_ni_:=XA.jf[b,1];XA.ku[b,1163022890];XA.ej[b,h];_sf_:=ln[b];XA.pt[b,_nm_,_sf_];XA.pt[b,_ni_,_sf_];XA.rm[b];XA.ki[b,1];rv b;}
+    er'C61 invalid runtime guard selector';
+}
+
+##! C27/C61 general/chained list indexed store. Value is evaluated first and kept
+##! on the machine stack while the target chain is resolved left-to-right.
+~xz b z f v h {
+    a:=z[0];x:=z[1];e:=z[2];g:=z[3];q:=z[4];
+    xe[b,e,f,v,h];
+    if ?g==11{?q==0{?ln[z]>5{?z[5]>0{XA.kl[b,z[5]];}}}ei ?q!=11{XA.ki[b,q];}XA.pa[b];XA.ps[b];}ei ?g==12{?q==0{?ln[z]>5{?z[5]>0{XA.kl[b,z[5]];}}}ei ?q!=11{XA.ki[b,q];}XA.pa[b];XA.ps[b];}ee{XA.pa[b];}
+    xe[b,a,f,v,h];XA.pa[b];i:=0;n:=ln[x];
+    wl ?i<n {
+        xe[b,x[i],f,v,h];XA.dx[b];XA.px[b];XA.cr[b];nb[b,h,1];
+        if ?i 1 +<n{XA.ax[b];XA.lg[b];XA.pa[b];}
+        ee{if ?g==11{XA.pk[b];XA.px[b];fu[b,h];XA.ts[b];}ei ?g==12{XA.pk[b];XA.px[b];fu[b,h];XA.ds[b];}ee{XA.px[b];fu[b,h];XA.ls[b];}}
+        i=i 1 +;
+    }rv b;
+}
+
+##! C63 compile-time duplicate detector for the historical static-string map path.
+##! Runtime error emission still occurs only after every literal value expression runs.
+~du a {i:=0;n:=ln[a];wl ?i<n{x:=a[i][0];j:=0;wl ?j<i{y:=a[j][0];if ?ln[x]==ln[y]{k:=0;z:=1;wl ?k<ln[x]{?bc[x,k]!=bc[y,k]{z=0;bl;}k=k 1 +;}?z==1{rv 1;}}j=j 1 +;}i=i 1 +;}rv 0;}
+
+##! R7 string-keyed map literal lowering. Keys are immutable static string objects.
+~xm b a y z v h {
+    n:=ln[a];c:=n;?c<4{c=4;}
+    if ?z==0{XA.ra[b,c];XA.mn[b];XA.cr[b];i:=0;wl ?i<n{q:=a[i];p:=XA.rp[b];LI.ap[v,[p,4,q[0]]];XA.vk[b,i];xv[b,q[1]];XA.ki[b,y[i]];XA.vl[b,i];i=i 1 +;}?du[a]==1{XA.ku[b,1163022894];XA.ej[b,h];}XA.lf[b,n];rv b;}
+    XA.ra[b,c];XA.vj[b];XA.cr[b];i:=0;
+    wl ?i<n{
+        q:=a[i];p:=XA.rp[b];LI.ap[v,[p,4,q[0]]];XA.vk[b,i];xv[b,q[1]];_mk_:=y[i];if ?_mk_==11{_mo_:=q[1];?ln[_mo_]<3{er'C60-I7 tagged map dynamic local missing kind sidecar slot';}XA.kl[b,_mo_[2]];}ee{XA.ki[b,_mk_];}XA.vl[b,i];i=i 1 +;
+    }?du[a]==1{XA.ku[b,1163022894];XA.ej[b,h];}XA.lf[b,n];rv b;
+}
+
+##! C63 V1-compatible generic scalar-key map literal. The map pointer stays on the
+##! machine stack while arbitrary key/value RPN expressions are evaluated.
+~mz b a y k f v h {
+    n:=ln[a];c:=n;?c<4{c=4;}XA.ra[b,c];XA.vj[b];XA.pa[b];i:=0;
+    ##! V1 parity: evaluate every key/value expression left-to-right before any
+    ##! literal-key stability/duplicate validation. Length remains zero here.
+    wl ?i<n{
+        q:=a[i];xe[b,q[0],f,v,h];_kk_:=k[i];if ?_kk_==11{XA.km[b];}ee{XA.kj[b,_kk_];}XA.cp[b];XA.vw[b,i];
+        xe[b,q[1],f,v,h];_vk_:=y[i];?_vk_!=11{XA.ki[b,_vk_];}XA.cp[b];XA.vl[b,i];i=i 1 +;
+    }
+    ##! Validate in source order. The map length is advanced only after one key
+    ##! passes stability + duplicate checks, so mc sees exactly the prior keys.
+    i=0;wl ?i<n{
+        XA.cp[b];XA.vq[b,i];XA.kn[b];
+        XA.cn[b,1];_s1_:=XA.jf[b,2];XA.cn[b,2];_s2_:=XA.jf[b,2];XA.cn[b,6];_s3_:=XA.jf[b,2];XA.cn[b,7];_s4_:=XA.jf[b,2];XA.cn[b,9];_s5_:=XA.jf[b,2];XA.cn[b,12];_s6_:=XA.jf[b,2];
+        XA.ku[b,1163022893];XA.ej[b,h];_sv_:=ln[b];XA.pt[b,_s1_,_sv_];XA.pt[b,_s2_,_sv_];XA.pt[b,_s3_,_sv_];XA.pt[b,_s4_,_sv_];XA.pt[b,_s5_,_sv_];XA.pt[b,_s6_,_sv_];
+        XA.cp[b];XA.vq[b,i];XA.mc[b];XA.cn[b,0];_nd_:=XA.jf[b,2];XA.ku[b,1163022894];XA.ej[b,h];XA.pt[b,_nd_,ln[b]];
+        XA.cp[b];XA.lf[b,i 1 +];i=i 1 +;
+    }
+    XA.px[b];rv b;
+}
+
+##! C60-D type-resolved static cast emitters.
+~zi b t f v h {
+    xe[b,t[1],f,v,h];k:=t[2];
+    if ?k==11{wi[b,v,h];rv b;}ei ?k==1{rv b;}ei ?k==6{rv b;}ei ?k==10{XA.ti[b];rv b;}
+    ei ?k==2{XA.ip[b];XA.zd[b];_zi_:=XA.jf[b,1];XA.ke[b];XA.ej[b,h];XA.pt[b,_zi_,ln[b]];rv b;}
+    ei ?k==9{XA.fg[b];XA.zd[b];_zi_:=XA.jf[b,1];XA.ks[b];XA.ej[b,h];XA.pt[b,_zi_,ln[b]];rv b;}
+    er'C60 @i codegen unsupported source kind';
+}
+~zf b t f v h {
+    xe[b,t[1],f,v,h];k:=t[2];
+    if ?k==11{wj[b,v,h];rv b;}ei ?k==9{rv b;}ei ?k==1{XA.fd[b];rv b;}ei ?k==6{XA.fd[b];rv b;}
+    ei ?k==2{XA.fv[b];XA.zd[b];_zf_:=XA.jf[b,1];XA.kf[b];XA.ej[b,h];XA.pt[b,_zf_,ln[b]];rv b;}
+    er'C60 @f codegen unsupported source kind';
+}
+##! V75 private candidate: dynamic UTF-8 text to Unicode scalar list for indexing and length.
+##! PRIVATE diagnostic: length without materializing per-character text lists.
+~ul b {BT.al[b,[73,131,250,2]];_nottext_:=XA.jf[b,1];XA.ux[b];_end_:=XA.jp[b];XA.pt[b,_nottext_,ln[b]];XA.ll[b];XA.pt[b,_end_,ln[b]];rv b;}
+~uu b {BT.al[b,[73,131,250,2]];_no_:=XA.jf[b,1];XA.tc[b];XA.ki[b,3];XA.pt[b,_no_,ln[b]];rv b;}
+~zb b t f v h {
+    xe[b,t[1],f,v,h];k:=t[2];
+    if ?k==11{wb[b,v];rv b;}ei ?k==6{rv b;}
+    ei ?k==7{XA.ra[b,0];rv b;}
+    ei ?k==1{XA.bn[b];rv b;}
+    ei ?k==9{XA.bf[b];rv b;}
+    ei ?k==2{XA.ll[b];XA.bn[b];rv b;}
+    ei ?k==3{XA.ll[b];XA.bn[b];rv b;}
+    ei ?k==4{XA.ll[b];XA.bn[b];rv b;}
+    ei ?k==12{XA.ll[b];XA.bn[b];rv b;}
+    ei ?k==5{XA.ra[b,1];rv b;}
+    ei ?k==8{XA.cn[b,0];_zb_:=XA.jf[b,1];XA.ra[b,0];_ze_:=XA.jp[b];XA.pt[b,_zb_,ln[b]];XA.ll[b];XA.bn[b];XA.pt[b,_ze_,ln[b]];rv b;}
+    er'C60 @b codegen unsupported source kind';
+}
+
+
+##! C60-E3 scalar-to-text emitter shared by dynamic-descriptor casts.
+~zt b e k f v h {
+    xe[b,e,f,v,h];
+    if ?k==11{ws[b,v,h];rv b;}ei ?k==1{XA.it[b];rv b;}ei ?k==2{rv b;}ei ?k==9{XA.ft[b];rv b;}
+    ei ?k==3{wc[b,v,h,3];rv b;}ei ?k==4{wc[b,v,h,4];rv b;}
+    ei ?k==6{XA.cn[b,0];_bt_:=XA.jf[b,1];_bp_:=XA.rp[b];LI.ap[v,[_bp_,4,'false']];_be_:=XA.jp[b];XA.pt[b,_bt_,ln[b]];_bp_=XA.rp[b];LI.ap[v,[_bp_,4,'true']];XA.pt[b,_be_,ln[b]];rv b;}
+    ei ?k==7{_np_:=XA.rp[b];LI.ap[v,[_np_,4,'nn']];rv b;}
+    er'C60 dynamic @s codegen unsupported source kind';
+}
+
+
+##! C63 V34 private bounded integer collection renderer.
+##! Input RAX=collection pointer, k=3 for list, 4 for map.
+##! Temporary stack: [rsp]=result text, [rsp+8]=index, [rsp+16]=collection.
+##! The renderer is deliberately restricted to integer elements and string keys;
+##! general mixed-kind formatting remains a separate feature.
+~wy b {XA.pa[b];XA.oq[b,8];XA.px[b];XA.dx[b];XA.sx[b];XA.os[b,0];rv b;}
+~wg b v t {_p_:=XA.rp[b];LI.ap[v,[_p_,4,t]];wy[b];rv b;}
+~wc b v h k {
+    XA.pa[b];XA.ra[b,0];XA.pa[b];_p_:=XA.rp[b];LI.ap[v,[_p_,4,'[']];XA.pa[b];
+    _loop_:=ln[b];XA.or[b,8];XA.pa[b];XA.or[b,24];XA.ll[b];XA.cr[b];XA.px[b];XA.cm[b];_end_:=XA.jf[b,3];
+    XA.or[b,8];XA.cn[b,0];_first_:=XA.jf[b,2];wg[b,v,','];XA.pt[b,_first_,ln[b]];
+    if ?k==3{
+        XA.oq[b,16];XA.or[b,8];XA.lg[b];XA.it[b];wy[b];
+    }ee{
+        wg[b,v,'\''];XA.oq[b,16];XA.or[b,8];XA.ov[b,0];wy[b];wg[b,v,'\''];wg[b,v,':'];
+        XA.oq[b,16];XA.or[b,8];XA.ov[b,1];XA.it[b];wy[b];
+    }
+    XA.ot[b,8];XA.jb[b,_loop_];XA.pt[b,_end_,ln[b]];wg[b,v,']'];
+    XA.px[b];XA.ru[b,16];rv b;
+}
+
+##! C60-I2 runtime dynamic consumers. RAX carries the payload and R10 its
+##! semantic kind. The resolver validates the full possible kind set before
+##! these paths are emitted, so the final fallback is an internal-invariant path.
+~wi b v h {
+    XA.pa[b];XA.kg[b];e:=[0];LI.pp[e];
+    _k_:=1;XA.cn[b,_k_];_n_:=XA.jf[b,1];XA.px[b];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    _k_=6;XA.cn[b,_k_];_n_=XA.jf[b,1];XA.px[b];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    _k_=2;XA.cn[b,_k_];_n_=XA.jf[b,1];XA.px[b];XA.ip[b];XA.zd[b];_q_:=XA.jf[b,1];XA.ke[b];XA.ej[b,h];XA.pt[b,_q_,ln[b]];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    _k_=9;XA.cn[b,_k_];_n_=XA.jf[b,1];XA.px[b];XA.fg[b];XA.zd[b];_q_=XA.jf[b,1];XA.ks[b];XA.ej[b,h];XA.pt[b,_q_,ln[b]];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    XA.px[b];XA.ku[b,1163022882];XA.ej[b,h];_z_:=ln[b];i:=0;wl ?i<ln[e]{XA.pt[b,e[i],_z_];i=i 1 +;}rv b;
+}
+~wj b v h {
+    XA.pa[b];XA.kg[b];e:=[0];LI.pp[e];
+    _k_:=9;XA.cn[b,_k_];_n_:=XA.jf[b,1];XA.px[b];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    _k_=1;XA.cn[b,_k_];_n_=XA.jf[b,1];XA.px[b];XA.fd[b];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    _k_=6;XA.cn[b,_k_];_n_=XA.jf[b,1];XA.px[b];XA.fd[b];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    _k_=2;XA.cn[b,_k_];_n_=XA.jf[b,1];XA.px[b];XA.fv[b];XA.zd[b];_q_:=XA.jf[b,1];XA.kf[b];XA.ej[b,h];XA.pt[b,_q_,ln[b]];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    XA.px[b];XA.ra[b,0];_z_:=ln[b];i:=0;wl ?i<ln[e]{XA.pt[b,e[i],_z_];i=i 1 +;}rv b;
+}
+~wb b v {
+    XA.pa[b];XA.kg[b];e:=[0];LI.pp[e];
+    _k_:=6;XA.cn[b,_k_];_n_:=XA.jf[b,1];XA.px[b];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    _k_=7;XA.cn[b,_k_];_n_=XA.jf[b,1];XA.px[b];XA.ra[b,0];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    _k_=1;XA.cn[b,_k_];_n_=XA.jf[b,1];XA.px[b];XA.bn[b];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    _k_=9;XA.cn[b,_k_];_n_=XA.jf[b,1];XA.px[b];XA.bf[b];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    _k_=2;XA.cn[b,_k_];_n_=XA.jf[b,1];XA.px[b];XA.ll[b];XA.bn[b];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    _k_=3;XA.cn[b,_k_];_n_=XA.jf[b,1];XA.px[b];XA.ll[b];XA.bn[b];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    _k_=4;XA.cn[b,_k_];_n_=XA.jf[b,1];XA.px[b];XA.ll[b];XA.bn[b];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    _k_=5;XA.cn[b,_k_];_n_=XA.jf[b,1];XA.px[b];XA.ra[b,1];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    _k_=12;XA.cn[b,_k_];_n_=XA.jf[b,1];XA.px[b];XA.ll[b];XA.bn[b];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    XA.px[b];XA.ra[b,0];_z_:=ln[b];i:=0;wl ?i<ln[e]{XA.pt[b,e[i],_z_];i=i 1 +;}rv b;
+}
+~ws b v h {
+    XA.pa[b];XA.kg[b];e:=[0];LI.pp[e];
+    _k_:=1;XA.cn[b,_k_];_n_:=XA.jf[b,1];XA.px[b];XA.it[b];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    _k_=2;XA.cn[b,_k_];_n_=XA.jf[b,1];XA.px[b];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    _k_=9;XA.cn[b,_k_];_n_=XA.jf[b,1];XA.px[b];XA.ft[b];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    _k_=12;XA.cn[b,_k_];_n_=XA.jf[b,1];XA.px[b];XA.bt[b];XA.zd[b];_utf8ok_:=XA.jf[b,1];XA.ku[b,1163022883];XA.ej[b,h];XA.pt[b,_utf8ok_,ln[b]];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    _k_=3;XA.cn[b,_k_];_n_=XA.jf[b,1];XA.px[b];wc[b,v,h,_k_];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    _k_=4;XA.cn[b,_k_];_n_=XA.jf[b,1];XA.px[b];wc[b,v,h,_k_];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    _k_=6;XA.cn[b,_k_];_n_=XA.jf[b,1];XA.px[b];XA.cn[b,0];_bt_:=XA.jf[b,1];_bp_:=XA.rp[b];LI.ap[v,[_bp_,4,'false']];_be_:=XA.jp[b];XA.pt[b,_bt_,ln[b]];_bp_=XA.rp[b];LI.ap[v,[_bp_,4,'true']];XA.pt[b,_be_,ln[b]];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    _k_=7;XA.cn[b,_k_];_n_=XA.jf[b,1];XA.px[b];_bp_:=XA.rp[b];LI.ap[v,[_bp_,4,'nn']];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    XA.px[b];XA.ku[b,1163022883];XA.ej[b,h];_z_:=ln[b];i:=0;wl ?i<ln[e]{XA.pt[b,e[i],_z_];i=i 1 +;}rv b;
+}
+~wo b v {
+    XA.pa[b];XA.kg[b];e:=[0];LI.pp[e];
+    _k_:=1;XA.cn[b,_k_];_n_:=XA.jf[b,1];XA.px[b];XA.qi[b];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    _k_=2;XA.cn[b,_k_];_n_=XA.jf[b,1];XA.px[b];XA.qt[b];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    _k_=5;XA.cn[b,_k_];_n_=XA.jf[b,1];XA.px[b];XA.md[b,1];XA.kd[b];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    _k_=6;XA.cn[b,_k_];_n_=XA.jf[b,1];XA.px[b];XA.cn[b,0];_bf_:=XA.jf[b,2];_bp_:=XA.rp[b];LI.ap[v,[_bp_,4,'true']];XA.qt[b];_be_:=XA.jp[b];XA.pt[b,_bf_,ln[b]];_bp_=XA.rp[b];LI.ap[v,[_bp_,4,'false']];XA.qt[b];XA.pt[b,_be_,ln[b]];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    _k_=7;XA.cn[b,_k_];_n_=XA.jf[b,1];XA.px[b];_bp_:=XA.rp[b];LI.ap[v,[_bp_,4,'nn']];XA.qt[b];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    _k_=9;XA.cn[b,_k_];_n_=XA.jf[b,1];XA.px[b];XA.qf[b];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    XA.px[b];XA.qi[b];_z_:=ln[b];i:=0;wl ?i<ln[e]{XA.pt[b,e[i],_z_];i=i 1 +;}rv b;
+}
+~wp b v {
+    XA.pa[b];XA.kg[b];e:=[0];LI.pp[e];
+    _k_:=1;XA.cn[b,_k_];_n_:=XA.jf[b,1];XA.px[b];XA.qi[b];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    _k_=2;XA.cn[b,_k_];_n_=XA.jf[b,1];XA.px[b];XA.qt[b];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    _k_=5;XA.cn[b,_k_];_n_=XA.jf[b,1];XA.px[b];XA.md[b,1];XA.kd[b];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    _k_=6;XA.cn[b,_k_];_n_=XA.jf[b,1];XA.px[b];XA.cn[b,0];_bf_:=XA.jf[b,2];_bp_:=XA.rp[b];LI.ap[v,[_bp_,4,'true']];XA.qt[b];_be_:=XA.jp[b];XA.pt[b,_bf_,ln[b]];_bp_=XA.rp[b];LI.ap[v,[_bp_,4,'false']];XA.qt[b];XA.pt[b,_be_,ln[b]];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    _k_=7;XA.cn[b,_k_];_n_=XA.jf[b,1];XA.px[b];_bp_:=XA.rp[b];LI.ap[v,[_bp_,4,'nn']];XA.qt[b];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    _k_=9;XA.cn[b,_k_];_n_=XA.jf[b,1];XA.px[b];XA.qf[b];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    _k_=3;XA.cn[b,_k_];_n_:=XA.jf[b,1];XA.px[b];XA.ki[b,_k_];XA.qo[b];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    _k_=4;XA.cn[b,_k_];_n_:=XA.jf[b,1];XA.px[b];XA.ki[b,_k_];XA.qo[b];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    _k_=12;XA.cn[b,_k_];_n_:=XA.jf[b,1];XA.px[b];XA.ki[b,_k_];XA.qo[b];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    XA.px[b];XA.qi[b];_z_:=ln[b];i:=0;wl ?i<ln[e]{XA.pt[b,e[i],_z_];i=i 1 +;}rv b;
+}
+
+##! C60-I runtime kind -> canonical ty text. R10 carries the kind from the callee.
+~zy b v {
+    XA.kg[b];e:=[0];LI.pp[e];
+    _k_:=1;_s_:='i';XA.cn[b,_k_];_n_:=XA.jf[b,1];_p_:=XA.rp[b];LI.ap[v,[_p_,4,_s_]];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    _k_=2;_s_='s';XA.cn[b,_k_];_n_=XA.jf[b,1];_p_=XA.rp[b];LI.ap[v,[_p_,4,_s_]];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    _k_=3;_s_='list';XA.cn[b,_k_];_n_=XA.jf[b,1];_p_=XA.rp[b];LI.ap[v,[_p_,4,_s_]];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    _k_=4;_s_='map';XA.cn[b,_k_];_n_=XA.jf[b,1];_p_=XA.rp[b];LI.ap[v,[_p_,4,_s_]];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    _k_=5;_s_='error';XA.cn[b,_k_];_n_=XA.jf[b,1];_p_=XA.rp[b];LI.ap[v,[_p_,4,_s_]];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    _k_=6;_s_='b';XA.cn[b,_k_];_n_=XA.jf[b,1];_p_=XA.rp[b];LI.ap[v,[_p_,4,_s_]];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    _k_=7;_s_='null';XA.cn[b,_k_];_n_=XA.jf[b,1];_p_=XA.rp[b];LI.ap[v,[_p_,4,_s_]];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    _k_=9;_s_='f';XA.cn[b,_k_];_n_=XA.jf[b,1];_p_=XA.rp[b];LI.ap[v,[_p_,4,_s_]];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    _k_=12;_s_='bytes';XA.cn[b,_k_];_n_=XA.jf[b,1];_p_=XA.rp[b];LI.ap[v,[_p_,4,_s_]];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    _k_=13;_s_='socket';XA.cn[b,_k_];_n_=XA.jf[b,1];_p_=XA.rp[b];LI.ap[v,[_p_,4,_s_]];LI.ap[e,XA.jp[b]];XA.pt[b,_n_,ln[b]];
+    ##! kind 0/unsupported is unreachable because the resolver only emits op63 for dm-certified callees.
+    _p_=XA.rp[b];LI.ap[v,[_p_,4,'unknown']];_z_:=ln[b];i:=0;wl ?i<ln[e]{XA.pt[b,e[i],_z_];i=i 1 +;}rv b;
+}
+
+##! PRIVATE CANDIDATE: classify dynamic addition through one generated shared helper.
+##! The helper receives RAX=lhs value, RCX=rhs value, R8=lhs kind, R9=rhs kind.
+##! It returns RAX=value, R10=kind, RDX=valid(1 or 0).
+~ax b l r q f v h {
+    if ?l[0]==2{
+        xv[b,l];if ?q[1]==0{if ?ln[l]>2{XA.kl[b,l[2]];}ee{XA.ki[b,0];}}ee{XA.ki[b,q[1]];}
+    }ee{_el_:=[l];xe[b,_el_,f,v,h];?q[1]>0{XA.ki[b,q[1]];}}
+    XA.pa[b];BT.al[b,[65,82]];
+    if ?r[0]==2{
+        xv[b,r];if ?q[2]==0{if ?ln[r]>2{XA.kl[b,r[2]];}ee{XA.ki[b,0];}}ee{XA.ki[b,q[2]];}
+    }ee{_er_:=[r];xe[b,_er_,f,v,h];?q[2]>0{XA.ki[b,q[2]];}}
+    BT.al[b,[77,137,209,73,137,195,65,88,88]];
+    _cp_:=XA.ca[b];LI.ap[f,[_cp_,'__slug_dynamic_add',0,0]];
+    XA.zd[b];_ok_:=XA.jf[b,1];XA.ku[b,1163022883];XA.ej[b,h];XA.pt[b,_ok_,ln[b]];
+    rv b;
+}
+
+##! Emit a shared arithmetic subroutine once per Linux generated executable.
+##! This is generated instruction code, not SLUG compiler-runtime arithmetic.
+~ah b {
+    BT.al[b,[76,137,217]];
+    _ends_:=[0];LI.pp[_ends_];
+    ##! int + int
+    BT.al[b,[73,131,248,1]];_l1_:=XA.jf[b,1];
+      BT.al[b,[73,131,249,1]];_r1_:=XA.jf[b,1];
+        XA.ad[b];XA.ki[b,1];BT.al[b,[186,1,0,0,0]];LI.ap[_ends_,XA.jp[b]];
+      XA.pt[b,_r1_,ln[b]];
+      BT.al[b,[73,131,249,9]];_r9_:=XA.jf[b,1];
+        XA.fa[b,1];XA.fb[b,9];XA.fh[b];XA.ff[b];XA.ki[b,9];LI.ap[_ends_,XA.jp[b]];
+      XA.pt[b,_r9_,ln[b]];
+    XA.pt[b,_l1_,ln[b]];
+    ##! float + int and float + float
+    BT.al[b,[73,131,248,9]];_l9_:=XA.jf[b,1];
+      BT.al[b,[73,131,249,1]];_r1f_:=XA.jf[b,1];
+        XA.fa[b,9];XA.fb[b,1];XA.fh[b];XA.ff[b];XA.ki[b,9];LI.ap[_ends_,XA.jp[b]];
+      XA.pt[b,_r1f_,ln[b]];
+      BT.al[b,[73,131,249,9]];_r9f_:=XA.jf[b,1];
+        XA.fa[b,9];XA.fb[b,9];XA.fh[b];XA.ff[b];XA.ki[b,9];LI.ap[_ends_,XA.jp[b]];
+      XA.pt[b,_r9f_,ln[b]];
+    XA.pt[b,_l9_,ln[b]];
+    ##! string + string
+    BT.al[b,[73,131,248,2]];_l2_:=XA.jf[b,1];
+      BT.al[b,[73,131,249,2]];_r2_:=XA.jf[b,1];
+        BT.al[b,[72,137,193,76,137,218]];XA.sx[b];XA.ki[b,2];BT.al[b,[186,1,0,0,0]];LI.ap[_ends_,XA.jp[b]];
+      XA.pt[b,_r2_,ln[b]];
+    XA.pt[b,_l2_,ln[b]];
+    ##! Invalid kind pair; caller raises a structured type error.
+    BT.al[b,[49,210]];
+    _end_:=ln[b];_i_:=0;wl ?_i_<ln[_ends_]{XA.pt[b,_ends_[_i_],_end_];_i_=_i_ 1 +;}
+    BT.ab[b,195];rv b;
+}
+
+##! expression -> rax. f is the unresolved call-fixup list.
+##! Candidate private Linux boundary check: RAX holds the evaluated argument.
+##! A known static kind comes from the scope resolver; 11 means a proven
+##! dynamic kind sidecar in R10. All other kinds reject before dereferencing RAX.
+~ok b k h {
+    if ?k==2{rv b;}
+    if ?k==11{BT.al[b,[73,131,250,2]];_tgood_:=XA.jf[b,2];XA.ku[b,1163022883];XA.ej[b,h];XA.pt[b,_tgood_,ln[b]];rv b;}
+    XA.ku[b,1163022883];XA.ej[b,h];rv b;
+}
+~oq b k h m {if ?k==2{rv b;}if ?k==11{BT.al[b,[73,131,250,2]];_tgood_:=XA.jf[b,2];XA.ku[b,m];XA.ej[b,h];XA.pt[b,_tgood_,ln[b]];rv b;}XA.ku[b,m];XA.ej[b,h];rv b;}
+
+
+##! Native Linux IPv4 TCP lowering for @std/net opcodes 80..88.
+##! This is compiler code generation, not a hosted socket-runtime shim.
+
+##! Check already-classified socket resources and integer argument ranges before native Linux syscall helper.
+##! Called after argument value registers have been popped and before the helper may dereference them.
+~zg b h o {
+    if ?o!=87{
+        BT.al[b,[72,131,120,16,0]];_sopen_:=XA.jf[b,2];
+        XA.ku[b,1163022911];XA.qz[b,h];XA.pt[b,_sopen_,ln[b]];
+    }
+    _nrreg_:=0;_nrmax_:=0;_nrerror_:=0;
+    if ?o==81{_nrreg_=2;_nrmax_=65535;_nrerror_=1163022914;}
+    ei ?o==82{_nrreg_=2;_nrmax_=65535;_nrerror_=1163022914;}
+    ei ?o==83{_nrreg_=6;_nrmax_=65535;_nrerror_=1163022915;}
+    ei ?o==86{_nrreg_=6;_nrmax_=16777216;_nrerror_=1163022916;}
+    if ?_nrreg_>0{
+        if ?_nrreg_==2{BT.al[b,[72,129,250]];}
+        ee{BT.al[b,[72,129,254]];}
+        BT.le[b,_nrmax_,4];BT.al[b,[15,134]];_nvalid_:=ln[b];BT.zr[b,4];
+        XA.ku[b,_nrerror_];XA.qz[b,h];XA.pt[b,_nvalid_,ln[b]];
+    }
+    rv b;
+}
+
+~zn b t f v h {
+    _netop_:=t[0];_a_:=t[1];_n_:=ln[_a_];
+    if ?_netop_==80{XA.ns[b];}
+    ee {
+        _ni_:=0;wl ?_ni_<_n_{
+            xe[b,_a_[_ni_],f,v,h];
+            _nak_:=0;if ?ln[t]>2{if ?ln[t[2]]>_ni_{_nak_=t[2][_ni_];}}
+            if ?_nak_>0{XA.ki[b,_nak_];}
+            ee{
+                _narg_:=_a_[_ni_];if ?ln[_narg_]==1{
+                    _ntok_:=_narg_[0];if ?_ntok_[0]==64{XA.kl[b,_ntok_[2]];}
+                }
+            }
+            _nk1_:=0;_nk2_:=0;_nerror_:=1163022911;
+            if ?_netop_>=81{if ?_ni_==0{_nk1_=13;if ?_netop_==87{_nerror_=1163022910;}}}
+            if ?_netop_==81{if ?_ni_==1{_nk1_=2;_nerror_=1163022912;}ei ?_ni_==2{_nk1_=1;_nerror_=1163022917;}}
+            ei ?_netop_==82{if ?_ni_==1{_nk1_=2;_nerror_=1163022912;}ei ?_ni_==2{_nk1_=1;_nerror_=1163022917;}}
+            ei ?_netop_==83{if ?_ni_==1{_nk1_=1;_nerror_=1163022917;}}
+            ei ?_netop_==85{if ?_ni_==1{_nk1_=2;_nk2_=12;_nerror_=1163022913;}}
+            ei ?_netop_==86{if ?_ni_==1{_nk1_=1;_nerror_=1163022918;}}
+            if ?_nk1_>0{
+                BT.al[b,[73,131,250]];BT.ab[b,_nk1_];_nkpass_:=XA.jf[b,2];_nkpass2_:=0;
+                if ?_nk2_>0{BT.al[b,[73,131,250]];BT.ab[b,_nk2_];_nkpass2_=XA.jf[b,2];}
+                XA.ku[b,_nerror_];XA.qz[b,h];XA.pt[b,_nkpass_,ln[b]];
+                if ?_nk2_>0{XA.pt[b,_nkpass2_,ln[b]];}
+            }
+            XA.pa[b];_ni_=_ni_ 1 +;
+        }
+        if ?_netop_==81{BT.al[b,[90,94,88]];zg[b,h,81];XA.nx[b];}
+        ei ?_netop_==82{BT.al[b,[90,94,88]];zg[b,h,82];XA.nb[b];}
+        ei ?_netop_==83{BT.al[b,[94,88]];zg[b,h,83];XA.ny[b];}
+        ei ?_netop_==84{BT.al[b,[88]];zg[b,h,84];XA.no[b];}
+        ei ?_netop_==85{BT.al[b,[94,88]];zg[b,h,85];XA.nu[b];}
+        ei ?_netop_==86{BT.al[b,[94,88]];zg[b,h,86];XA.nv[b];}
+        ei ?_netop_==87{BT.al[b,[88]];zg[b,h,87];XA.nc[b];}
+        ei ?_netop_==88{BT.al[b,[88]];zg[b,h,88];XA.np[b];}
+        ee{er'C80 invalid networking IR';}
+    }
+    if ?_netop_==81{BT.al[b,[72,131,250,2]];_addrok_:=XA.jf[b,1];XA.ku[b,1163022919];XA.qz[b,h];XA.pt[b,_addrok_,ln[b]];}
+    ei ?_netop_==82{BT.al[b,[72,131,250,2]];_addrok_:=XA.jf[b,1];XA.ku[b,1163022919];XA.qz[b,h];XA.pt[b,_addrok_,ln[b]];}
+    XA.zd[b];_netok_:=XA.jf[b,1];_magic_:=1163022903;
+    if ?_netop_==80{_magic_=1163022921;}
+    ei ?_netop_==81{_magic_=1163022904;}
+    ei ?_netop_==82{_magic_=1163022905;}
+    ei ?_netop_==83{_magic_=1163022906;}
+    ei ?_netop_==84{_magic_=1163022907;}
+    ei ?_netop_==85{_magic_=1163022908;}
+    ei ?_netop_==86{_magic_=1163022909;}
+    ei ?_netop_==87{_magic_=1163022910;}
+    ei ?_netop_==88{_magic_=1163022920;}
+    XA.ku[b,_magic_];XA.qz[b,h];XA.pt[b,_netok_,ln[b]];
+    if ?_netop_==84{XA.nm[b];XA.ki[b,13];}
+    ei ?_netop_==80{XA.ki[b,13];}
+    ei ?_netop_==86{XA.ki[b,12];}
+    ei ?_netop_==85{XA.ki[b,1];}
+    ei ?_netop_==88{XA.ki[b,1];}
+    ee{XA.ki[b,7];}
+    rv b;
+}
+
+~xe b e f v h {
+    i:=0;n:=ln[e];d:=0;
+
+    ##! Size peephole: a single value token already has rax as its natural result.
+    ?n==1{
+        t:=e[0];o:=t[0];
+        if ?o==1{XA.ra[b,t[1]];rv b;}
+        ei ?o==2{XA.lr[b,t[1]];rv b;}
+        ei ?o==6{ia[b,t[2],t[3],f,v,h];p:=XA.ca[b];LI.ap[f,[p,t[1],ln[t[2]],1]];iu[b,ln[t[2]]];rv b;}
+        ##! Native noncapturing first-class callable value: RIP-relative function
+        ##! address, relocated by xr[] after function layout is known.
+        ei ?o==92{BT.al[b,[72,141,5]];_lp_:=ln[b];BT.zr[b,4];LI.ap[f,[_lp_,t[1],0,0,1]];XA.ki[b,14];rv b;}
+        ##! PRIVATE closure prototype: call a tagged two-element list
+        ##! [function-entry-address, captured-environment-list].
+        ##! The lifted native function has an appended environment parameter.
+        ei ?o==91{
+            xe[b,t[1],f,v,h];XA.ua[b,16];
+            BT.al[b,[72,139,72,16,72,139,17,72,137,20,36,72,139,81,8,72,137,84,36,8]];
+            _ys_:=[];_ai_:=0;_an_:=ln[t[2]];
+            ?_an_>6{er'L2 indirect closure call supports at most six explicit parameters';}
+            wl ?_ai_<_an_{LI.ap[_ys_,0];_ai_=_ai_ 1 +;}
+            ?ln[t]>3{_ys_=t[3];}
+            ia[b,t[2],_ys_,f,v,h];
+            BT.al[b,[72,139,132,36,120,0,0,0]];XA.as[b,_an_];XA.ki[b,3];XA.ak[b,_an_];
+            ?_an_<4{XA.ag[b,_an_,_an_ 1 +];}
+            BT.al[b,[76,139,92,36,112,65,255,211]];
+            iu[b,_an_ 1 +];XA.ru[b,16];rv b;
+        }
+        ei ?o==7{xv[b,t[2]];XA.mr[b,t[1]];rv b;}
+        ei ?o==8{XA.la[b,t[1]];rv b;}
+        ei ?o==9{xv[b,t[2]];XA.uc[b,t[1]];rv b;}
+        ei ?o==10{xv[b,t[2]];XA.ic[b,t[1]];rv b;}
+        ei ?o==11{p:=XA.rp[b];LI.ap[v,[p,1,t[1]]];rv b;}
+        ei ?o==12{p:=XA.rp[b];LI.ap[v,[p,2,t[1]]];rv b;}
+        ei ?o==13{?t[1]==0{XA.eh[b];}ee{?t[1]==1{XA.es[b];}ee{er'N5 invalid entry argument';}}rv b;}
+        ei ?o==16{xv[b,t[1]];XA.ha[b];rv b;}
+        ei ?o==17{xl[b,t[1]];?ln[t]>2{?t[2]==1{XA.zy[b];}}rv b;}
+        ei ?o==18{xv[b,t[1]];if ?ln[t]>2{if ?t[2]>0{XA.ki[b,t[2]];}ee{if ?ln[t]>3{?t[3]>0{XA.kl[b,t[3]];}}}}ul[b];rv b;}
+        ei ?o==19{
+            xq[b,t[1]];_bm_:=0;_km_:=0;?ln[t]>5{_bm_=t[4];_km_=t[5];}
+            ?_bm_>0{XA.kl[b,_bm_];}BT.al[b,[72,137,200]];uu[b];XA.cr[b];XA.ps[b];xv[b,t[2]];
+            if ?_km_>0{XA.kl[b,_km_];XA.km[b];}
+            ei ?t[2][0]==1{XA.kj[b,1];}
+            ee{XA.km[b];}
+            BT.al[b,[65,90]];
+            BT.al[b,[73,131,250,4]];_nmap_:=XA.jf[b,1];XA.dx[b];nb[b,h,2];XA.vm[b];_end_:=XA.jp[b];
+            XA.pt[b,_nmap_,ln[b]];nb[b,h,0];_tk_:=0;?ln[t]>3{_tk_=t[3];}if ?_tk_==11{XA.tg[b];}ei ?_tk_==12{XA.dg[b];}ee{XA.dg[b];}XA.pt[b,_end_,ln[b]];rv b;
+        }
+        ei ?o==20{p:=XA.rp[b];LI.ap[v,[p,4,t[1]]];rv b;}
+        ei ?o==21{xq[b,t[1]];xv[b,t[2]];nb[b,h,0];XA.bg[b];rv b;}
+        ei ?o==22{xq[b,t[1]];xv[b,t[2]];XA.dx[b];XA.sx[b];rv b;}
+        ei ?o==23{xq[b,t[1]];xv[b,t[2]];XA.dx[b];XA.eq[b];rv b;}
+        ei ?o==24{xq[b,t[1]];xv[b,t[2]];XA.dx[b];XA.lq[b];rv b;}
+        ei ?o==25{if ?t[6]==1{mz[b,t[1],t[2],t[5],f,v,h];}ee{xm[b,t[1],t[2],t[4],v,h];}?t[7]==1{XA.zy[b];}rv b;}
+        ei ?o==26{xq[b,t[1]];p:=XA.rp[b];LI.ap[v,[p,4,t[2]]];XA.dx[b];XA.kj[b,2];nb[b,h,2];XA.vm[b];rv b;}
+        ei ?o==27{if ?ln[t]>5{
+                _stk_:=t[4];if ?_stk_==2{ xv[b,t[1]];XA.tc[b];}ee{xv[b,t[1]];}
+                XA.pa[b];xe[b,t[2],f,v,h];XA.pa[b];xe[b,t[3],f,v,h];XA.pa[b];xe[b,t[5],f,v,h];
+                BT.al[b,[72,133,192]];_nzstep_:=XA.jf[b,1];XA.ku[b,1163022892];XA.ej[b,h];XA.pt[b,_nzstep_,ln[b]];
+                XA.sf[b,t[6]];XA.xt[b];?_stk_==2{XA.sj[b];XA.ki[b,2];}ee{XA.ki[b,_stk_];}rv b;
+            }if ?ln[t]>4{_slicekA_:=0;if ?t[4]==12{_slicekA_=1;}ei ?t[4]==3{_slicekA_=1;}if ?_slicekA_==1{xv[b,t[1]];XA.pa[b];xe[b,t[2],f,v,h];XA.pa[b];xe[b,t[3],f,v,h];XA.pa[b];XA.ra[b,1];XA.xz[b];rv b;}}xe[b,t[2],f,v,h];XA.pa[b];xe[b,t[3],f,v,h];XA.dx[b];XA.px[b];xq[b,t[1]];XA.sl[b];XA.ki[b,3];rv b;}
+        ei ?o==28{
+            _tk_:=0;?ln[t]>3{_tk_=t[3];}
+            if ?_tk_==13{
+                xe[b,t[1],f,v,h];uu[b];XA.pa[b];XA.ps[b];xe[b,t[2],f,v,h];_ik_:=1;
+                if ?_ik_!=1{
+                    ##! V126: statically integer RPN index expressions cannot inherit the source list kind.
+                    _idxe_:=t[2];_safei_:=1;_ii_:=0;
+                    wl ?_ii_<ln[_idxe_]{_item_:=_idxe_[_ii_];_opc_:=_item_[0];
+                        if ?_opc_!=1{if ?_opc_!=18{if ?_opc_!=31{if ?_opc_!=3{if ?_opc_!=4{if ?_opc_!=5{if ?_opc_!=14{if ?_opc_!=15{_safei_=0;}}}}}}}}
+                        _ii_=_ii_ 1 +;
+                    }
+                    ?_safei_==1{_ik_=1;}
+                }
+                if ?_ik_==11{if ?ln[t]>5{if ?t[5]>0{XA.kl[b,t[5]];}}}
+                ?_ik_!=11{XA.ki[b,_ik_];}XA.pa[b];XA.ps[b];XA.rg[b];
+                XA.ck[b,3];_nl_:=XA.jf[b,1];XA.zi[b,1];_ni_:=XA.jf[b,1];XA.ax[b];nb[b,h,0];XA.dg[b];_id_:=XA.jp[b];
+                _nip_:=ln[b];XA.pt[b,_ni_,_nip_];XA.ku[b,1163022888];XA.ej[b,h];_ie_:=XA.jp[b];
+                _nlp_:=ln[b];XA.pt[b,_nl_,_nlp_];XA.ku[b,1163022883];XA.ej[b,h];
+                _ix_:=ln[b];XA.pt[b,_ie_,_ix_];XA.pt[b,_id_,_ix_];rv b;
+            }
+            xe[b,t[1],f,v,h];XA.pa[b];xe[b,t[2],f,v,h];XA.pc[b];nb[b,h,0];if ?_tk_==11{XA.tg[b];}ei ?_tk_==12{XA.dg[b];}ee{XA.dg[b];}rv b;
+        }
+        ei ?o==29{xv[b,t[1]];XA.ti[b];rv b;}
+        ei ?o==30{xj[b,t[1],t[2],t[4],f,v,h];?ln[t]>5{?t[5]==1{XA.zy[b];}}rv b;}
+        ei ?o==31{xe[b,t[1],f,v,h];ul[b];rv b;}
+        ei ?o==32{XA.ra[b,0];XA.ki[b,7];rv b;}
+        ei ?o==33{xe[b,t[2],f,v,h];XA.pa[b];xe[b,t[1],f,v,h];_kk_:=t[3];if ?_kk_==0{XA.dx[b];XA.pc[b];XA.mq[b];}ee{if ?_kk_==11{
+             _ke_:=t[1];
+             if ?ln[_ke_]==1{_kt_:=_ke_[0];if ?_kt_[0]==2{XA.kl[b,_kb_ _kt_[1] +];}ei ?_kt_[0]==64{XA.kl[b,_kb_ _kt_[1] +];}}
+             XA.km[b];
+         }ee{XA.kj[b,_kk_];}XA.dx[b];XA.pc[b];XA.mc[b];}rv b;}
+        ei ?o==34{xe[b,t[1],f,v,h];_byk_:=0;if ?ln[t]>2{_byk_=t[2];}if ?_byk_==3{XA.bb[b];XA.zd[b];_byok_:=XA.jf[b,1];XA.ku[b,1163022883];XA.ej[b,h];XA.pt[b,_byok_,ln[b]];}ee{XA.tb[b];}rv b;}
+        ei ?o==35{XA.gv[b];XA.ki[b,3];rv b;}
+        ei ?o==71{XA.gc[b];XA.zd[b];_gcok_:=XA.jf[b,1];XA.ku[b,1163022883];XA.ej[b,h];XA.pt[b,_gcok_,ln[b]];XA.ki[b,2];rv b;}
+        ei ?o==72{xe[b,t[1],f,v,h];_ak_:=0;?ln[t]>2{_ak_=t[2];}
+            _evbad_:=0;
+            if ?_ak_==0{_evbad_=XA.jp[b];}
+            ee{?_ak_!=11{XA.ki[b,_ak_];}BT.al[b,[73,131,250,2]];_evbad_=XA.jf[b,1];}
+            XA.nk[b];XA.zd[b];_evnulok_:=XA.jf[b,1];XA.ku[b,1163022898];XA.ej[b,h];XA.pt[b,_evnulok_,ln[b]];
+            XA.ge[b];XA.zd[b];_geok_:=XA.jf[b,1];
+            XA.pt[b,_evbad_,ln[b]];XA.ku[b,1163022896];XA.ej[b,h];XA.pt[b,_geok_,ln[b]];rv b;}
+        ei ?o==73{xe[b,t[1],f,v,h];XA.gr[b];BT.al[b,[65,131,250,8]];_grnongnul_:=XA.jf[b,1];XA.ku[b,1163022898];XA.ej[b,h];XA.pt[b,_grnongnul_,ln[b]];XA.zd[b];_grok_:=XA.jf[b,1];XA.ku[b,1163022883];XA.ej[b,h];XA.pt[b,_grok_,ln[b]];XA.ki[b,1];rv b;}
+        ei ?o==79{
+            _false_:=xf[b,t[1],f,v,h];XA.ra[b,1];_trueend_:=XA.jp[b];_falsehere_:=ln[b];
+            _bi_:=0;wl ?_bi_<ln[_false_]{XA.pt[b,_false_[_bi_],_falsehere_];_bi_=_bi_ 1 +;}
+            XA.ra[b,0];XA.pt[b,_trueend_,ln[b]];XA.ki[b,6];rv b;
+        }
+ei ?o>=80{if ?o<=88{zn[b,t,f,v,h];rv b;}}
+        ei ?o==78{XA.ku[b,1163022899 t[1] +];rv b;}
+        ei ?o==74{XA.tz[b,0];XA.zd[b];_ctok_:=XA.jf[b,1];XA.ku[b,1163022883];XA.ej[b,h];XA.pt[b,_ctok_,ln[b]];XA.ki[b,9];rv b;}
+        ei ?o==75{XA.tz[b,1];XA.zd[b];_ctok_:=XA.jf[b,1];XA.ku[b,1163022883];XA.ej[b,h];XA.pt[b,_ctok_,ln[b]];XA.ki[b,9];rv b;}
+        ei ?o==76{
+            xe[b,t[1],f,v,h];
+            ?ln[t[1]]==1{_wtv_:=t[1][0];?_wtv_[0]==1{XA.ki[b,1];}ei ?_wtv_[0]==62{XA.ki[b,9];}}
+            ?ln[t]>2{?t[2]>0{?t[2]!=11{XA.ki[b,t[2]];}}}
+            ?ln[t]>3{?t[2]==11{XA.kl[b,t[3]];}}
+            BT.al[b,[65,82]];XA.tw[b];BT.al[b,[65,91]];XA.zd[b];_wteok_:=XA.jf[b,1];
+            BT.al[b,[65,131,251,1]];_wtint_:=XA.jf[b,2];
+            BT.al[b,[65,131,251,9]];_wtfloat_:=XA.jf[b,2];
+            XA.ku[b,1163022930];XA.ej[b,h];_wtend_:=XA.jp[b];
+            XA.pt[b,_wtint_,ln[b]];XA.pt[b,_wtfloat_,ln[b]];
+            XA.ku[b,1163022931];XA.ej[b,h];XA.pt[b,_wtend_,ln[b]];
+            XA.pt[b,_wteok_,ln[b]];
+            XA.ra[b,0];XA.ki[b,7];rv b;
+        }
+        ei ?o==69{xe[b,t[2],f,v,h];XA.pa[b];xe[b,t[1],f,v,h];XA.cr[b];XA.px[b];XA.dx[b];?ln[t]>3{?t[3]==1{XA.qn[b];}}XA.qv[b];rv b;}
+        ei ?o==70{xe[b,t[2],f,v,h];XA.pa[b];xe[b,t[1],f,v,h];XA.cr[b];XA.px[b];XA.dx[b];fu[b,h];XA.qr[b];rv b;}
+        ei ?o==66{xe[b,t[1],f,v,h];XA.rn[b];XA.zd[b];_enok_:=XA.jf[b,1];XA.ku[b,1163022883];XA.ej[b,h];XA.pt[b,_enok_,ln[b]];XA.ki[b,12];rv b;}
+        ei ?o==67{xe[b,t[1],f,v,h];XA.cr[b];fu[b,h];XA.so[b];XA.zd[b];_sok_:=XA.jf[b,1];XA.ku[b,1163022883];XA.ej[b,h];XA.pt[b,_sok_,ln[b]];XA.ki[b,3];rv b;}
+        ei ?o==36{
+         xe[b,t[1],f,v,h];_ak_:=0;?ln[t]>2{_ak_=t[2];}oq[b,_ak_,h,1163022897];XA.nk[b];XA.zd[b];_nkok_:=XA.jf[b,1];
+         XA.ku[b,1163022898];XA.ej[b,h];XA.pt[b,_nkok_,ln[b]];
+         XA.gf[b];BT.al[b,[131,248,255]];_readio_:=XA.jf[b,1];XA.ku[b,1163022899];XA.ej[b,h];XA.pt[b,_readio_,ln[b]];XA.cn[b,0];_readok_:=XA.jf[b,1];
+         XA.ku[b,1163022890];XA.ej[b,h];XA.pt[b,_readok_,ln[b]];
+         XA.vy[b];XA.zd[b];_utfok_:=XA.jf[b,1];
+         XA.ku[b,1163022891];XA.ej[b,h];XA.pt[b,_utfok_,ln[b]];
+         XA.ki[b,2];rv b;
+        }
+        ei ?o==37{xe[b,t[2],f,v,h];xq[b,t[1]];nb[b,h,0];XA.bg[b];rv b;}
+        ei ?o==38{xe[b,t[1],f,v,h];XA.pa[b];xe[b,t[2],f,v,h];_kk_:=t[5];if ?_kk_==11{
+                _ke_:=t[2];_rl_:=0;
+                if ?ln[_ke_]==1{_kt_:=_ke_[0];if ?_kt_[0]==2{XA.kl[b,_kb_ _kt_[1] +];_rl_=1;}ei ?_kt_[0]==64{?_kb_>0{XA.kl[b,_kb_ _kt_[1] +];_rl_=1;}}}
+                XA.km[b];
+            }ee{XA.kj[b,_kk_];}XA.dx[b];XA.pc[b];nb[b,h,2];XA.vm[b];rv b;}
+        ei ?o==40{XA.gl[b,t[1]];rv b;}
+        ei ?o==41{
+            xe[b,t[1],f,v,h];_sk_:=t[2];
+            if ?_sk_==11{ws[b,v,h];rv b;}ei ?_sk_==0{XA.it[b];rv b;}ei ?_sk_==1{XA.it[b];rv b;}
+            ei ?_sk_==2{rv b;}ei ?_sk_==3{wc[b,v,h,3];rv b;}ei ?_sk_==4{wc[b,v,h,4];rv b;}ei ?_sk_==12{XA.bt[b];XA.zd[b];_utf8ok_:=XA.jf[b,1];XA.ku[b,1163022883];XA.ej[b,h];XA.pt[b,_utf8ok_,ln[b]];rv b;}
+            ei ?_sk_==9{XA.ft[b];rv b;}
+            ei ?_sk_==6{XA.cn[b,0];_bt_:=XA.jf[b,1];_bp_:=XA.rp[b];LI.ap[v,[_bp_,4,'false']];_be_:=XA.jp[b];XA.pt[b,_bt_,ln[b]];_bp_=XA.rp[b];LI.ap[v,[_bp_,4,'true']];XA.pt[b,_be_,ln[b]];rv b;}
+            ei ?_sk_==7{_np_:=XA.rp[b];LI.ap[v,[_np_,4,'nn']];rv b;}
+            er'C60 unsupported scalar-to-text source kind';
+        }
+        ei ?o==42{xe[b,t[4],f,v,h];XA.sr[b,t[2]];if ?ln[t]>6{_km_:=t[5];if ?_km_>0{XA.pa[b];if ?_km_==11{XA.kg[b];}ee{XA.ra[b,_km_];}XA.sr[b,t[6]];XA.px[b];}}rv b;}
+        ei ?o==43{xe[b,t[1],f,v,h];XA.pa[b];xe[b,t[2],f,v,h];XA.pa[b];xe[b,t[3],f,v,h];_tg_:=0;_vk_:=0;?ln[t]>4{_tg_=t[4];_vk_=t[5];}?_tg_==11{?_vk_!=11{XA.ki[b,_vk_];}}XA.pd[b];XA.pc[b];nb[b,h,1];fu[b,h];if ?_tg_==11{XA.ts[b];}ee{XA.ls[b];}rv b;}
+        ei ?o==44{XA.ra[b,t[1]];XA.ng[b,t[2]];XA.ki[b,1];rv b;}
+        ei ?o==46{XA.ra[b,t[1]];rv b;}
+        ei ?o==47{xe[b,t[1],f,v,h];XA.vi[b];rv b;}
+        ei ?o==49{xe[b,t[1],f,v,h];XA.ip[b];XA.zd[b];_ok_:=XA.jf[b,1];XA.ke[b];XA.ej[b,h];XA.pt[b,_ok_,ln[b]];rv b;}
+        ei ?o==50{if ?ln[t[1]]==0{XA.ra[b,0];XA.rl[b];rv b;}xe[b,t[1],f,v,h];if ?t[2]==2{XA.rl[b];rv b;}XA.kt[b];XA.ej[b,h];rv b;}
+        ei ?o==51{xe[b,t[1],f,v,h];XA.fd[b];rv b;}
+        ei ?o==52{xe[b,t[1],f,v,h];XA.fv[b];XA.zd[b];_ff_:=XA.jf[b,2];XA.ra[b,1];_fe_:=XA.jp[b];XA.pt[b,_ff_,ln[b]];XA.ra[b,0];XA.pt[b,_fe_,ln[b]];rv b;}
+        ei ?o==53{xe[b,t[1],f,v,h];XA.fg[b];XA.zd[b];_go_:=XA.jf[b,1];XA.ks[b];XA.ej[b,h];XA.pt[b,_go_,ln[b]];rv b;}
+        ei ?o==54{xe[b,t[1],f,v,h];XA.fg[b];XA.zd[b];_gf_:=XA.jf[b,2];XA.ra[b,1];_ge_:=XA.jp[b];XA.pt[b,_gf_,ln[b]];XA.ra[b,0];XA.pt[b,_ge_,ln[b]];rv b;}
+        ei ?o==56{xe[b,t[1],f,v,h];XA.fv[b];XA.zd[b];_fx_:=XA.jf[b,1];XA.kf[b];XA.ej[b,h];XA.pt[b,_fx_,ln[b]];rv b;}
+        ei ?o==57{
+            _tg_:=t[3];_sg_:=t[4];
+            if ?_tg_==1{zi[b,[59,t[2],_sg_],f,v,h];rv b;}
+            ei ?_tg_==9{zf[b,[60,t[2],_sg_],f,v,h];rv b;}
+            ei ?_tg_==2{zt[b,t[2],_sg_,f,v,h];rv b;}
+            ei ?_tg_==6{zb[b,[61,t[2],_sg_],f,v,h];rv b;}
+            er'C60 dynamic cast codegen unsupported';
+        }
+        ei ?o==59{zi[b,t,f,v,h];rv b;}
+        ei ?o==60{zf[b,t,f,v,h];rv b;}
+        ei ?o==61{zb[b,t,f,v,h];rv b;}
+        ei ?o==62{XA.ra[b,t[1]];rv b;}
+        ei ?o==63{xe[b,t[1],f,v,h];zy[b,v];rv b;}
+        ei ?o==64{XA.lr[b,t[1]];XA.kl[b,t[2]];rv b;}
+        ei ?o==45{xe[b,t[1],f,v,h];XA.cn[b,0];_tn_:=XA.jf[b,1];_tp_:=XA.rp[b];LI.ap[v,[_tp_,4,'null']];_te_:=XA.jp[b];XA.pt[b,_tn_,ln[b]];_tp_=XA.rp[b];LI.ap[v,[_tp_,4,'s']];XA.pt[b,_te_,ln[b]];rv b;}
+    }
+
+    ##! Dispatch unknown-kind three-token addition through the shared helper.
+    if ?n==3{
+        _pa_:=e[0];_pb_:=e[1];_po_:=e[2];
+        if ?_po_[0]==3{if ?ln[_po_]>2{
+            if ?_po_[1]==0{rv ax[b,_pa_,_pb_,_po_,f,v,h];}
+            ei ?_po_[2]==0{rv ax[b,_pa_,_pb_,_po_,f,v,h];}
+        }}
+    }
+
+    ##! Size peephole: simple binary arithmetic needs no materialized RPN stack.
+    ?n==3{
+        l:=e[0];r:=e[1];q:=e[2];a:=0;c:=0;
+        ?l[0]==1{a=1;}?l[0]==2{a=1;}?r[0]==1{c=1;}?r[0]==2{c=1;}
+        if ?ln[q]>2{if ?q[1]==9{a=0;}ei ?q[2]==9{a=0;}}
+        if ?a==1{if ?c==1{
+            xv[b,l];
+            if ?q[0]==3{
+                ?r[0]==1{XA.aa[b,r[1]];rv b;}XA.av[b,r[1]];rv b;
+            }
+            ei ?q[0]==4{?r[0]==1{XA.sa[b,r[1]];rv b;}XA.sv[b,r[1]];rv b;}
+            ei ?q[0]==5{?r[0]==1{XA.mm[b,r[1]];rv b;}XA.mv[b,r[1]];rv b;}
+            ei ?q[0]==14{xq[b,r];xv[b,l];nb[b,h,14];rv b;}
+            ei ?q[0]==15{xq[b,r];xv[b,l];nb[b,h,15];rv b;}
+        }}
+    }
+
+    ##! Size peepholes for common five-token RPN affine forms.
+    ?n==5{
+        g:=e[0];h:=e[1];j:=e[2];k:=e[3];m:=e[4];
+        s:=0;u:=0;w:=0;x:=0;
+        ?g[0]==1{s=1;}?g[0]==2{s=1;}
+        ?h[0]==1{u=1;}?h[0]==2{u=1;}
+        ?j[0]==1{w=1;}?j[0]==2{w=1;}
+        ?k[0]==1{x=1;}?k[0]==2{x=1;}
+        if ?ln[j]>2{if ?j[1]==9{s=0;}ei ?j[2]==9{s=0;}}
+        if ?ln[k]>2{if ?k[1]==9{s=0;}ei ?k[2]==9{s=0;}}
+        if ?ln[m]>2{if ?m[1]==9{s=0;}ei ?m[2]==9{s=0;}}
+        ##! a + b*c
+        if ?s==1{if ?u==1{if ?w==1{if ?k[0]==5{if ?m[0]==3{
+            xv[b,h];?j[0]==1{XA.mm[b,j[1]];}ee{XA.mv[b,j[1]];}
+            ?g[0]==1{XA.aa[b,g[1]];}ee{XA.av[b,g[1]];}rv b;
+        }}}}}
+        ##! a*b + c
+        if ?s==1{if ?u==1{if ?j[0]==5{if ?x==1{if ?m[0]==3{
+            xv[b,g];?h[0]==1{XA.mm[b,h[1]];}ee{XA.mv[b,h[1]];}
+            ?k[0]==1{XA.aa[b,k[1]];}ee{XA.av[b,k[1]];}rv b;
+        }}}}}
+    }
+
+    wl ?i<n {
+        t:=e[i];o:=t[0];
+        if ?o==1{XA.ra[b,t[1]];XA.pa[b];d=d 1 +;}
+        ei ?o==2{XA.lr[b,t[1]];XA.pa[b];d=d 1 +;}
+        ei ?o==6{
+            ia[b,t[2],t[3],f,v,h];p:=XA.ca[b];LI.ap[f,[p,t[1],ln[t[2]],1]];iu[b,ln[t[2]]];XA.pa[b];d=d 1 +;
+        }
+        ei ?o==7{xv[b,t[2]];XA.mr[b,t[1]];XA.pa[b];d=d 1 +;}
+        ei ?o==8{XA.la[b,t[1]];XA.pa[b];d=d 1 +;}
+        ei ?o==9{xv[b,t[2]];XA.uc[b,t[1]];XA.pa[b];d=d 1 +;}
+        ei ?o==10{xv[b,t[2]];XA.ic[b,t[1]];XA.pa[b];d=d 1 +;}
+        ei ?o==11{p:=XA.rp[b];LI.ap[v,[p,1,t[1]]];XA.pa[b];d=d 1 +;}
+        ei ?o==12{p:=XA.rp[b];LI.ap[v,[p,2,t[1]]];XA.pa[b];d=d 1 +;}
+        ei ?o==13{?t[1]==0{XA.eh[b];}ee{?t[1]==1{XA.es[b];}ee{er'N5 invalid entry argument';}}XA.pa[b];d=d 1 +;}
+        ei ?o==16{xv[b,t[1]];XA.ha[b];XA.pa[b];d=d 1 +;}
+        ei ?o==17{xl[b,t[1]];?ln[t]>2{?t[2]==1{XA.zy[b];}}XA.pa[b];d=d 1 +;}
+        ei ?o==18{xv[b,t[1]];if ?ln[t]>2{if ?t[2]>0{XA.ki[b,t[2]];}}ul[b];XA.pa[b];d=d 1 +;}
+        ei ?o==19{
+            xq[b,t[1]];_bm_:=0;_km_:=0;?ln[t]>5{_bm_=t[4];_km_=t[5];}
+            ?_bm_>0{XA.kl[b,_bm_];}BT.al[b,[72,137,200]];uu[b];XA.cr[b];XA.ps[b];xv[b,t[2]];
+            if ?_km_>0{XA.kl[b,_km_];XA.km[b];}
+            ei ?t[2][0]==1{XA.kj[b,1];}
+            ee{XA.km[b];}
+            BT.al[b,[65,90]];
+            BT.al[b,[73,131,250,4]];_nmap_:=XA.jf[b,1];XA.dx[b];nb[b,h,2];XA.vm[b];_end_:=XA.jp[b];
+            XA.pt[b,_nmap_,ln[b]];nb[b,h,0];_tk_:=0;?ln[t]>3{_tk_=t[3];}if ?_tk_==11{XA.tg[b];}ee{XA.dg[b];}XA.pt[b,_end_,ln[b]];XA.pa[b];d=d 1 +;
+        }
+        ei ?o==20{p:=XA.rp[b];LI.ap[v,[p,4,t[1]]];XA.pa[b];d=d 1 +;}
+        ei ?o==21{xq[b,t[1]];xv[b,t[2]];nb[b,h,0];XA.bg[b];XA.pa[b];d=d 1 +;}
+        ei ?o==22{xq[b,t[1]];xv[b,t[2]];XA.dx[b];XA.sx[b];XA.pa[b];d=d 1 +;}
+        ei ?o==23{xq[b,t[1]];xv[b,t[2]];XA.dx[b];XA.eq[b];XA.pa[b];d=d 1 +;}
+        ei ?o==24{xq[b,t[1]];xv[b,t[2]];XA.dx[b];XA.lq[b];XA.pa[b];d=d 1 +;}
+        ei ?o==25{if ?t[6]==1{mz[b,t[1],t[2],t[5],f,v,h];}ee{xm[b,t[1],t[2],t[4],v,h];}?t[7]==1{XA.zy[b];}XA.pa[b];d=d 1 +;}
+        ei ?o==26{xq[b,t[1]];p:=XA.rp[b];LI.ap[v,[p,4,t[2]]];XA.dx[b];XA.kj[b,2];nb[b,h,2];XA.vm[b];XA.pa[b];d=d 1 +;}
+        ei ?o==27{if ?ln[t]>5{
+                _stkb_:=t[4];if ?_stkb_==2{xv[b,t[1]];XA.tc[b];}ee{xv[b,t[1]];}
+                XA.pa[b];xe[b,t[2],f,v,h];XA.pa[b];xe[b,t[3],f,v,h];XA.pa[b];xe[b,t[5],f,v,h];
+                BT.al[b,[72,133,192]];_nzstepB_:=XA.jf[b,1];XA.ku[b,1163022892];XA.ej[b,h];XA.pt[b,_nzstepB_,ln[b]];
+                XA.sf[b,t[6]];XA.xt[b];?_stkb_==2{XA.sj[b];XA.ki[b,2];}ee{XA.ki[b,_stkb_];}XA.pa[b];d=d 1 +;cl;
+            }if ?ln[t]>4{_slicekB_:=0;if ?t[4]==12{_slicekB_=1;}ei ?t[4]==3{_slicekB_=1;}if ?_slicekB_==1{xv[b,t[1]];XA.pa[b];xe[b,t[2],f,v,h];XA.pa[b];xe[b,t[3],f,v,h];XA.pa[b];XA.ra[b,1];XA.xz[b];XA.pa[b];d=d 1 +;cl;}}xe[b,t[2],f,v,h];XA.pa[b];xe[b,t[3],f,v,h];XA.dx[b];XA.px[b];xq[b,t[1]];XA.sl[b];XA.ki[b,3];XA.pa[b];d=d 1 +;}
+        ei ?o==28{
+            _tk_:=0;?ln[t]>3{_tk_=t[3];}
+            if ?_tk_==13{xe[b,t[1],f,v,h];uu[b];XA.pa[b];XA.ps[b];xe[b,t[2],f,v,h];_ik_:=1;
+                if ?_ik_!=1{
+                    ##! V126: statically integer RPN index expressions cannot inherit the source list kind.
+                    _idxe_:=t[2];_safei_:=1;_ii_:=0;
+                    wl ?_ii_<ln[_idxe_]{_item_:=_idxe_[_ii_];_opc_:=_item_[0];
+                        if ?_opc_!=1{if ?_opc_!=18{if ?_opc_!=31{if ?_opc_!=3{if ?_opc_!=4{if ?_opc_!=5{if ?_opc_!=14{if ?_opc_!=15{_safei_=0;}}}}}}}}
+                        _ii_=_ii_ 1 +;
+                    }
+                    ?_safei_==1{_ik_=1;}
+                }
+                if ?_ik_==11{if ?ln[t]>5{if ?t[5]>0{XA.kl[b,t[5]];}}}
+                ?_ik_!=11{XA.ki[b,_ik_];}XA.pa[b];XA.ps[b];XA.rg[b];XA.ck[b,3];_nl_:=XA.jf[b,1];XA.zi[b,1];_ni_:=XA.jf[b,1];XA.ax[b];nb[b,h,0];XA.dg[b];_id_:=XA.jp[b];_nip_:=ln[b];XA.pt[b,_ni_,_nip_];XA.ku[b,1163022888];XA.ej[b,h];_ie_:=XA.jp[b];_nlp_:=ln[b];XA.pt[b,_nl_,_nlp_];XA.ku[b,1163022883];XA.ej[b,h];_ix_:=ln[b];XA.pt[b,_ie_,_ix_];XA.pt[b,_id_,_ix_];XA.pa[b];d=d 1 +;}
+            ee{xe[b,t[1],f,v,h];XA.pa[b];xe[b,t[2],f,v,h];XA.pc[b];nb[b,h,0];if ?_tk_==11{XA.tg[b];}ei ?_tk_==12{XA.dg[b];}ee{XA.dg[b];}XA.pa[b];d=d 1 +;}
+        }
+        ei ?o==29{xv[b,t[1]];XA.ti[b];XA.pa[b];d=d 1 +;}
+        ei ?o==30{xj[b,t[1],t[2],t[4],f,v,h];?ln[t]>5{?t[5]==1{XA.zy[b];}}XA.pa[b];d=d 1 +;}
+        ei ?o==31{xe[b,t[1],f,v,h];ul[b];XA.pa[b];d=d 1 +;}
+        ei ?o==32{XA.ra[b,0];XA.ki[b,7];XA.pa[b];d=d 1 +;}
+        ei ?o==33{xe[b,t[2],f,v,h];XA.pa[b];xe[b,t[1],f,v,h];_kk_:=t[3];if ?_kk_==0{XA.dx[b];XA.pc[b];XA.mq[b];}ee{if ?_kk_==11{
+             _ke_:=t[1];
+             if ?ln[_ke_]==1{_kt_:=_ke_[0];if ?_kt_[0]==2{XA.kl[b,_kb_ _kt_[1] +];}ei ?_kt_[0]==64{XA.kl[b,_kb_ _kt_[1] +];}}
+             XA.km[b];
+         }ee{XA.kj[b,_kk_];}XA.dx[b];XA.pc[b];XA.mc[b];}XA.pa[b];d=d 1 +;}
+        ei ?o==34{xe[b,t[1],f,v,h];_byk_:=0;if ?ln[t]>2{_byk_=t[2];}if ?_byk_==3{XA.bb[b];XA.zd[b];_byok_:=XA.jf[b,1];XA.ku[b,1163022883];XA.ej[b,h];XA.pt[b,_byok_,ln[b]];}ee{XA.tb[b];}XA.pa[b];d=d 1 +;}
+        ei ?o==35{XA.gv[b];XA.pa[b];d=d 1 +;}
+        ei ?o==71{XA.gc[b];XA.zd[b];_gcok_:=XA.jf[b,1];XA.ku[b,1163022883];XA.ej[b,h];XA.pt[b,_gcok_,ln[b]];XA.ki[b,2];XA.pa[b];d=d 1 +;}
+        ei ?o==72{xe[b,t[1],f,v,h];_ak_:=0;?ln[t]>2{_ak_=t[2];}
+            _evbad_:=0;
+            if ?_ak_==0{_evbad_=XA.jp[b];}
+            ee{?_ak_!=11{XA.ki[b,_ak_];}BT.al[b,[73,131,250,2]];_evbad_=XA.jf[b,1];}
+            XA.nk[b];XA.zd[b];_evnulok_:=XA.jf[b,1];XA.ku[b,1163022898];XA.ej[b,h];XA.pt[b,_evnulok_,ln[b]];
+            XA.ge[b];XA.zd[b];_geok_:=XA.jf[b,1];
+            XA.pt[b,_evbad_,ln[b]];XA.ku[b,1163022896];XA.ej[b,h];XA.pt[b,_geok_,ln[b]];XA.pa[b];d=d 1 +;}
+        ei ?o==73{xe[b,t[1],f,v,h];XA.gr[b];BT.al[b,[65,131,250,8]];_grnongnul_:=XA.jf[b,1];XA.ku[b,1163022898];XA.ej[b,h];XA.pt[b,_grnongnul_,ln[b]];XA.zd[b];_grok_:=XA.jf[b,1];XA.ku[b,1163022883];XA.ej[b,h];XA.pt[b,_grok_,ln[b]];XA.ki[b,1];XA.pa[b];d=d 1 +;}
+        ei ?o==79{
+            _false_:=xf[b,t[1],f,v,h];XA.ra[b,1];_trueend_:=XA.jp[b];_falsehere_:=ln[b];
+            _bi_:=0;wl ?_bi_<ln[_false_]{XA.pt[b,_false_[_bi_],_falsehere_];_bi_=_bi_ 1 +;}
+            XA.ra[b,0];XA.pt[b,_trueend_,ln[b]];XA.ki[b,6];XA.pa[b];d=d 1 +;
+        }
+ei ?o>=80{if ?o<=88{zn[b,t,f,v,h];XA.pa[b];d=d 1 +;}ei ?o==89{
+            ?d<2{er'N2 malformed RPN exponent operands';}
+            XA.pc[b];XA.px[b];
+            ?t[2]==9{er'C89 floating-exponent lowering requires numeric dispatcher';}
+            if ?t[1]==9{XA.pf[b];}ee{XA.pw[b];}BT.al[b,[72,133,210]];_pwo_:=XA.jf[b,1];_pwend_:=XA.jp[b];
+            XA.pt[b,_pwo_,ln[b]];BT.al[b,[72,131,250,1]];_powoverflow_:=XA.jf[b,1];
+            XA.ku[b,1163022932];XA.ej[b,h];_powerrorend_:=XA.jp[b];
+            XA.pt[b,_powoverflow_,ln[b]];XA.ku[b,1163022933];XA.ej[b,h];
+            XA.pt[b,_powerrorend_,ln[b]];XA.pt[b,_pwend_,ln[b]];
+            XA.pa[b];d=d 1 -;
+        }}
+        ei ?o==78{XA.ku[b,1163022899 t[1] +];XA.pa[b];d=d 1 +;}
+        ei ?o==74{XA.tz[b,0];XA.zd[b];_ctok_:=XA.jf[b,1];XA.ku[b,1163022883];XA.ej[b,h];XA.pt[b,_ctok_,ln[b]];XA.ki[b,9];XA.pa[b];d=d 1 +;}
+        ei ?o==75{XA.tz[b,1];XA.zd[b];_ctok_:=XA.jf[b,1];XA.ku[b,1163022883];XA.ej[b,h];XA.pt[b,_ctok_,ln[b]];XA.ki[b,9];XA.pa[b];d=d 1 +;}
+        ei ?o==76{xe[b,[t],f,v,h];XA.pa[b];d=d 1 +;}
+        ei ?o==69{xe[b,t[2],f,v,h];XA.pa[b];xe[b,t[1],f,v,h];XA.cr[b];XA.px[b];XA.dx[b];?ln[t]>3{?t[3]==1{XA.qn[b];}}XA.qv[b];XA.pa[b];d=d 1 +;}
+        ei ?o==70{xe[b,t[2],f,v,h];XA.pa[b];xe[b,t[1],f,v,h];XA.cr[b];XA.px[b];XA.dx[b];fu[b,h];XA.qr[b];XA.pa[b];d=d 1 +;}
+        ei ?o==66{xe[b,t[1],f,v,h];XA.rn[b];XA.zd[b];_enok_:=XA.jf[b,1];XA.ku[b,1163022883];XA.ej[b,h];XA.pt[b,_enok_,ln[b]];XA.ki[b,12];XA.pa[b];d=d 1 +;}
+        ei ?o==67{xe[b,t[1],f,v,h];XA.cr[b];fu[b,h];XA.so[b];XA.zd[b];_sok_:=XA.jf[b,1];XA.ku[b,1163022883];XA.ej[b,h];XA.pt[b,_sok_,ln[b]];XA.ki[b,3];XA.pa[b];d=d 1 +;}
+        ei ?o==36{
+         xe[b,t[1],f,v,h];_ak_:=0;?ln[t]>2{_ak_=t[2];}oq[b,_ak_,h,1163022897];XA.nk[b];XA.zd[b];_nkok_:=XA.jf[b,1];
+         XA.ku[b,1163022898];XA.ej[b,h];XA.pt[b,_nkok_,ln[b]];
+         XA.gf[b];BT.al[b,[131,248,255]];_readio_:=XA.jf[b,1];XA.ku[b,1163022899];XA.ej[b,h];XA.pt[b,_readio_,ln[b]];XA.cn[b,0];_readok_:=XA.jf[b,1];
+         XA.ku[b,1163022890];XA.ej[b,h];XA.pt[b,_readok_,ln[b]];
+         XA.vy[b];XA.zd[b];_utfok_:=XA.jf[b,1];
+         XA.ku[b,1163022891];XA.ej[b,h];XA.pt[b,_utfok_,ln[b]];
+         XA.ki[b,2];XA.pa[b];d=d 1 +;
+        }
+        ei ?o==37{xe[b,t[2],f,v,h];xq[b,t[1]];nb[b,h,0];XA.bg[b];XA.pa[b];d=d 1 +;}
+        ei ?o==38{xe[b,t[1],f,v,h];XA.pa[b];xe[b,t[2],f,v,h];_kk_:=t[5];if ?_kk_==11{
+                _ke_:=t[2];_rl_:=0;
+                if ?ln[_ke_]==1{_kt_:=_ke_[0];if ?_kt_[0]==2{XA.kl[b,_kb_ _kt_[1] +];_rl_=1;}ei ?_kt_[0]==64{?_kb_>0{XA.kl[b,_kb_ _kt_[1] +];_rl_=1;}}}
+                XA.km[b];
+            }ee{XA.kj[b,_kk_];}XA.dx[b];XA.pc[b];nb[b,h,2];XA.vm[b];XA.pa[b];d=d 1 +;}
+        ei ?o==40{XA.gl[b,t[1]];XA.pa[b];d=d 1 +;}
+        ei ?o==41{
+            xe[b,t[1],f,v,h];_sk_:=t[2];
+            if ?_sk_==11{ws[b,v,h];}
+            ei ?_sk_==0{XA.it[b];}
+            ei ?_sk_==1{XA.it[b];}
+            ei ?_sk_==2{}ei ?_sk_==3{wc[b,v,h,3];}ei ?_sk_==4{wc[b,v,h,4];}ei ?_sk_==12{XA.bt[b];XA.zd[b];_utf8ok_:=XA.jf[b,1];XA.ku[b,1163022883];XA.ej[b,h];XA.pt[b,_utf8ok_,ln[b]];}
+            ei ?_sk_==9{XA.ft[b];}
+            ei ?_sk_==6{XA.cn[b,0];_bt_:=XA.jf[b,1];_bp_:=XA.rp[b];LI.ap[v,[_bp_,4,'false']];_be_:=XA.jp[b];XA.pt[b,_bt_,ln[b]];_bp_=XA.rp[b];LI.ap[v,[_bp_,4,'true']];XA.pt[b,_be_,ln[b]];}
+            ei ?_sk_==7{_np_:=XA.rp[b];LI.ap[v,[_np_,4,'nn']];}
+            ee{er'C60 unsupported scalar-to-text source kind';}
+            XA.pa[b];d=d 1 +;
+        }
+        ei ?o==42{xe[b,t[4],f,v,h];XA.sr[b,t[2]];if ?ln[t]>6{_km_:=t[5];if ?_km_>0{XA.pa[b];if ?_km_==11{XA.kg[b];}ee{XA.ra[b,_km_];}XA.sr[b,t[6]];XA.px[b];}}XA.pa[b];d=d 1 +;}
+        ei ?o==43{xe[b,t[1],f,v,h];XA.pa[b];xe[b,t[2],f,v,h];XA.pa[b];xe[b,t[3],f,v,h];_tg_:=0;_vk_:=0;?ln[t]>4{_tg_=t[4];_vk_=t[5];}?_tg_==11{?_vk_!=11{XA.ki[b,_vk_];}}XA.pd[b];XA.pc[b];nb[b,h,1];if ?_tg_==11{XA.ts[b];}ee{XA.ls[b];}XA.pa[b];d=d 1 +;}
+        ei ?o==44{XA.ra[b,t[1]];XA.ng[b,t[2]];XA.ki[b,1];XA.pa[b];d=d 1 +;}
+        ei ?o==46{XA.ra[b,t[1]];XA.pa[b];d=d 1 +;}
+        ei ?o==47{xe[b,t[1],f,v,h];XA.vi[b];XA.pa[b];d=d 1 +;}
+        ei ?o==49{xe[b,t[1],f,v,h];XA.ip[b];XA.zd[b];_ok_:=XA.jf[b,1];XA.ke[b];XA.ej[b,h];XA.pt[b,_ok_,ln[b]];XA.pa[b];d=d 1 +;}
+        ei ?o==51{xe[b,t[1],f,v,h];XA.fd[b];XA.pa[b];d=d 1 +;}
+        ei ?o==52{xe[b,t[1],f,v,h];XA.fv[b];XA.zd[b];_ff_:=XA.jf[b,2];XA.ra[b,1];_fe_:=XA.jp[b];XA.pt[b,_ff_,ln[b]];XA.ra[b,0];XA.pt[b,_fe_,ln[b]];XA.pa[b];d=d 1 +;}
+        ei ?o==53{xe[b,t[1],f,v,h];XA.fg[b];XA.zd[b];_go_:=XA.jf[b,1];XA.ks[b];XA.ej[b,h];XA.pt[b,_go_,ln[b]];XA.pa[b];d=d 1 +;}
+        ei ?o==54{xe[b,t[1],f,v,h];XA.fg[b];XA.zd[b];_gf_:=XA.jf[b,2];XA.ra[b,1];_ge_:=XA.jp[b];XA.pt[b,_gf_,ln[b]];XA.ra[b,0];XA.pt[b,_ge_,ln[b]];XA.pa[b];d=d 1 +;}
+        ei ?o==56{xe[b,t[1],f,v,h];XA.fv[b];XA.zd[b];_fx_:=XA.jf[b,1];XA.kf[b];XA.ej[b,h];XA.pt[b,_fx_,ln[b]];XA.pa[b];d=d 1 +;}
+        ei ?o==57{
+            _tg_:=t[3];_sg_:=t[4];
+            if ?_tg_==1{zi[b,[59,t[2],_sg_],f,v,h];}
+            ei ?_tg_==9{zf[b,[60,t[2],_sg_],f,v,h];}
+            ei ?_tg_==2{zt[b,t[2],_sg_,f,v,h];}
+            ei ?_tg_==6{zb[b,[61,t[2],_sg_],f,v,h];}
+            ee{er'C60 dynamic cast codegen unsupported';}
+            XA.pa[b];d=d 1 +;
+        }
+        ei ?o==59{zi[b,t,f,v,h];XA.pa[b];d=d 1 +;}
+        ei ?o==60{zf[b,t,f,v,h];XA.pa[b];d=d 1 +;}
+        ei ?o==61{zb[b,t,f,v,h];XA.pa[b];d=d 1 +;}
+        ei ?o==63{xe[b,t[1],f,v,h];zy[b,v];XA.pa[b];d=d 1 +;}
+        ei ?o==64{XA.lr[b,t[1]];XA.pa[b];d=d 1 +;}
+        ei ?o==62{XA.ra[b,t[1]];XA.pa[b];d=d 1 +;}
+        ee {
+            ?d<2{er'N2 malformed RPN expression';}
+            XA.pc[b];XA.px[b];
+            if ?o==3{if ?t[1]==9{XA.fa[b,t[1]];XA.fb[b,t[2]];XA.fh[b];XA.ff[b];XA.zd[b];_nr_:=XA.jf[b,1];XA.kr[b];XA.ej[b,h];XA.pt[b,_nr_,ln[b]];}ei ?t[2]==9{XA.fa[b,t[1]];XA.fb[b,t[2]];XA.fh[b];XA.ff[b];XA.zd[b];_nr_:=XA.jf[b,1];XA.kr[b];XA.ej[b,h];XA.pt[b,_nr_,ln[b]];}ee{XA.ad[b];}}
+            ei ?o==4{if ?t[1]==9{XA.fa[b,t[1]];XA.fb[b,t[2]];XA.fj[b];XA.ff[b];XA.zd[b];_nr_:=XA.jf[b,1];XA.kr[b];XA.ej[b,h];XA.pt[b,_nr_,ln[b]];}ei ?t[2]==9{XA.fa[b,t[1]];XA.fb[b,t[2]];XA.fj[b];XA.ff[b];XA.zd[b];_nr_:=XA.jf[b,1];XA.kr[b];XA.ej[b,h];XA.pt[b,_nr_,ln[b]];}ee{XA.sb[b];}}
+            ei ?o==5{if ?t[1]==9{XA.fa[b,t[1]];XA.fb[b,t[2]];XA.fk[b];XA.ff[b];XA.zd[b];_nr_:=XA.jf[b,1];XA.kr[b];XA.ej[b,h];XA.pt[b,_nr_,ln[b]];}ei ?t[2]==9{XA.fa[b,t[1]];XA.fb[b,t[2]];XA.fk[b];XA.ff[b];XA.zd[b];_nr_:=XA.jf[b,1];XA.kr[b];XA.ej[b,h];XA.pt[b,_nr_,ln[b]];}ee{XA.ml[b];}}
+            ei ?o==14{nb[b,h,14];}
+            ei ?o==15{nb[b,h,15];}
+            ei ?o==55{XA.fa[b,t[1]];XA.fb[b,t[2]];XA.fz[b];XA.zd[b];_do_:=XA.jf[b,1];XA.kv[b];XA.ej[b,h];XA.pt[b,_do_,ln[b]];XA.fq[b];XA.ff[b];XA.zd[b];_nr_:=XA.jf[b,1];XA.kr[b];XA.ej[b,h];XA.pt[b,_nr_,ln[b]];}
+            ei ?o==39{XA.qy[b];XA.cr[b];XA.sx[b];}
+            ei ?o==65{XA.qy[b];XA.cr[b];XA.br[b];}
+            ee {er'N2 unsupported IR expression opcode';}
+            XA.pa[b];d=d 1 -;
+        }
+        i=i 1 +;
+    }
+    ?d!=1{er'N2 malformed RPN expression stack depth';}
+    XA.px[b];rv b;
+}
+
+~xo b o r f v h {
+    ##! Preserve the original compact compare path exactly for simple/simple conditions.
+    a:=o[0];z:=r[0];?a==6{a=2;}?z==6{z=2;}?a==10{a=3;}?z==10{z=3;}
+    if ?a<3{if ?z<3{
+        if ?a==1{XA.ra[b,o[1]];}ee{XA.lr[b,o[1]];}
+        if ?z==1{XA.cn[b,r[1]];}ee{XA.cl[b,r[1]];}
+        rv b;
+    }}
+    if ?o[0]==1{XA.ra[b,o[1]];}
+    ei ?o[0]==2{XA.lr[b,o[1]];}
+    ei ?o[0]==6{XA.lr[b,o[1]];}
+    ei ?o[0]==64{XA.lr[b,o[1]];}
+    ei ?o[0]==21{XA.lr[b,o[1]];}
+    ei ?o[0]==7{XA.gl[b,o[1]];}
+    ei ?o[0]==3{xe[b,o[1],f,v,h];}
+    ei ?o[0]==10{xe[b,o[1],f,v,h];}
+    ee {co[o[0]];er'C17 invalid comparison left operand';}
+    XA.pa[b];
+    if ?r[0]==1{XA.ra[b,r[1]];}
+    ei ?r[0]==2{XA.lr[b,r[1]];}
+    ei ?r[0]==6{XA.lr[b,r[1]];}
+    ei ?r[0]==64{XA.lr[b,r[1]];}
+    ei ?r[0]==21{XA.lr[b,r[1]];}
+    ei ?r[0]==7{XA.gl[b,r[1]];}
+    ei ?r[0]==3{xe[b,r[1],f,v,h];}
+    ei ?r[0]==10{xe[b,r[1],f,v,h];}
+    ee {er'C17 invalid comparison right operand';}
+    XA.cr[b];XA.px[b];XA.cm[b];rv b;
+}
+
+~xk b o f v h {_optag_@i:=o[0];
+    if ?_optag_==1{if ?ln[o]>2{p:=XA.rp[b];LI.ap[v,[p,4,o[2]]];rv b;}}
+    ?_optag_==2{xv[b,o];rv b;}
+    ?_optag_==5{XA.lr[b,o[1]];rv b;}
+    ?_optag_==3{xe[b,o[1],f,v,h];rv b;}
+    ?_optag_==4{xe[b,o[1],f,v,h];rv b;}
+    er'C18 invalid string comparison operand';
+}
+
+##! C58-WIP15 known numeric condition operand -> RAX.
+~xb b o f v h {
+    ?o[0]==11{XA.lr[b,o[1]];rv b;}
+    ?o[0]==12{xe[b,o[1],f,v,h];rv b;}
+    er'C60-I9 invalid bytes comparison operand';
+}
+
+~xn b o f v h {
+    ?o[0]==1{XA.ra[b,o[1]];rv b;}
+    ?o[0]==6{XA.lr[b,o[1]];rv b;}
+    ?o[0]==8{XA.lr[b,o[1]];rv b;}
+    ?o[0]==10{xe[b,o[1],f,v,h];rv b;}
+    ?o[0]==9{xe[b,o[1],f,v,h];rv b;}
+    er'C58-WIP15 float comparison requires known numeric operands';
+}
+
+##! C17 guarded runtime-kind expression evaluation.  A kind-0 result means
+##! the collection did not supply valid element-kind metadata.
+~qz b e f v h {
+    xe[b,e,f,v,h];XA.pa[b];XA.kg[b];XA.zd[b];_ok_:=XA.jf[b,1];XA.ku[b,1163022883];XA.ej[b,h];XA.pt[b,_ok_,ln[b]];XA.px[b];rv b;
+}
+
+##! Private C63 candidate: equality between a runtime-kind-tagged local and
+##! a one-character quoted literal. Distinguish text content from numeric scalar.
+~cy b c d t f v h {
+    ?c[0]>2{er'C63 tagged character ordering unsupported';}
+    _ce_:=[0];LI.pp[_ce_];
+    XA.kl[b,d[2]];XA.kg[b];XA.cn[b,2];_cnt_:=XA.jf[b,1];
+    XA.lr[b,d[1]];XA.pa[b];xk[b,t,f,v,h];XA.dx[b];XA.px[b];XA.cr[b];XA.eq[b];LI.ap[_ce_,XA.jp[b]];
+    XA.pt[b,_cnt_,ln[b]];
+    XA.kl[b,d[2]];XA.kg[b];XA.cn[b,1];_cni_:=XA.jf[b,1];
+    XA.lr[b,d[1]];XA.cn[b,t[1]];XA.ab[b,1];LI.ap[_ce_,XA.jp[b]];
+    XA.pt[b,_cni_,ln[b]];XA.ra[b,0];
+    _cn_:=ln[b];_ci_:=0;wl ?_ci_<ln[_ce_]{XA.pt[b,_ce_[_ci_],_cn_];_ci_=_ci_ 1 +;}
+    XA.cn[b,0];?c[0]==1{rv XA.jf[b,2];}rv XA.jf[b,1];
+}
+
+~xc b c f v h {
+    l:=c[1];r:=c[2];
+    ##! Character literal sidecars are resolved before numeric-only dynamic cases.
+    if ?c[0]<=2{if ?l[0]==21{if ?r[0]==1{if ?ln[r]>2{rv cy[b,c,l,r,f,v,h];}}}}
+    if ?c[0]<=2{if ?r[0]==21{if ?l[0]==1{if ?ln[l]>2{rv cy[b,c,r,l,f,v,h];}}}}
+    ##! Private C17 comparison-only annotation.  The opcode-19 indexed-read
+    ##! emitter supplies runtime kind in R10 for modes 0 and 11.  A guarded
+    ##! evaluation below rejects kind 0 before interpreting the value.
+    if ?l[0]==3{if ?r[0]==21{if ?ln[l[1]]==1{_cl_:=l[1][0];if ?_cl_[0]==19{if ?ln[_cl_]>3{if ?_cl_[3]==0{l[0]=22;}ei ?_cl_[3]==11{l[0]=22;}}}}}}
+    if ?r[0]==3{if ?l[0]==22{if ?ln[r[1]]==1{_cr_:=r[1][0];if ?_cr_[0]==19{if ?ln[_cr_]>3{if ?_cr_[3]==0{r[0]=22;}ei ?_cr_[3]==11{r[0]=22;}}}}}}
+    ##! C63/V1 late dynamic numeric comparison. A tag-21 local carries payload +
+    ##! runtime kind sidecar. Known numeric RHS operands are evaluated once; runtime
+    ##! lhs int/f64 follows V1 numeric comparison. Cross-type ==/!= is false/true;
+    ##! ordering of a nonnumeric runtime lhs takes the type-error path.
+    _drk_:=0;if ?r[0]==1{_drk_=1;}ei ?r[0]==6{_drk_=1;}ei ?r[0]==10{_drk_=1;}ei ?r[0]==8{_drk_=9;}ei ?r[0]==9{_drk_=9;}
+    if ?l[0]==21{if ?_drk_>0{
+        XA.kl[b,l[2]];XA.kg[b];XA.cn[b,1];_df_:=XA.jf[b,1];
+        XA.lr[b,l[1]];XA.pa[b];xn[b,r,f,v,h];XA.cr[b];XA.px[b];
+        if ?_drk_==1{XA.cm[b];XA.ab[b,c[0]];}ee{XA.fa[b,1];XA.fb[b,9];XA.fl[b,c[0]];}_de1_:=XA.jp[b];
+        XA.pt[b,_df_,ln[b]];XA.kl[b,l[2]];XA.kg[b];XA.cn[b,9];_db_:=XA.jf[b,1];
+        XA.lr[b,l[1]];XA.pa[b];xn[b,r,f,v,h];XA.cr[b];XA.px[b];XA.fa[b,9];XA.fb[b,_drk_];XA.fl[b,c[0]];_de2_:=XA.jp[b];
+        XA.pt[b,_db_,ln[b]];
+        if ?c[0]==1{XA.ra[b,0];}ei ?c[0]==2{XA.ra[b,1];}ee{XA.ku[b,1163022883];XA.ej[b,h];}
+        _dn_:=ln[b];XA.pt[b,_de1_,_dn_];XA.pt[b,_de2_,_dn_];XA.cn[b,0];rv XA.jf[b,2];
+    }}
+    ##! V1 mirror: known numeric lhs versus runtime-dynamic rhs.
+    _dlk_:=0;if ?l[0]==1{_dlk_=1;}ei ?l[0]==6{_dlk_=1;}ei ?l[0]==10{_dlk_=1;}ei ?l[0]==8{_dlk_=9;}ei ?l[0]==9{_dlk_=9;}
+    if ?r[0]==21{if ?_dlk_>0{
+        XA.kl[b,r[2]];XA.kg[b];XA.cn[b,1];_rf_:=XA.jf[b,1];
+        xn[b,l,f,v,h];XA.pa[b];XA.lr[b,r[1]];XA.cr[b];XA.px[b];
+        if ?_dlk_==1{XA.cm[b];XA.ab[b,c[0]];}ee{XA.fa[b,9];XA.fb[b,1];XA.fl[b,c[0]];}_re1_:=XA.jp[b];
+        XA.pt[b,_rf_,ln[b]];XA.kl[b,r[2]];XA.kg[b];XA.cn[b,9];_rbf_:=XA.jf[b,1];
+        xn[b,l,f,v,h];XA.pa[b];XA.lr[b,r[1]];XA.cr[b];XA.px[b];XA.fa[b,_dlk_];XA.fb[b,9];XA.fl[b,c[0]];_re2_:=XA.jp[b];
+        XA.pt[b,_rbf_,ln[b]];
+        if ?c[0]==1{XA.ra[b,0];}ei ?c[0]==2{XA.ra[b,1];}ee{XA.ku[b,1163022883];XA.ej[b,h];}
+        _rn_:=ln[b];XA.pt[b,_re1_,_rn_];XA.pt[b,_re2_,_rn_];XA.cn[b,0];rv XA.jf[b,2];
+    }}
+    ##! C63/V1 runtime-dynamic numeric lhs/rhs.  Both hidden kind sidecars are
+    ##! inspected at runtime; only int/f64 pairs are accepted by this first generic
+    ##! branch.  Other kinds continue to the later V1 type-family dispatch.
+    if ?l[0]==21{if ?r[0]==21{
+        _ddend_:=[0];LI.pp[_ddend_];
+        XA.kl[b,l[2]];XA.kg[b];XA.cn[b,1];_ddl9_:=XA.jf[b,1];
+            XA.kl[b,r[2]];XA.kg[b];XA.cn[b,1];_ddii_:=XA.jf[b,1];
+                XA.lr[b,l[1]];XA.pa[b];XA.lr[b,r[1]];XA.cr[b];XA.px[b];XA.cm[b];XA.ab[b,c[0]];LI.ap[_ddend_,XA.jp[b]];
+            XA.pt[b,_ddii_,ln[b]];XA.kl[b,r[2]];XA.kg[b];XA.cn[b,9];_ddif_:=XA.jf[b,1];
+                XA.lr[b,l[1]];XA.pa[b];XA.lr[b,r[1]];XA.cr[b];XA.px[b];XA.fa[b,1];XA.fb[b,9];XA.fl[b,c[0]];LI.ap[_ddend_,XA.jp[b]];
+            XA.pt[b,_ddif_,ln[b]];XA.lr[b,l[1]];XA.pa[b];XA.lr[b,r[1]];XA.cr[b];XA.px[b];XA.cm[b];XA.ab[b,c[0]];LI.ap[_ddend_,XA.jp[b]];
+        XA.pt[b,_ddl9_,ln[b]];XA.kl[b,l[2]];XA.kg[b];XA.cn[b,9];_ddlx_:=XA.jf[b,1];
+            XA.kl[b,r[2]];XA.kg[b];XA.cn[b,1];_ddfi_:=XA.jf[b,1];
+                XA.lr[b,l[1]];XA.pa[b];XA.lr[b,r[1]];XA.cr[b];XA.px[b];XA.fa[b,9];XA.fb[b,1];XA.fl[b,c[0]];LI.ap[_ddend_,XA.jp[b]];
+            XA.pt[b,_ddfi_,ln[b]];XA.kl[b,r[2]];XA.kg[b];XA.cn[b,9];_ddff_:=XA.jf[b,1];
+                XA.lr[b,l[1]];XA.pa[b];XA.lr[b,r[1]];XA.cr[b];XA.px[b];XA.fa[b,9];XA.fb[b,9];XA.fl[b,c[0]];LI.ap[_ddend_,XA.jp[b]];
+            XA.pt[b,_ddff_,ln[b]];XA.lr[b,l[1]];XA.pa[b];XA.lr[b,r[1]];XA.cr[b];XA.px[b];XA.cm[b];XA.ab[b,c[0]];LI.ap[_ddend_,XA.jp[b]];
+        XA.pt[b,_ddlx_,ln[b]];
+        ##! PRIVATE CANDIDATE: structural text equality for two runtime-dynamic locals.
+        XA.kl[b,l[2]];XA.kg[b];XA.cn[b,2];_ddlt_:=XA.jf[b,1];
+            XA.kl[b,r[2]];XA.kg[b];XA.cn[b,2];_ddrt_:=XA.jf[b,1];
+                XA.lr[b,l[1]];XA.pa[b];XA.lr[b,r[1]];XA.dx[b];XA.px[b];XA.cr[b];XA.eq[b];?c[0]==2{BT.al[b,[72,133,192,15,148,192,72,15,182,192]];}LI.ap[_ddend_,XA.jp[b]];
+            XA.pt[b,_ddrt_,ln[b]];?c[0]==1{XA.ra[b,0];}ee{XA.ra[b,1];}LI.ap[_ddend_,XA.jp[b]];
+        XA.pt[b,_ddlt_,ln[b]];XA.lr[b,l[1]];XA.pa[b];XA.lr[b,r[1]];XA.cr[b];XA.px[b];XA.cm[b];XA.ab[b,c[0]];LI.ap[_ddend_,XA.jp[b]];
+        _ddn_:=ln[b];_ddi_:=0;wl ?_ddi_<ln[_ddend_]{XA.pt[b,_ddend_[_ddi_],_ddn_];_ddi_=_ddi_ 1 +;}XA.cn[b,0];rv XA.jf[b,2];
+    }}
+    ##! C63/V1 runtime-tagged expression lhs versus statically-known numeric rhs.
+    _erk_:=0;if ?r[0]==1{_erk_=1;}ei ?r[0]==6{_erk_=1;}ei ?r[0]==10{_erk_=1;}ei ?r[0]==8{_erk_=9;}ei ?r[0]==9{_erk_=9;}
+    if ?l[0]==22{if ?_erk_>0{
+        _ee_:=[0];LI.pp[_ee_];qz[b,l[1],f,v,h];XA.pa[b];XA.kg[b];XA.cn[b,1];_efi_:=XA.jf[b,1];
+            xn[b,r,f,v,h];XA.cr[b];XA.px[b];if ?_erk_==1{XA.cm[b];XA.ab[b,c[0]];}ee{XA.fa[b,1];XA.fb[b,9];XA.fl[b,c[0]];}LI.ap[_ee_,XA.jp[b]];
+        XA.pt[b,_efi_,ln[b]];XA.kg[b];XA.cn[b,9];_efx_:=XA.jf[b,1];
+            xn[b,r,f,v,h];XA.cr[b];XA.px[b];XA.fa[b,9];XA.fb[b,_erk_];XA.fl[b,c[0]];LI.ap[_ee_,XA.jp[b]];
+        XA.pt[b,_efx_,ln[b]];XA.px[b];if ?c[0]==1{XA.ra[b,0];}ei ?c[0]==2{XA.ra[b,1];}ee{XA.ku[b,1163022883];XA.ej[b,h];}LI.ap[_ee_,XA.jp[b]];
+        _een_:=ln[b];_eei_:=0;wl ?_eei_<ln[_ee_]{XA.pt[b,_ee_[_eei_],_een_];_eei_=_eei_ 1 +;}XA.cn[b,0];rv XA.jf[b,2];
+    }}
+    ##! C63/V1 runtime-tagged expression versus runtime-tagged expression equality.
+    ##! Evaluate each side exactly once.  Runtime payloads are lhs-on-stack / rhs-in-R11;
+    ##! runtime kinds are compared before any payload interpretation.
+    if ?l[0]==22{if ?r[0]==22{if ?c[0]<=2{
+        _e2end_:=[0];LI.pp[_e2end_];
+        qz[b,l[1],f,v,h];XA.pa[b];XA.kg[b];XA.pa[b];
+        qz[b,r[1],f,v,h];XA.uh[b];XA.kg[b];XA.cr[b];XA.px[b];XA.cm[b];_e2diff_:=XA.jf[b,1];
+        ##! Same runtime kind; RAX still carries lhs kind, R11 rhs payload, lhs payload is stacked.
+        XA.cn[b,1];_e2k1_:=XA.jf[b,1];XA.kn[b];XA.cr[b];XA.px[b];XA.cm[b];XA.ab[b,c[0]];LI.ap[_e2end_,XA.jp[b]];
+        XA.pt[b,_e2k1_,ln[b]];XA.cn[b,6];_e2k6_:=XA.jf[b,1];XA.kn[b];XA.cr[b];XA.px[b];XA.cm[b];XA.ab[b,c[0]];LI.ap[_e2end_,XA.jp[b]];
+        XA.pt[b,_e2k6_,ln[b]];XA.cn[b,7];_e2k7_:=XA.jf[b,1];XA.px[b];?c[0]==1{XA.ra[b,1];}ee{XA.ra[b,0];}LI.ap[_e2end_,XA.jp[b]];
+        XA.pt[b,_e2k7_,ln[b]];XA.cn[b,9];_e2k9_:=XA.jf[b,1];XA.kn[b];XA.cr[b];XA.px[b];XA.fa[b,9];XA.fb[b,9];XA.fl[b,c[0]];LI.ap[_e2end_,XA.jp[b]];
+        XA.pt[b,_e2k9_,ln[b]];XA.cn[b,2];_e2k2_:=XA.jf[b,1];XA.kn[b];XA.dx[b];XA.px[b];XA.cr[b];XA.eq[b];?c[0]==2{XA.bn[b];}LI.ap[_e2end_,XA.jp[b]];
+        XA.pt[b,_e2k2_,ln[b]];XA.cn[b,12];_e2k12_:=XA.jf[b,1];XA.kn[b];XA.dx[b];XA.px[b];XA.cr[b];XA.lq[b];?c[0]==2{XA.bn[b];}LI.ap[_e2end_,XA.jp[b]];
+        ##! Structured values require the recursive V1 equality engine; keep that gap explicit.
+        XA.pt[b,_e2k12_,ln[b]];XA.px[b];XA.ku[b,1163022883];XA.ej[b,h];
+        ##! Different runtime kinds. Preserve lhs kind in RAX / rhs kind in RCX here.
+        XA.pt[b,_e2diff_,ln[b]];
+        XA.cn[b,1];_e2dl1_:=XA.jf[b,1];XA.kn[b];XA.pa[b];XA.ra[b,9];XA.cr[b];XA.px[b];XA.cm[b];_e2n19_:=XA.jf[b,1];XA.kn[b];XA.cr[b];XA.px[b];XA.fa[b,1];XA.fb[b,9];XA.fl[b,c[0]];LI.ap[_e2end_,XA.jp[b]];XA.pt[b,_e2n19_,ln[b]];XA.px[b];?c[0]==1{XA.ra[b,0];}ee{XA.ra[b,1];}LI.ap[_e2end_,XA.jp[b]];
+        XA.pt[b,_e2dl1_,ln[b]];XA.cn[b,9];_e2dl9_:=XA.jf[b,1];XA.kn[b];XA.pa[b];XA.ra[b,1];XA.cr[b];XA.px[b];XA.cm[b];_e2n91_:=XA.jf[b,1];XA.kn[b];XA.cr[b];XA.px[b];XA.fa[b,9];XA.fb[b,1];XA.fl[b,c[0]];LI.ap[_e2end_,XA.jp[b]];XA.pt[b,_e2n91_,ln[b]];XA.px[b];?c[0]==1{XA.ra[b,0];}ee{XA.ra[b,1];}LI.ap[_e2end_,XA.jp[b]];
+        XA.pt[b,_e2dl9_,ln[b]];XA.px[b];?c[0]==1{XA.ra[b,0];}ee{XA.ra[b,1];}LI.ap[_e2end_,XA.jp[b]];
+        _e2n_:=ln[b];_e2i_:=0;wl ?_e2i_<ln[_e2end_]{XA.pt[b,_e2end_[_e2i_],_e2n_];_e2i_=_e2i_ 1 +;}XA.cn[b,0];rv XA.jf[b,2];
+    }}}
+    ##! C63/V1 runtime-tagged expression versus runtime-tagged local ordering.
+    ##! Both runtime kinds must be numeric (int/f64); otherwise V1 reports incomparable values.
+    if ?l[0]==22{if ?r[0]==21{if ?c[0]>2{
+        _voe_:=[0];LI.pp[_voe_];qz[b,l[1],f,v,h];XA.pa[b];XA.kg[b];XA.pa[b];
+        XA.kl[b,r[2]];XA.kg[b];XA.cr[b];XA.px[b];XA.uh[b];
+        ##! lhs int
+        XA.kn[b];XA.cn[b,1];_vol9_:=XA.jf[b,1];
+            XA.kl[b,r[2]];XA.kg[b];XA.cn[b,1];_voi9_:=XA.jf[b,1];
+                XA.lr[b,r[1]];XA.cr[b];XA.px[b];XA.cm[b];XA.ab[b,c[0]];LI.ap[_voe_,XA.jp[b]];
+            XA.pt[b,_voi9_,ln[b]];XA.kl[b,r[2]];XA.kg[b];XA.cn[b,9];_voix_:=XA.jf[b,1];
+                XA.lr[b,r[1]];XA.cr[b];XA.px[b];XA.fa[b,1];XA.fb[b,9];XA.fl[b,c[0]];LI.ap[_voe_,XA.jp[b]];
+            XA.pt[b,_voix_,ln[b]];XA.px[b];XA.ku[b,1163022883];XA.ej[b,h];
+        ##! lhs f64
+        XA.pt[b,_vol9_,ln[b]];XA.kn[b];XA.cn[b,9];_volx_:=XA.jf[b,1];
+            XA.kl[b,r[2]];XA.kg[b];XA.cn[b,1];_vofi_:=XA.jf[b,1];
+                XA.lr[b,r[1]];XA.cr[b];XA.px[b];XA.fa[b,9];XA.fb[b,1];XA.fl[b,c[0]];LI.ap[_voe_,XA.jp[b]];
+            XA.pt[b,_vofi_,ln[b]];XA.kl[b,r[2]];XA.kg[b];XA.cn[b,9];_voff_:=XA.jf[b,1];
+                XA.lr[b,r[1]];XA.cr[b];XA.px[b];XA.fa[b,9];XA.fb[b,9];XA.fl[b,c[0]];LI.ap[_voe_,XA.jp[b]];
+            XA.pt[b,_voff_,ln[b]];XA.px[b];XA.ku[b,1163022883];XA.ej[b,h];
+        XA.pt[b,_volx_,ln[b]];XA.px[b];XA.ku[b,1163022883];XA.ej[b,h];
+        _von_:=ln[b];_voi_:=0;wl ?_voi_<ln[_voe_]{XA.pt[b,_voe_[_voi_],_von_];_voi_=_voi_ 1 +;}XA.cn[b,0];rv XA.jf[b,2];
+    }}}
+
+    ##! C63/V1 runtime-tagged expression versus runtime-tagged local equality.
+    ##! The expression is evaluated exactly once; R10 is preserved as its semantic kind.
+    if ?l[0]==22{if ?r[0]==21{if ?c[0]<=2{
+        _ve_:=[0];LI.pp[_ve_];qz[b,l[1],f,v,h];XA.pa[b];XA.kg[b];XA.pa[b];
+        XA.kl[b,r[2]];XA.kg[b];XA.cr[b];XA.px[b];XA.uh[b];XA.cm[b];_vkm_:=XA.jf[b,1];
+        ##! Same runtime kind. Dispatch scalar/value families already supported by V2.
+        XA.kl[b,r[2]];XA.kg[b];XA.cn[b,1];_vk1_:=XA.jf[b,1];XA.lr[b,r[1]];XA.cr[b];XA.px[b];XA.cm[b];XA.ab[b,c[0]];LI.ap[_ve_,XA.jp[b]];
+        XA.pt[b,_vk1_,ln[b]];XA.kl[b,r[2]];XA.kg[b];XA.cn[b,6];_vk6_:=XA.jf[b,1];XA.lr[b,r[1]];XA.cr[b];XA.px[b];XA.cm[b];XA.ab[b,c[0]];LI.ap[_ve_,XA.jp[b]];
+        XA.pt[b,_vk6_,ln[b]];XA.kl[b,r[2]];XA.kg[b];XA.cn[b,7];_vk7_:=XA.jf[b,1];XA.px[b];?c[0]==1{XA.ra[b,1];}ee{XA.ra[b,0];}LI.ap[_ve_,XA.jp[b]];
+        XA.pt[b,_vk7_,ln[b]];XA.kl[b,r[2]];XA.kg[b];XA.cn[b,9];_vk9_:=XA.jf[b,1];XA.lr[b,r[1]];XA.cr[b];XA.px[b];XA.fa[b,9];XA.fb[b,9];XA.fl[b,c[0]];LI.ap[_ve_,XA.jp[b]];
+        XA.pt[b,_vk9_,ln[b]];XA.kl[b,r[2]];XA.kg[b];XA.cn[b,2];_vk2_:=XA.jf[b,1];XA.lr[b,r[1]];XA.dx[b];XA.px[b];XA.cr[b];XA.eq[b];?c[0]==2{XA.bn[b];}LI.ap[_ve_,XA.jp[b]];
+        XA.pt[b,_vk2_,ln[b]];XA.kl[b,r[2]];XA.kg[b];XA.cn[b,12];_vk12_:=XA.jf[b,1];XA.lr[b,r[1]];XA.dx[b];XA.px[b];XA.cr[b];XA.lq[b];?c[0]==2{XA.bn[b];}LI.ap[_ve_,XA.jp[b]];
+        ##! Collections/errors need the recursive V1 equality engine; do not fake them here.
+        XA.pt[b,_vk12_,ln[b]];XA.px[b];XA.ku[b,1163022883];XA.ej[b,h];
+        ##! Different runtime kinds: numeric int/f64 is the only cross-kind equality pair.
+        XA.pt[b,_vkm_,ln[b]];XA.kn[b];XA.cn[b,1];_vm1_:=XA.jf[b,1];XA.kl[b,r[2]];XA.kg[b];XA.cn[b,9];_vm19_:=XA.jf[b,1];XA.lr[b,r[1]];XA.cr[b];XA.px[b];XA.fa[b,1];XA.fb[b,9];XA.fl[b,c[0]];LI.ap[_ve_,XA.jp[b]];XA.pt[b,_vm19_,ln[b]];XA.px[b];?c[0]==1{XA.ra[b,0];}ee{XA.ra[b,1];}LI.ap[_ve_,XA.jp[b]];
+        XA.pt[b,_vm1_,ln[b]];XA.kn[b];XA.cn[b,9];_vm9_:=XA.jf[b,1];XA.kl[b,r[2]];XA.kg[b];XA.cn[b,1];_vm91_:=XA.jf[b,1];XA.lr[b,r[1]];XA.cr[b];XA.px[b];XA.fa[b,9];XA.fb[b,1];XA.fl[b,c[0]];LI.ap[_ve_,XA.jp[b]];XA.pt[b,_vm91_,ln[b]];
+        XA.pt[b,_vm9_,ln[b]];XA.px[b];?c[0]==1{XA.ra[b,0];}ee{XA.ra[b,1];}LI.ap[_ve_,XA.jp[b]];
+        _ven_:=ln[b];_vei_:=0;wl ?_vei_<ln[_ve_]{XA.pt[b,_ve_[_vei_],_ven_];_vei_=_vei_ 1 +;}XA.cn[b,0];rv XA.jf[b,2];
+    }}}
+    ##! V1 null equality/inequality. Dynamic local tag 21 carries its runtime kind
+    ##! in the post-pack sidecar slot; null comparison depends only on that kind.
+    _ln_:=0;_rn_:=0;?l[0]==14{_ln_=1;}?l[0]==18{_ln_=1;}?r[0]==14{_rn_=1;}?r[0]==18{_rn_=1;}
+    if ?_rn_==1{if ?l[0]==21{?c[0]!=1{?c[0]!=2{er'C63 null supports == and !=';}}XA.kl[b,l[2]];XA.kg[b];XA.cn[b,7];?c[0]==1{rv XA.jf[b,1];}rv XA.jf[b,2];}}
+    if ?_ln_==1{if ?r[0]==21{?c[0]!=1{?c[0]!=2{er'C63 null supports == and !=';}}XA.kl[b,r[2]];XA.kg[b];XA.cn[b,7];?c[0]==1{rv XA.jf[b,1];}rv XA.jf[b,2];}}
+    if ?_ln_==1{if ?_rn_==1{?c[0]!=1{?c[0]!=2{er'C63 null supports == and !=';}}XA.ra[b,1];XA.cn[b,0];?c[0]==1{rv XA.jf[b,2];}rv XA.jf[b,1];}}
+    if ?_ln_==1{?c[0]!=1{?c[0]!=2{er'C63 null ordering is unsupported';}}XA.ra[b,0];XA.cn[b,0];?c[0]==1{rv XA.jf[b,2];}rv XA.jf[b,1];}
+    if ?_rn_==1{?c[0]!=1{?c[0]!=2{er'C63 null ordering is unsupported';}}XA.ra[b,0];XA.cn[b,0];?c[0]==1{rv XA.jf[b,2];}rv XA.jf[b,1];}
+    ##! C60-I9 known bytes comparison path.
+    _lb_:=0;_rb_:=0;?l[0]==11{_lb_=1;}?l[0]==12{_lb_=1;}?r[0]==11{_rb_=1;}?r[0]==12{_rb_=1;}
+    if ?_lb_==1{if ?_rb_==1{
+        xb[b,l,f,v,h];XA.pa[b];xb[b,r,f,v,h];XA.dx[b];XA.px[b];XA.cr[b];
+        if ?c[0]<=2{XA.lq[b];XA.cn[b,0];?c[0]==1{rv XA.jf[b,2];}rv XA.jf[b,1];}
+        XA.bq[b];XA.cn[b,0];rv XA.jf[b,c[0]];
+    }}
+    ##! A candidate structural equality for known list/map operands.
+    _sck_:=0;
+    if ?zk[l]==3{?zk[r]==3{_sck_=3;}}
+    if ?zk[l]==4{?zk[r]==4{_sck_=4;}}
+    if ?_sck_>0{?c[0]!=1{?c[0]!=2{er'C63 structural collections support equality and inequality';}}
+        xy[b,l,f,v,h];XA.pa[b];xy[b,r,f,v,h];XA.dx[b];XA.px[b];XA.cr[b];XA.zc[b,_sck_];XA.cn[b,0];
+        ?c[0]==1{rv XA.jf[b,2];}rv XA.jf[b,1];
+    }
+    ##! Float comparison path. Tags 8/9 are known f64; 1/6/10 are known ints.
+    _lk_:=0;_rk_:=0;
+    if ?l[0]==8{_lk_=9;}ei ?l[0]==9{_lk_=9;}ei ?l[0]==1{_lk_=1;}ei ?l[0]==6{_lk_=1;}ei ?l[0]==10{_lk_=1;}
+    if ?r[0]==8{_rk_=9;}ei ?r[0]==9{_rk_=9;}ei ?r[0]==1{_rk_=1;}ei ?r[0]==6{_rk_=1;}ei ?r[0]==10{_rk_=1;}
+    if ?_lk_==9{?_rk_==0{er'C58-WIP15 float comparison requires known numeric rhs';}xn[b,l,f,v,h];XA.pa[b];xn[b,r,f,v,h];XA.cr[b];XA.px[b];XA.fa[b,_lk_];XA.fb[b,_rk_];XA.fl[b,c[0]];XA.cn[b,0];rv XA.jf[b,2];}
+    if ?_rk_==9{?_lk_==0{er'C58-WIP15 float comparison requires known numeric lhs';}xn[b,l,f,v,h];XA.pa[b];xn[b,r,f,v,h];XA.cr[b];XA.px[b];XA.fa[b,_lk_];XA.fb[b,_rk_];XA.fl[b,c[0]];XA.cn[b,0];rv XA.jf[b,2];}
+    a:=0;d:=0;
+    ?l[0]==4{a=1;}?l[0]==5{a=1;}?r[0]==4{d=1;}?r[0]==5{d=1;}if ?a==1{if ?r[0]==1{if ?ln[r]>2{d=1;}}}if ?d==1{if ?l[0]==1{if ?ln[l]>2{a=1;}}}
+    if ?a==1{if ?d==1{
+        ?c[0]!=1{?c[0]!=2{er'C18 strings support == and != conditions in this milestone';}}
+        xk[b,l,f,v,h];XA.pa[b];xk[b,r,f,v,h];XA.dx[b];XA.px[b];XA.cr[b];XA.eq[b];XA.cn[b,0];
+        ?c[0]==1{rv XA.jf[b,2];}rv XA.jf[b,1];
+    }}
+    ##! Runtime-tagged expression versus known text: evaluate both once, dispatch on
+    ##! semantic kind before dereferencing. Different kinds compare unequal.
+    if ?l[0]==22{if ?d==1{
+        ?c[0]>2{er'C18 strings support == and != conditions in this milestone';}
+        qz[b,l[1],f,v,h];XA.pa[b];XA.kg[b];XA.pa[b];xk[b,r,f,v,h];XA.dx[b];XA.px[b];XA.cn[b,2];_tef_:=XA.jf[b,1];
+        XA.px[b];XA.cr[b];XA.eq[b];_tee_:=XA.jp[b];XA.pt[b,_tef_,ln[b]];XA.px[b];XA.ra[b,0];XA.pt[b,_tee_,ln[b]];XA.cn[b,0];?c[0]==1{rv XA.jf[b,2];}rv XA.jf[b,1];
+    }}
+    if ?r[0]==22{if ?a==1{
+        ?c[0]>2{er'C18 strings support == and != conditions in this milestone';}
+        xk[b,l,f,v,h];XA.pa[b];qz[b,r[1],f,v,h];XA.dx[b];XA.kg[b];XA.cn[b,2];_tef_:=XA.jf[b,1];
+        XA.px[b];XA.cr[b];XA.eq[b];_tee_:=XA.jp[b];XA.pt[b,_tef_,ln[b]];XA.px[b];XA.ra[b,0];XA.pt[b,_tee_,ln[b]];XA.cn[b,0];?c[0]==1{rv XA.jf[b,2];}rv XA.jf[b,1];
+    }}
+    ##! C63/V1: runtime-dynamic lhs versus known-text rhs.  Equality is
+    ##! cross-type false/true; ordering is valid only when the runtime lhs is text.
+    if ?l[0]==21{if ?d==1{
+        XA.kl[b,l[2]];XA.kg[b];XA.cn[b,2];_dtf_:=XA.jf[b,1];
+        XA.lr[b,l[1]];XA.pa[b];xk[b,r,f,v,h];XA.dx[b];XA.px[b];XA.cr[b];
+        if ?c[0]<=2{XA.eq[b];?c[0]==2{XA.bn[b];}}ee{XA.bq[b];XA.cn[b,0];_dc_:=XA.jf[b,c[0]];XA.ra[b,0];_de_:=XA.jp[b];XA.pt[b,_dc_,ln[b]];XA.ra[b,1];XA.pt[b,_de_,ln[b]];}
+        _dte_:=XA.jp[b];XA.pt[b,_dtf_,ln[b]];
+        if ?c[0]==1{XA.ra[b,0];}ei ?c[0]==2{XA.ra[b,1];}ee{XA.ku[b,1163022883];XA.ej[b,h];}
+        _dtn_:=ln[b];XA.pt[b,_dte_,_dtn_];XA.cn[b,0];rv XA.jf[b,2];
+    }}
+    ##! C63/V1 mirror: known-text lhs versus runtime-dynamic rhs.
+    if ?r[0]==21{if ?a==1{
+        XA.kl[b,r[2]];XA.kg[b];XA.cn[b,2];_drf_:=XA.jf[b,1];
+        xk[b,l,f,v,h];XA.pa[b];XA.lr[b,r[1]];XA.dx[b];XA.px[b];XA.cr[b];
+        if ?c[0]<=2{XA.eq[b];?c[0]==2{XA.bn[b];}}ee{XA.bq[b];XA.cn[b,0];_drc_:=XA.jf[b,c[0]];XA.ra[b,0];_dre_:=XA.jp[b];XA.pt[b,_drc_,ln[b]];XA.ra[b,1];XA.pt[b,_dre_,ln[b]];}
+        _dre2_:=XA.jp[b];XA.pt[b,_drf_,ln[b]];
+        if ?c[0]==1{XA.ra[b,0];}ei ?c[0]==2{XA.ra[b,1];}ee{XA.ku[b,1163022883];XA.ej[b,h];}
+        _drn_:=ln[b];XA.pt[b,_dre2_,_drn_];XA.cn[b,0];rv XA.jf[b,2];
+    }}
+    ##! C46: equality between a definitely-text value and a definitely-numeric
+    ##! value is false (and != is true), matching V1 cross-type equality without
+    ##! dereferencing the numeric word as a pointer.
+    z:=0;?l[0]==1{z=1;}?l[0]==6{z=1;}q:=0;?r[0]==1{q=1;}?r[0]==6{q=1;}
+    if ?a==1{if ?q==1{
+        ?c[0]!=1{?c[0]!=2{er'C46 mixed text/numeric ordering is unsupported';}}
+        xk[b,l,f,v,h];?r[0]==1{XA.ra[b,r[1]];}ee{XA.lr[b,r[1]];}XA.ra[b,0];XA.cn[b,0];
+        ?c[0]==1{rv XA.jf[b,2];}rv XA.jf[b,1];
+    }}
+    if ?d==1{if ?z==1{
+        ?c[0]!=1{?c[0]!=2{er'C46 mixed numeric/text ordering is unsupported';}}
+        if ?l[0]==1{XA.ra[b,l[1]];}ee{XA.lr[b,l[1]];}xk[b,r,f,v,h];XA.ra[b,0];XA.cn[b,0];
+        ?c[0]==1{rv XA.jf[b,2];}rv XA.jf[b,1];
+    }}
+    if ?_lb_==1{?c[0]!=1{?c[0]!=2{er'C60-I9 mixed bytes ordering is unsupported';}}xb[b,l,f,v,h];XA.ra[b,0];XA.cn[b,0];?c[0]==1{rv XA.jf[b,2];}rv XA.jf[b,1];}
+    if ?_rb_==1{?c[0]!=1{?c[0]!=2{er'C60-I9 mixed bytes ordering is unsupported';}}xb[b,r,f,v,h];XA.ra[b,0];XA.cn[b,0];?c[0]==1{rv XA.jf[b,2];}rv XA.jf[b,1];}
+    ##! Unknown locals/expressions retain the proven C45 behavior. Type flow marks
+    ##! definitely numeric/text locals so known mixed cases never reach this path.
+    if ?a==1{?c[0]!=1{?c[0]!=2{er'C18 strings support == and != conditions in this milestone';}}xk[b,l,f,v,h];XA.pa[b];xk[b,r,f,v,h];XA.dx[b];XA.px[b];XA.cr[b];XA.eq[b];XA.cn[b,0];?c[0]==1{rv XA.jf[b,2];}rv XA.jf[b,1];}
+    if ?d==1{?c[0]!=1{?c[0]!=2{er'C18 strings support == and != conditions in this milestone';}}xk[b,l,f,v,h];XA.pa[b];xk[b,r,f,v,h];XA.dx[b];XA.px[b];XA.cr[b];XA.eq[b];XA.cn[b,0];?c[0]==1{rv XA.jf[b,2];}rv XA.jf[b,1];}
+    xo[b,l,r,f,v,h];rv XA.jf[b,c[0]];
+}
+
+##! C63/V1 typed-identity operand evaluation. Resolver tags retain the semantic kind.
+~xy b o f v h {
+    t:=o[0];if ?t==1{XA.ra[b,o[1]];rv b;}ei ?t==2{XA.lr[b,o[1]];rv b;}ei ?t==5{XA.lr[b,o[1]];rv b;}ei ?t==6{XA.lr[b,o[1]];rv b;}ei ?t==8{XA.lr[b,o[1]];rv b;}ei ?t==11{XA.lr[b,o[1]];rv b;}ei ?t==13{XA.lr[b,o[1]];rv b;}ei ?t==14{XA.lr[b,o[1]];rv b;}ei ?t==15{XA.lr[b,o[1]];rv b;}ei ?t==16{XA.lr[b,o[1]];rv b;}ei ?t==7{XA.gl[b,o[1]];rv b;}ei ?t==3{xe[b,o[1],f,v,h];rv b;}ei ?t==4{xe[b,o[1],f,v,h];rv b;}ei ?t==9{xe[b,o[1],f,v,h];rv b;}ei ?t==10{xe[b,o[1],f,v,h];rv b;}ei ?t==12{xe[b,o[1],f,v,h];rv b;}ei ?t==17{xe[b,o[1],f,v,h];rv b;}ei ?t==18{xe[b,o[1],f,v,h];rv b;}ei ?t==19{xe[b,o[1],f,v,h];rv b;}ei ?t==20{xe[b,o[1],f,v,h];rv b;}er'C63 invalid identity operand';
+}
+~zk o {t:=o[0];?t==1{rv 1;}?t==5{rv 2;}?t==6{rv 1;}?t==8{rv 9;}?t==11{rv 12;}?t==4{rv 2;}?t==10{rv 1;}?t==9{rv 9;}?t==12{rv 12;}?t==13{rv 6;}?t==14{rv 7;}?t==15{rv 3;}?t==16{rv 4;}?t==17{rv 6;}?t==18{rv 7;}?t==19{rv 3;}?t==20{rv 4;}rv 0;}
+
+##! V1 ===/!==: same runtime type first; scalar kinds compare by value, reference kinds by identity.
+~za b c f v h {
+    l:=c[1];r:=c[2];_lk_:=zk[l];_rk_:=zk[r];
+    ?_lk_<=0{er'C63 identity lhs kind unresolved';}?_rk_<=0{er'C63 identity rhs kind unresolved';}
+    if ?_lk_!=_rk_{xy[b,l,f,v,h];xy[b,r,f,v,h];if ?c[0]==10{XA.ra[b,0];}ee{XA.ra[b,1];}XA.cn[b,0];rv XA.jf[b,2];}
+    if ?_lk_==2{xy[b,l,f,v,h];XA.pa[b];xy[b,r,f,v,h];XA.dx[b];XA.px[b];XA.cr[b];XA.eq[b];XA.cn[b,0];?c[0]==10{rv XA.jf[b,2];}rv XA.jf[b,1];}
+    if ?_lk_==12{xy[b,l,f,v,h];XA.pa[b];xy[b,r,f,v,h];XA.dx[b];XA.px[b];XA.cr[b];XA.lq[b];XA.cn[b,0];?c[0]==10{rv XA.jf[b,2];}rv XA.jf[b,1];}
+    if ?_lk_==9{xy[b,l,f,v,h];XA.pa[b];xy[b,r,f,v,h];XA.cr[b];XA.px[b];XA.fa[b,9];XA.fb[b,9];XA.fl[b,1];XA.cn[b,0];?c[0]==10{rv XA.jf[b,2];}rv XA.jf[b,1];}
+    xy[b,l,f,v,h];XA.pa[b];xy[b,r,f,v,h];XA.cr[b];XA.px[b];XA.cm[b];?c[0]==10{rv XA.jf[b,1];}rv XA.jf[b,2];
+}
+
+~qq b o f v h {
+    if ?o[0]==21{XA.lr[b,o[1]];XA.kl[b,o[2]];wb[b,v];rv b;}
+    k:=zk[o];?k<=0{er'C63 truthiness operand kind unresolved';}xy[b,o,f,v,h];XA.ki[b,k];wb[b,v];rv b;
+}
+
+##! C59 grouped Boolean short-circuit lowering. 10/11 are V1 typed identity leaves.
+~xi o {?o==1{rv 2;}?o==2{rv 1;}?o==3{rv 6;}?o==4{rv 5;}?o==5{rv 4;}?o==6{rv 3;}?o==10{rv 11;}?o==11{rv 10;}er'C59 invalid comparison inversion';}
+~qa a b {i:=0;n:=ln[b];wl ?i<n{LI.ap[a,b[i]];i=i 1 +;}rv a;}
+~xf b c f v h {
+    o:=c[0];if ?o<=6{q:=xc[b,c,f,v,h];rv [q];}ei ?o==10{q:=za[b,c,f,v,h];rv [q];}ei ?o==11{q:=za[b,c,f,v,h];rv [q];}ei ?o==12{qq[b,c[1],f,v,h];XA.cn[b,0];rv [XA.jf[b,2]];}
+    if ?o==7{a:=xf[b,c[1],f,v,h];r:=xf[b,c[2],f,v,h];rv qa[a,r];}
+    ei ?o==8{a:=xt[b,c[1],f,v,h];r:=xf[b,c[2],f,v,h];e:=ln[b];i:=0;n:=ln[a];wl ?i<n{XA.pt[b,a[i],e];i=i 1 +;}rv r;}
+    ei ?o==9{rv xt[b,c[1],f,v,h];}
+    er'C59 invalid Boolean condition node';
+}
+~xt b c f v h {
+    o:=c[0];if ?o<=6{d:=[xi[o],c[1],c[2]];q:=xc[b,d,f,v,h];rv [q];}ei ?o==10{d:=[11,c[1],c[2]];q:=za[b,d,f,v,h];rv [q];}ei ?o==11{d:=[10,c[1],c[2]];q:=za[b,d,f,v,h];rv [q];}ei ?o==12{qq[b,c[1],f,v,h];XA.cn[b,0];rv [XA.jf[b,1]];}
+    if ?o==7{a:=xf[b,c[1],f,v,h];r:=xt[b,c[2],f,v,h];e:=ln[b];i:=0;n:=ln[a];wl ?i<n{XA.pt[b,a[i],e];i=i 1 +;}rv r;}
+    ei ?o==8{a:=xt[b,c[1],f,v,h];r:=xt[b,c[2],f,v,h];rv qa[a,r];}
+    ei ?o==9{rv xf[b,c[1],f,v,h];}
+    er'C59 invalid Boolean condition node';
+}
+~qb b a e {i:=0;n:=ln[a];wl ?i<n{XA.pt[b,a[i],e];i=i 1 +;}rv b;}
+
+##! Hosted Linux validation print. Freestanding lowering does not import this capability.
+~xp b s v {
+    d:=by[s];n:=ln[d];?n>4294967295${er'N2 print payload too large';}
+    BT.ab[b,106];BT.ab[b,1];BT.ab[b,88];BT.ab[b,137];BT.ab[b,199]; ## rax=1; edi=1
+    p:=XA.rs[b];
+    ?n<=127{BT.ab[b,106];BT.ab[b,n];BT.ab[b,90];}ee{BT.ab[b,186];BT.le[b,n,4];}
+    XA.sc[b];LI.ap[v,[p,3,s]];rv b;
+}
+
+##! Compiler-private standalone stderr write for finalizer exception reports.
+~xx b s v {
+    d:=by[s];n:=ln[d];?n>4294967295${er'C20 finalizer report text too large';}
+    BT.ab[b,106];BT.ab[b,1];BT.ab[b,88];BT.ab[b,106];BT.ab[b,2];BT.ab[b,95];
+    p:=XA.rs[b];?n<=127{BT.ab[b,106];BT.ab[b,n];BT.ab[b,90];}ee{BT.ab[b,186];BT.le[b,n,4];}
+    XA.sc[b];LI.ap[v,[p,3,s]];rv b;
+}
+
+##! C20 fatal hosted user error: write static text to stderr and exit(1).
+~xh b s v {
+    d:=by[s];n:=ln[d];?n>4294967295${er'C20 error payload too large';}
+    BT.ab[b,106];BT.ab[b,1];BT.ab[b,88];BT.ab[b,106];BT.ab[b,2];BT.ab[b,95];
+    p:=XA.rs[b];?n<=127{BT.ab[b,106];BT.ab[b,n];BT.ab[b,90];}ee{BT.ab[b,186];BT.le[b,n,4];}
+    XA.sc[b];LI.ap[v,[p,3,s]];
+    BT.ab[b,106];BT.ab[b,60];BT.ab[b,88];BT.ab[b,106];BT.ab[b,1];BT.ab[b,95];XA.sc[b];rv b;
+}
+
+##! append ASCII text widened to UTF-16LE plus NUL for UEFI bring-up
+~xw b s {q:=by[s];i:=0;n:=ln[q];wl ?i<n {c:=q[i];?c>127{er'N5 wide static text currently ASCII-only';}BT.ab[b,c];BT.ab[b,0];i=i 1 +;}BT.ab[b,0];BT.ab[b,0];rv b;}
+
+##! Emit/deduplicate immutable static payloads and patch every RIP-relative reference.
+~xd b v {
+    d:=[];i:=0;n:=ln[v];
+    wl ?i<n {
+        q:=v[i];z:=0 1 -;j:=0;m:=ln[d];
+        wl ?j<m {e:=d[j];if ?e[0]==q[1]{if ?e[1]==q[2]{z=e[2];bl;}}j=j 1 +;}
+        if ?z<0{
+            z=ln[b];LI.ap[d,[q[1],q[2],z]];
+            if ?q[1]==1{BT.al[b,by[q[2]]];BT.ab[b,0];}
+            ei ?q[1]==2{xw[b,q[2]];}
+            ei ?q[1]==3{BT.al[b,by[q[2]]];}
+            ei ?q[1]==4{d:=by[q[2]];BT.le[b,ln[d],8];BT.al[b,d];BT.ab[b,0];}
+            ee {er'N5 invalid static-data kind';}
+        }
+        XA.pt[b,q[0],z];i=i 1 +;
+    }
+    rv b;
+}
+
+##! C10 foreach helper: branch to fixup when index-local >= list-local length.
+~yf b i a {XA.lr[b,i];XA.pa[b];XA.lr[b,a];XA.ll[b];XA.dr[b];XA.px[b];XA.cm[b];rv XA.jf[b,3];}
+##! C11 loop helper: branch to fixup when index/current local >= limit/stop local.
+~yg b i l {XA.lr[b,i];XA.cl[b,l];rv XA.jf[b,3];}
+
+##! R1 pay-for-use arena detection across expressions/statements/functions.
+~eh e {
+    i:=0;n:=ln[e];wl ?i<n {t:=e[i];o:=t[0];?o==16{rv 1;}?o==71{rv 1;}?o==72{rv 1;}?o==73{rv 1;}?o==17{rv 1;}?o==18{rv 1;}?o==19{rv 1;}?o==22{rv 1;}?o==25{rv 1;}?o==27{rv 1;}?o==30{rv 1;}if ?o==6{j:=0;k:=ln[t[2]];wl ?j<k {?eh[t[2][j]]==1{rv 1;}j=j 1 +;}}ei ?o==28{rv 1;}ei ?o==31{rv 1;}ei ?o==33{?eh[t[1]]==1{rv 1;}?eh[t[2]]==1{rv 1;}}ei ?o==34{rv 1;}ei ?o==66{rv 1;}ei ?o==67{rv 1;}ei ?o==71{rv 1;}ei ?o==72{rv 1;}ei ?o==73{rv 1;}?o==73{rv 1;}?o==72{rv 1;}?o==73{rv 1;}ei ?o==69{rv 1;}ei ?o==70{rv 1;}ei ?o==35{rv 1;}ei ?o==36{rv 1;}ei ?o==37{?eh[t[2]]==1{rv 1;}}ei ?o==38{?eh[t[1]]==1{rv 1;}?eh[t[2]]==1{rv 1;}}ei ?o==39{rv 1;}ei ?o==65{rv 1;}ei ?o==41{rv 1;}ei ?o==42{rv 1;}ei ?o==43{rv 1;}ei ?o==45{?eh[t[1]]==1{rv 1;}}ei ?o==47{?eh[t[1]]==1{rv 1;}}ei ?o==49{rv 1;}ei ?o==50{rv 1;}ei ?o==51{?eh[t[1]]==1{rv 1;}}ei ?o==52{?eh[t[1]]==1{rv 1;}}ei ?o==53{rv 1;}ei ?o==54{?eh[t[1]]==1{rv 1;}}ei ?o==55{rv 1;}ei ?o==57{?eh[t[1]]==1{rv 1;}?eh[t[2]]==1{rv 1;}rv 1;}ei ?o==59{rv 1;}ei ?o==60{rv 1;}ei ?o==61{?eh[t[1]]==1{rv 1;}}ei ?o==63{?eh[t[1]]==1{rv 1;}}i=i 1 +;}rv 0;
+}
+~qc c {o:=c[0];if ?o==7{?qc[c[1]]==1{rv 1;}?qc[c[2]]==1{rv 1;}rv 0;}ei ?o==8{?qc[c[1]]==1{rv 1;}?qc[c[2]]==1{rv 1;}rv 0;}ei ?o==9{rv qc[c[1]];}ei ?o==12{?c[1][0]==3{rv eh[c[1][1]];}?c[1][0]==4{rv eh[c[1][1]];}rv 0;}?c[1][0]==3{?eh[c[1][1]]==1{rv 1;}}?c[1][0]==4{?eh[c[1][1]]==1{rv 1;}}?c[2][0]==3{?eh[c[2][1]]==1{rv 1;}}?c[2][0]==4{?eh[c[2][1]]==1{rv 1;}}rv 0;}
+~qd c {o:=c[0];if ?o==7{?qd[c[1]]==1{rv 1;}?qd[c[2]]==1{rv 1;}rv 0;}ei ?o==8{?qd[c[1]]==1{rv 1;}?qd[c[2]]==1{rv 1;}rv 0;}ei ?o==9{rv qd[c[1]];}ei ?o==12{?c[1][0]==3{rv ce[c[1][1]];}?c[1][0]==4{rv ce[c[1][1]];}rv 0;}?c[1][0]==3{?ce[c[1][1]]==1{rv 1;}}?c[1][0]==4{?ce[c[1][1]]==1{rv 1;}}?c[2][0]==3{?ce[c[2][1]]==1{rv 1;}}?c[2][0]==4{?ce[c[2][1]]==1{rv 1;}}rv 0;}
+~sh a {
+    i:=0;n:=ln[a];wl ?i<n {s:=a[i];o:=s[0];
+        if ?o==1{?eh[s[2]]==1{rv 1;}}
+        ei ?o==2{?eh[s[2]]==1{rv 1;}}
+        ei ?o==4{?qc[s[1]]==1{rv 1;}?sh[s[2]]==1{rv 1;}?sh[s[3]]==1{rv 1;}}
+        ei ?o==5{?qc[s[1]]==1{rv 1;}?sh[s[2]]==1{rv 1;}}
+        ei ?o==12{?ln[s[1]]>1{rv 1;}j:=0;k:=ln[s[1]];wl ?j<k{?eh[s[1][j]]==1{rv 1;}j=j 1 +;}}
+        ei ?o==13{t:=s[1];j:=0;k:=ln[t[2]];wl ?j<k {?eh[t[2][j]]==1{rv 1;}j=j 1 +;}}
+        ei ?o==16{rv 1;}
+        ei ?o==68{rv 1;}
+        ei ?o==25{rv 1;}
+        ei ?o==26{?eh[s[1]]==1{rv 1;}j:=0;k:=ln[s[2]];wl ?j<k{?eh[s[2][j]]==1{rv 1;}j=j 1 +;}?eh[s[3]]==1{rv 1;}}
+        ei ?o==27{?eh[s[1]]==1{rv 1;}}
+        ei ?o==28{?eh[s[1]]==1{rv 1;}?eh[s[2]]==1{rv 1;}}
+        ei ?o==29{?eh[s[1]]==1{rv 1;}?eh[s[2]]==1{rv 1;}?eh[s[3]]==1{rv 1;}}
+        ei ?o==30{?eh[s[1]]==1{rv 1;}}
+        ei ?o==31{rv 1;}
+        ei ?o==32{?sh[s[1]]==1{rv 1;}?s[3]!=nn{?sh[s[3]]==1{rv 1;}}?s[4]!=nn{?sh[s[4]]==1{rv 1;}}}
+        ei ?o==33{?ln[s[1]]>0{?eh[s[1]]==1{rv 1;}}}
+        ei ?o==34{?eh[s[4]]==1{rv 1;}}
+        ei ?o==35{t:=s[1];j:=0;k:=ln[t[2]];wl ?j<k{?eh[t[2][j]]==1{rv 1;}j=j 1 +;}}
+        ei ?o==36{?eh[s[1]]==1{rv 1;}}
+        ei ?o==37{rv 1;}
+        ei ?o==18{rv 1;}
+        ei ?o==20{rv 1;}
+        ei ?o==21{?eh[s[1]]==1{rv 1;}?sh[s[2]]==1{rv 1;}}
+        ei ?o==22{?eh[s[2]]==1{rv 1;}?eh[s[3]]==1{rv 1;}?sh[s[4]]==1{rv 1;}}
+        i=i 1 +;
+    }rv 0;
+}
+~ph p {?ln[p]>2{?p[2]>0{rv 1;}}g:=p[0];?sh[p[1]]==1{rv 1;}i:=0;n:=ln[g];wl ?i<n {?sh[g[i][2]]==1{rv 1;}i=i 1 +;}rv 0;}
+
+##! C58/C61 detect expressions/statements that may raise through the structured-error path.
+~ce e {
+    i:=0;n:=ln[e];wl ?i<n{t:=e[i];o:=t[0];?o==49{rv 1;}?o==14{rv 1;}?o==15{rv 1;}?o==19{rv 1;}?o==21{rv 1;}?o==25{rv 1;}?o==26{rv 1;}?o==28{rv 1;}?o==37{rv 1;}?o==38{rv 1;}?o==43{rv 1;}if ?o==3{?ln[t]>2{if ?t[1]==9{rv 1;}ei ?t[2]==9{rv 1;}}}ei ?o==4{?ln[t]>2{if ?t[1]==9{rv 1;}ei ?t[2]==9{rv 1;}}}ei ?o==5{?ln[t]>2{if ?t[1]==9{rv 1;}ei ?t[2]==9{rv 1;}}}
+        if ?o==6{j:=0;k:=ln[t[2]];wl ?j<k{?ce[t[2][j]]==1{rv 1;}j=j 1 +;}}
+        ei ?o==27{?ce[t[2]]==1{rv 1;}?ce[t[3]]==1{rv 1;}}
+        ei ?o==28{?ce[t[1]]==1{rv 1;}?ce[t[2]]==1{rv 1;}}
+        ei ?o==30{j:=0;k:=ln[t[1]];wl ?j<k{?ce[t[1][j]]==1{rv 1;}j=j 1 +;}}
+        ei ?o==31{?ce[t[1]]==1{rv 1;}}
+        ei ?o==33{?ce[t[1]]==1{rv 1;}?ce[t[2]]==1{rv 1;}}
+        ei ?o==34{?ce[t[1]]==1{rv 1;}}
+        ei ?o==66{rv 1;}ei ?o==67{rv 1;}ei ?o==71{rv 1;}ei ?o==72{rv 1;}ei ?o==73{rv 1;}?o==73{rv 1;}?o==72{rv 1;}?o==73{rv 1;}
+        ei ?o==36{?ce[t[1]]==1{rv 1;}}
+        ei ?o==37{?ce[t[2]]==1{rv 1;}}
+        ei ?o==38{?ce[t[1]]==1{rv 1;}?ce[t[2]]==1{rv 1;}}
+        ei ?o==41{?ce[t[1]]==1{rv 1;}}
+        ei ?o==42{?ce[t[4]]==1{rv 1;}}
+        ei ?o==43{?ce[t[1]]==1{rv 1;}?ce[t[2]]==1{rv 1;}?ce[t[3]]==1{rv 1;}}
+        ei ?o==45{?ce[t[1]]==1{rv 1;}}
+        ei ?o==47{?ce[t[1]]==1{rv 1;}}
+        ei ?o==50{?ln[t[1]]>0{?t[2]!=2{rv 1;}?ce[t[1]]==1{rv 1;}}}
+        ei ?o==51{?ce[t[1]]==1{rv 1;}}
+        ei ?o==52{?ce[t[1]]==1{rv 1;}}
+        ei ?o==53{rv 1;}
+        ei ?o==54{?ce[t[1]]==1{rv 1;}}
+        ei ?o==55{rv 1;}
+        ei ?o==56{rv 1;}
+        ei ?o==57{rv 1;}
+        ei ?o==59{rv 1;}
+        ei ?o==60{rv 1;}
+        ei ?o==61{?ce[t[1]]==1{rv 1;}}
+        ei ?o==63{?ce[t[1]]==1{rv 1;}}
+        i=i 1 +;
+    }rv 0;
+}
+~cs a {
+    i:=0;n:=ln[a];wl ?i<n{s:=a[i];o:=s[0];
+        if ?o==1{?ce[s[2]]==1{rv 1;}}
+        ei ?o==2{?ce[s[2]]==1{rv 1;}}
+        ei ?o==4{?qd[s[1]]==1{rv 1;}?cs[s[2]]==1{rv 1;}?cs[s[3]]==1{rv 1;}}
+        ei ?o==5{?qd[s[1]]==1{rv 1;}?cs[s[2]]==1{rv 1;}}
+        ei ?o==12{j:=0;k:=ln[s[1]];wl ?j<k{?ce[s[1][j]]==1{rv 1;}j=j 1 +;}}
+        ei ?o==13{t:=s[1];j:=0;k:=ln[t[2]];wl ?j<k{?ce[t[2][j]]==1{rv 1;}j=j 1 +;}}
+        ei ?o==17{rv 1;}
+        ei ?o==19{?ce[s[2]]==1{rv 1;}}
+        ei ?o==20{?ce[s[2]]==1{rv 1;}?cs[s[3]]==1{rv 1;}}ei ?o==37{rv 1;}
+        ei ?o==21{?ce[s[1]]==1{rv 1;}?cs[s[2]]==1{rv 1;}}
+        ei ?o==22{?ce[s[2]]==1{rv 1;}?ce[s[3]]==1{rv 1;}?cs[s[4]]==1{rv 1;}}
+        ei ?o==23{rv 1;}
+        ei ?o==25{?ce[s[1]]==1{rv 1;}?ce[s[2]]==1{rv 1;}}
+        ei ?o==26{rv 1;}
+        ei ?o==27{rv 1;}
+        ei ?o==28{?ce[s[1]]==1{rv 1;}?ce[s[2]]==1{rv 1;}}
+        ei ?o==29{?ce[s[1]]==1{rv 1;}?ce[s[2]]==1{rv 1;}?ce[s[3]]==1{rv 1;}}
+        ei ?o==30{?ce[s[1]]==1{rv 1;}}
+        ei ?o==31{?ce[s[2]]==1{rv 1;}}
+        ei ?o==32{?cs[s[1]]==1{rv 1;}?s[3]!=nn{?cs[s[3]]==1{rv 1;}}?s[4]!=nn{?cs[s[4]]==1{rv 1;}}}
+        ei ?o==33{?ln[s[1]]>0{?ce[s[1]]==1{rv 1;}}}
+        ei ?o==34{?ce[s[4]]==1{rv 1;}}
+        ei ?o==35{t:=s[1];j:=0;k:=ln[t[2]];wl ?j<k{?ce[t[2][j]]==1{rv 1;}j=j 1 +;}}
+        ei ?o==36{?ce[s[1]]==1{rv 1;}}
+        i=i 1 +;
+    }rv 0;
+}
+~cp p {?cs[p[1]]==1{rv 1;}g:=p[0];i:=0;n:=ln[g];wl ?i<n{?cs[g[i][2]]==1{rv 1;}i=i 1 +;}rv 0;}
+
+##! C54 detect structured exception IR anywhere in the program.
+~ts a {i:=0;n:=ln[a];wl ?i<n{s:=a[i];o:=s[0];?o==32{rv 1;}?o==33{rv 1;}if ?o==4{?ts[s[2]]==1{rv 1;}?ts[s[3]]==1{rv 1;}}ei ?o==5{?ts[s[2]]==1{rv 1;}}ei ?o==20{?ts[s[3]]==1{rv 1;}}ei ?o==21{?ts[s[2]]==1{rv 1;}}ei ?o==22{?ts[s[4]]==1{rv 1;}}ei ?o==37{?ts[s[6]]==1{rv 1;}}i=i 1 +;}rv 0;}
+~th p {?ts[p[1]]==1{rv 1;}g:=p[0];i:=0;n:=ln[g];wl ?i<n{?ts[g[i][2]]==1{rv 1;}i=i 1 +;}rv 0;}
+
+~ho k {?k==1{rv 1;}?k==3{rv 1;}rv 0;}
+
+##! C54 unwind active try frames before return/break/continue.
+##! c=[nearest-loop,loop-depth,try-stack]; try record=[finally,entry-depth,entry-loop].
+##! m: 0=return (all frames), 1=break/continue (frames entered inside current loop).
+~xu b f v k r c m {
+    t:=c[2];q:=[];d:=c[1] 1 //;n:=ln[t];e:=BN.nv[];
+    wl ?n>0 {
+        j:=n 1 -;e=t[j];if ?m==1{_ed_:=e[1] 1 //;?_ed_<d{bl;}}
+        LI.pp[t];LI.ap[q,e];XA.eo[b,c[3]];
+        if ?e[0]!=nn{z:=[e[2],e[1],t,c[3]];xs[b,e[0],f,v,k,r,z];}
+        n=n 1 -;
+    }
+    n=ln[q];wl ?n>0{n=n 1 -;e=q[n];LI.ap[t,e];}rv b;
+}
+
+##! C60-I3 ordinary local store with runtime-kind sidecar. Statement layout after
+##! packing is [op,payload-slot,rhs,kind-mode,kind-slot] when kind-mode is nonzero.
+~yk b s f v h {
+    xe[b,s[2],f,v,h];XA.sr[b,s[1]];
+    if ?ln[s]>4{_km_:=s[3];if ?_km_>0{if ?_km_==11{XA.kg[b];}ee{XA.ra[b,_km_];}XA.sr[b,s[4]];}}
+    rv b;
+}
+
+~xs b a f v k r c {
+    i:=0;n:=ln[a];
+    wl ?i<n {
+        s:=a[i];o:=s[0];
+        if ?o==1 {yk[b,s,f,v,c[3]];}
+        ei ?o==2 {yk[b,s,f,v,c[3]];}
+        ei ?o==3 {?k!=1{er'N2 hosted console capability unavailable in this shared target path';}xp[b,s[1],v];xp[b,'\n',v];}
+        ei ?o==4 {
+            q:=xf[b,s[1],f,v,c[3]];xs[b,s[2],f,v,k,r,c];
+            if ?ln[s[3]]>0 {
+                e:=XA.jp[b];qb[b,q,ln[b]];xs[b,s[3],f,v,k,r,c];XA.pt[b,e,ln[b]];
+            }
+            ee {qb[b,q,ln[b]];}
+        }
+        ei ?o==5 {
+            h:=ln[b];q:=xf[b,s[1],f,v,c[3]];d:=[];_lp_:=[h,d];z:=[_lp_,c[1] 1 +,c[2],c[3]];xs[b,s[2],f,v,k,r,z];XA.jb[b,h];e:=ln[b];qb[b,q,e];
+            j:=0;w:=ln[d];wl ?j<w {XA.pt[b,d[j],e];j=j 1 +;}
+        }
+        ei ?o==6 {
+            xq[b,s[2]];xv[b,s[3]];XA.mw[b,s[1]];
+        }
+        ei ?o==7 {
+            ?k!=2{er'N6 target-ABI foreign call is unavailable for this target';}
+            z:=s[1];q:=s[3];h:=s[2];
+            if ?h[0]==2{
+                ?z>=1{xa[b,q[0],1];}?z>=2{xa[b,q[1],2];}?z>=3{xa[b,q[2],3];}?z>=4{xa[b,q[3],4];}
+                if ?z==5{xa[b,q[4],5];XA.uf[b];XA.sk[b];XA.fc[b,h[1]];XA.rf[b];}
+                ee {XA.ub[b];XA.fc[b,h[1]];XA.rb[b];}
+            }
+            ee {
+                xv[b,h];XA.pa[b];
+                ?z>=1{xa[b,q[0],1];}?z>=2{xa[b,q[1],2];}?z>=3{xa[b,q[2],3];}?z>=4{xa[b,q[3],4];}
+                if ?z==5{xa[b,q[4],5];XA.px[b];XA.uf[b];XA.sk[b];XA.ci[b];XA.rf[b];}
+                ee {XA.px[b];XA.ub[b];XA.ci[b];XA.rb[b];}
+            }
+            XA.sr[b,s[4]];
+        }
+        ei ?o==8 {?ho[k]==1{er'N6 halt is unavailable for hosted target';}XA.id[b];}
+        ei ?o==9 {?ho[k]==1{er'N10 CR3 load is unavailable for hosted target';}xv[b,s[1]];XA.ct[b];}
+        ei ?o==10 {?ho[k]==1{er'N11 stack switch is unavailable for hosted target';}xv[b,s[1]];XA.ss[b];}
+        ei ?o==11 {
+            ?ho[k]==1{er'N12 port output is unavailable for hosted target';}
+            p:=s[1];q:=s[2];
+            if ?p[0]==1{if ?q[0]==1{XA.oi[b,p[1],q[1]];}ee{xv[b,p];XA.dx[b];xv[b,q];XA.ou[b];}}
+            ee{xv[b,p];XA.dx[b];xv[b,q];XA.ou[b];}
+        }
+        ei ?o==12 {
+            ?r==0{er'C3 return outside native function';}_fa_:=r 1 -;_rv_:=s[1];_rvn_:=ln[_rv_];?_rvn_!=_fa_{er'C56 native return arity mismatch';}
+            if ?_fa_==1{
+                if ?ln[c[2]]>0{xe[b,_rv_[0],f,v,c[3]];XA.uv[b];xu[b,f,v,k,r,c,0];XA.vu[b];}
+                ee{xe[b,_rv_[0],f,v,c[3]];}
+                if ?s[2]>0{?s[2]!=11{XA.ki[b,s[2]];}}
+                _return_:=_rv_[0];if ?ln[_return_]==1{_item_:=_return_[0];if ?s[2]==0{?_kb_>0{if ?_item_[0]==2{XA.kl[b,_kb_ _item_[1] +];}ei ?_item_[0]==64{XA.kl[b,_kb_ _item_[1] +];}}}ei ?s[2]==11{?_kb_>0{if ?_item_[0]==2{XA.kl[b,_kb_ _item_[1] +];}ei ?_item_[0]==64{XA.kl[b,_kb_ _item_[1] +];}}}}
+            }
+            ei ?_fa_>1{
+                _ri_:=0;wl ?_ri_<_fa_{xe[b,_rv_[_ri_],f,v,c[3]];XA.pa[b];_ri_=_ri_ 1 +;}XA.vr[b,_fa_];
+                if ?ln[c[2]]>0{XA.uv[b];xu[b,f,v,k,r,c,0];XA.vu[b];}XA.ki[b,0];
+            }
+            XA.rt[b];
+        }
+        ei ?o==13 {
+            t:=s[1];ia[b,t[2],t[3],f,v,c[3]];p:=XA.ca[b];LI.ap[f,[p,t[1],ln[t[2]],0]];iu[b,ln[t[2]]];
+        }
+        ei ?o==14 {?c[0]==nn{er'C6 break outside loop';}xu[b,f,v,k,r,c,1];p:=XA.jp[b];LI.ap[c[0][1],p];}
+        ei ?o==15 {?c[0]==nn{er'C6 continue outside loop';}xu[b,f,v,k,r,c,1];XA.jb[b,c[0][0]];}
+        ei ?o==16 {xq[b,s[1]];fu[b,c[3]];xv[b,s[2]];XA.lp[b];}
+        ei ?o==17 {xq[b,s[1]];xv[b,s[2]];XA.dx[b];xv[b,s[3]];nb[b,c[3],1];fu[b,c[3]];XA.ls[b];}
+        ei ?o==18 {
+            xq[b,s[1]];p:=XA.rp[b];LI.ap[v,[p,4,s[2]]];XA.dx[b];xv[b,s[3]];_mv_:=s[5];if ?_mv_==11{_n_:=ln[s[3]];?_n_<3{er'C60-I9 map update missing value kind sidecar';}XA.kl[b,s[3][2]];}ee{XA.ki[b,_mv_];}XA.kj[b,2];XA.vn[b];
+        }
+        ei ?o==19 {yk[b,s,f,v,c[3]];}
+        ei ?o==20 {
+            ##! Snapshot source before body execution. Text is first expanded to a fresh
+            ##! list of one-Unicode-scalar strings, then follows the ordinary list snapshot path.
+            xe[b,s[2],f,v,c[3]];if ?s[6]==2{XA.tc[b];}ei ?s[6]==4{XA.mk[b];}XA.sr[b,s[1]];XA.lr[b,s[1]];XA.ll[b];XA.nw[b];XA.sr[b,s[4]];XA.ra[b,0];XA.sr[b,s[5]];
+            h:=0;q:=0;if ?s[6]==3{XA.lr[b,s[1]];XA.sr[b,s[4]];}ee{
+            h=ln[b];q=yf[b,s[5],s[1]];XA.lc[b,s[1]];XA.lr[b,s[5]];XA.lg[b];XA.lc[b,s[4]];XA.lp[b];XA.lr[b,s[5]];XA.aa[b,1];XA.sr[b,s[5]];XA.jb[b,h];XA.pt[b,q,ln[b]];
+            }
+            XA.ra[b,0];XA.sr[b,s[5]];h=ln[b];q=yf[b,s[5],s[4]];XA.lc[b,s[4]];XA.lr[b,s[5]];XA.lg[b];XA.sr[b,s[1]];XA.lr[b,s[5]];XA.aa[b,1];XA.sr[b,s[5]];
+            d:=[];_lp_:=[h,d];z:=[_lp_,c[1] 1 +,c[2],c[3]];xs[b,s[3],f,v,k,r,z];XA.jb[b,h];e:=ln[b];XA.pt[b,q,e];j:=0;w:=ln[d];wl ?j<w {XA.pt[b,d[j],e];j=j 1 +;}
+        }
+        ei ?o==21 {
+            xe[b,s[1],f,v,c[3]];XA.sr[b,s[4]];XA.ra[b,0];XA.sr[b,s[3]];h:=ln[b];q:=yg[b,s[3],s[4]];XA.lr[b,s[3]];XA.aa[b,1];XA.sr[b,s[3]];
+            d:=[];_lp_:=[h,d];z:=[_lp_,c[1] 1 +,c[2],c[3]];xs[b,s[2],f,v,k,r,z];XA.jb[b,h];e:=ln[b];XA.pt[b,q,e];j:=0;w:=ln[d];wl ?j<w {XA.pt[b,d[j],e];j=j 1 +;}
+        }
+        ei ?o==22 {
+            xe[b,s[2],f,v,c[3]];XA.sr[b,s[5]];xe[b,s[3],f,v,c[3]];XA.sr[b,s[6]];h:=ln[b];q:=yg[b,s[5],s[6]];XA.lr[b,s[5]];XA.sr[b,s[1]];XA.lr[b,s[5]];XA.aa[b,1];XA.sr[b,s[5]];
+            d:=[];_lp_:=[h,d];z:=[_lp_,c[1] 1 +,c[2],c[3]];xs[b,s[4],f,v,k,r,z];XA.jb[b,h];e:=ln[b];XA.pt[b,q,e];j:=0;w:=ln[d];wl ?j<w {XA.pt[b,d[j],e];j=j 1 +;}
+        }
+        ei ?o==37 {
+            ##! Evaluate source/bounds once, make a selected snapshot list, then reuse foreach mechanics.
+            xe[b,s[2],f,v,c[3]];?s[7][2]==2{XA.tc[b];}XA.pa[b];xe[b,s[3],f,v,c[3]];XA.pa[b];xe[b,s[4],f,v,c[3]];XA.pa[b];xe[b,s[5],f,v,c[3]];XA.cn[b,0];_zs_:=XA.jf[b,1];XA.ku[b,1163022892];XA.ej[b,c[3]];XA.pt[b,_zs_,ln[b]];XA.xz[b];XA.sr[b,s[7][0]];XA.ra[b,0];XA.sr[b,s[7][1]];
+            h:=ln[b];q:=yf[b,s[7][1],s[7][0]];XA.lc[b,s[7][0]];XA.lr[b,s[7][1]];XA.lg[b];XA.sr[b,s[1]];XA.lr[b,s[7][1]];XA.aa[b,1];XA.sr[b,s[7][1]];
+            d:=[];_lp_:=[h,d];z:=[_lp_,c[1] 1 +,c[2],c[3]];xs[b,s[6],f,v,k,r,z];XA.jb[b,h];e:=ln[b];XA.pt[b,q,e];j:=0;w:=ln[d];wl ?j<w {XA.pt[b,d[j],e];j=j 1 +;}
+        }
+        ei ?o==68{
+            ##! Evaluate value first; preserve it and semantic kind while evaluating index/base.
+            xe[b,s[3],f,v,c[3]];XA.ki[b,1];XA.pa[b];XA.ps[b];
+            xe[b,s[2],f,v,c[3]];XA.pa[b];xe[b,s[1],f,v,c[3]];XA.cr[b];
+            XA.px[b];XA.dx[b];XA.pk[b];XA.px[b];fu[b,c[3]];XA.iv[b];
+        }
+        ei ?o==23{xq[b,s[1]];fu[b,c[3]];XA.pz[b];_np_:=XA.jf[b,1];XA.ku[b,1163022891];XA.ej[b,c[3]];XA.pt[b,_np_,ln[b]];XA.pp[b];}
+        ei ?o==24{?k!=1{er'C20 user error is currently hosted-only';}xh[b,s[1],v];}
+        ei ?o==25{
+            xe[b,s[1],f,v,c[3]];XA.pa[b];xe[b,s[2],f,v,c[3]];_tg_:=0;_vk_:=0;?ln[s]>3{_tg_=s[3];_vk_=s[4];}
+            if ?_tg_==11{?_vk_!=11{XA.ki[b,_vk_];}XA.pc[b];fu[b,c[3]];XA.vh[b];}
+            ei ?_tg_==12{?_vk_!=11{XA.ki[b,_vk_];}XA.pc[b];fu[b,c[3]];XA.hv[b];}
+            ee{?_vk_>0{?_vk_!=11{XA.ki[b,_vk_];}}XA.pc[b];fu[b,c[3]];XA.hv[b];}
+        }
+        ei ?o==26{_tg_:=0;_vk_:=0;_vs_:=0;?ln[s]>4{_tg_=s[4];_vk_=s[5];}?ln[s]>6{_vs_=s[6];}xz[b,[s[1],s[2],s[3],_tg_,_vk_,_vs_],f,v,c[3]];}
+        ei ?o==27{xe[b,s[1],f,v,c[3]];XA.pa[b];XA.pc[b];fu[b,c[3]];XA.pz[b];_np_:=XA.jf[b,1];XA.ku[b,1163022891];XA.ej[b,c[3]];XA.pt[b,_np_,ln[b]];XA.pp[b];}
+        ei ?o==28{?k!=1{er'C36 file write is Linux-hosted-only';}xe[b,s[2],f,v,c[3]];XA.pa[b];xe[b,s[1],f,v,c[3]];
+         XA.nk[b];XA.zd[b];_nkok_:=XA.jf[b,1];
+         XA.ku[b,1163022883];XA.ej[b,c[3]];XA.pt[b,_nkok_,ln[b]];
+         XA.cr[b];XA.px[b];XA.dx[b];XA.wf[b];}
+        ei ?o==29{
+            _mv_:=s[5];_kk_:=s[6];_cr_:=1;if ?ln[s]>7{_cr_=s[7];}
+            xe[b,s[3],f,v,c[3]];?_mv_==11{XA.ps[b];}XA.pa[b];
+            xe[b,s[2],f,v,c[3]];if ?_kk_!=11{XA.ki[b,_kk_];}XA.ps[b];XA.pa[b];
+            xe[b,s[1],f,v,c[3]];XA.cr[b];fu[b,c[3]];XA.cr[b];XA.px[b];XA.dx[b];XA.pk[b];XA.km[b];
+            XA.kn[b];XA.cn[b,1];_s1_:=XA.jf[b,2];XA.cn[b,2];_s2_:=XA.jf[b,2];XA.cn[b,6];_s3_:=XA.jf[b,2];XA.cn[b,7];_s4_:=XA.jf[b,2];XA.cn[b,9];_s5_:=XA.jf[b,2];XA.cn[b,12];_s6_:=XA.jf[b,2];XA.ku[b,1163022893];XA.ej[b,c[3]];_sv_:=ln[b];XA.pt[b,_s1_,_sv_];XA.pt[b,_s2_,_sv_];XA.pt[b,_s3_,_sv_];XA.pt[b,_s4_,_sv_];XA.pt[b,_s5_,_sv_];XA.pt[b,_s6_,_sv_];
+            ?_cr_==0{nb[b,c[3],2];}
+            XA.px[b];if ?_mv_==11{XA.pk[b];}ee{XA.ki[b,_mv_];}XA.vn[b];
+        }
+        ei ?o==76{xe[b,s[1],f,v,c[3]];?ln[s[1]]==1{_wv_:=s[1][0];?_wv_[0]==1{XA.ki[b,1];}ei ?_wv_[0]==62{XA.ki[b,9];}}?ln[s]>2{?s[2]>0{?s[2]!=11{XA.ki[b,s[2]];}}}?ln[s]>3{?s[2]==11{XA.kl[b,s[3]];}}BT.al[b,[65,82]];XA.tw[b];BT.al[b,[65,91]];XA.zd[b];_wtok_:=XA.jf[b,1];
+            BT.al[b,[65,131,251,1]];_wsint_:=XA.jf[b,2];
+            BT.al[b,[65,131,251,9]];_wsfloat_:=XA.jf[b,2];
+            XA.ku[b,1163022930];XA.ej[b,c[3]];_wsend_:=XA.jp[b];
+            XA.pt[b,_wsint_,ln[b]];XA.pt[b,_wsfloat_,ln[b]];
+            XA.ku[b,1163022931];XA.ej[b,c[3]];XA.pt[b,_wsend_,ln[b]];
+            XA.pt[b,_wtok_,ln[b]];}
+        ei ?o==38{
+            ##! V1 generic indexed assignment: evaluate base, index, value left-to-right,
+            ##! carrying semantic kinds beside payloads, then dispatch once at runtime.
+            _tm_:=s[6];_km_:=s[7];_vm_:=s[5];
+            xe[b,s[1],f,v,c[3]];XA.cr[b];?_tm_!=11{XA.ki[b,_tm_];}XA.pa[b];XA.ps[b];
+            xe[b,s[2][0],f,v,c[3]];?_km_!=11{XA.ki[b,_km_];}XA.pa[b];XA.ps[b];
+            xe[b,s[3],f,v,c[3]];?_vm_!=11{XA.ki[b,_vm_];}XA.pa[b];XA.ps[b];XA.ri[b];
+            XA.ck[b,3];_notlist_:=XA.jf[b,1];
+            ##! List branch: V1 requires an integer index; payload bounds use the shared C61 guard.
+            XA.zi[b,1];_badli_:=XA.jf[b,1];nb[b,c[3],1];fu[b,c[3]];XA.ds[b];_done_:=XA.jp[b];
+            XA.pt[b,_badli_,ln[b]];XA.ku[b,1163022888];XA.ej[b,c[3]];
+            XA.pt[b,_notlist_,ln[b]];
+            XA.ck[b,4];_notmap_:=XA.jf[b,1];fu[b,c[3]];
+            ##! Map branch reuses the proven C63 stable-key/update machinery.
+            XA.pa[b];XA.ps[b];XA.ik[b];XA.kn[b];XA.cn[b,1];_s1_:=XA.jf[b,2];XA.cn[b,2];_s2_:=XA.jf[b,2];XA.cn[b,6];_s3_:=XA.jf[b,2];XA.cn[b,7];_s4_:=XA.jf[b,2];XA.cn[b,9];_s5_:=XA.jf[b,2];XA.cn[b,12];_s6_:=XA.jf[b,2];XA.ku[b,1163022893];XA.ej[b,c[3]];_sv_:=ln[b];XA.pt[b,_s1_,_sv_];XA.pt[b,_s2_,_sv_];XA.pt[b,_s3_,_sv_];XA.pt[b,_s4_,_sv_];XA.pt[b,_s5_,_sv_];XA.pt[b,_s6_,_sv_];
+            ?s[4]==0{nb[b,c[3],2];}XA.pk[b];XA.px[b];XA.vn[b];_mapdone_:=XA.jp[b];
+            XA.pt[b,_notmap_,ln[b]];XA.ku[b,1163022883];XA.ej[b,c[3]];
+            _end_:=ln[b];XA.pt[b,_done_,_end_];XA.pt[b,_mapdone_,_end_];
+        }
+        ei ?o==30{?k!=1{er'C49 general console output is Linux-hosted-only';}
+            _fr_:=0;?ln[s]>3{_fr_=s[3];}
+            if ?_fr_==3{XA.ma[b,60];XA.md[b,66];XA.sc[b];}
+            ee{
+                ?_fr_==1{xx[b,'SLUG finalizer error during shutdown: ',v];}
+                xe[b,s[1],f,v,c[3]];
+                if ?_fr_>0{XA.md[b,2];XA.kd[b];}
+                ee{if ?s[2]==10{wp[b,v];}ei ?s[2]==2{XA.qt[b];}ei ?s[2]==5{XA.md[b,1];XA.kd[b];}ei ?s[2]==6{XA.cn[b,0];_bf_:=XA.jf[b,2];_bp_:=XA.rp[b];LI.ap[v,[_bp_,4,'true']];XA.qt[b];_be_:=XA.jp[b];XA.pt[b,_bf_,ln[b]];_bp_=XA.rp[b];LI.ap[v,[_bp_,4,'false']];XA.qt[b];XA.pt[b,_be_,ln[b]];}ei ?s[2]==7{_bp_:=XA.rp[b];LI.ap[v,[_bp_,4,'nn']];XA.qt[b];}ei ?s[2]==8{XA.cn[b,0];_bt_:=XA.jf[b,1];_bp_:=XA.rp[b];LI.ap[v,[_bp_,4,'nn']];XA.qt[b];_et_:=XA.jp[b];XA.pt[b,_bt_,ln[b]];XA.qt[b];XA.pt[b,_et_,ln[b]];}ei ?s[2]==9{XA.qf[b];}ei ?s[2]==3{XA.ki[b,3];XA.qo[b];}ei ?s[2]==4{XA.ki[b,4];XA.qo[b];}ei ?s[2]==12{XA.ki[b,12];XA.qo[b];}ei ?s[2]==0{wo[b,v];}ee{XA.qi[b];}}}}
+        ei ?o==31{xe[b,s[2],f,v,c[3]];?ln[s]>3{?s[3]>0{XA.ki[b,s[3]];}}XA.gs[b,s[1]];}
+        ei ?o==32{
+            ?k!=1{er'C54 structured exceptions are currently Linux-hosted-only';}
+            _hp_:=XA.ep[b,c[3]];_rec_:=[s[4],c[1],c[0]];_ctx_:=[c[0],c[1],c[2],c[3]];LI.ap[c[2],_rec_];xs[b,s[1],f,v,k,r,c];LI.pp[c[2]];XA.eo[b,c[3]];
+            if ?s[4]!=nn{xs[b,s[4],f,v,k,r,_ctx_];}
+            _jn_:=XA.jp[b];XA.pt[b,_hp_,ln[b]];
+            if ?s[3]!=nn{
+                XA.sr[b,s[5]];?s[2]!=nn{XA.sr[b,s[2]];}
+                if ?s[4]!=nn{
+                    _cp_:=XA.ep[b,c[3]];LI.ap[c[2],_rec_];xs[b,s[3],f,v,k,r,c];LI.pp[c[2]];XA.eo[b,c[3]];xs[b,s[4],f,v,k,r,_ctx_];_cj_:=XA.jp[b];
+                    XA.pt[b,_cp_,ln[b]];
+                    ##! Catch raised: run finally under a superseding handler carrying the pending error.
+                    _fp_:=XA.ep[b,c[3]];XA.ea[b];_fr_:=[nn,c[1],c[0]];LI.ap[c[2],_fr_];xs[b,s[4],f,v,k,r,_ctx_];LI.pp[c[2]];XA.eg[b];XA.eo[b,c[3]];XA.ej[b,c[3]];
+                    XA.pt[b,_fp_,ln[b]];XA.ej[b,c[3]];XA.pt[b,_cj_,ln[b]];
+                }
+                ee{xs[b,s[3],f,v,k,r,c];}
+            }
+            ee{
+                if ?s[4]!=nn{
+                    ##! Try raised without catch: finally runs under a superseding handler.
+                    _fp_:=XA.ep[b,c[3]];XA.ea[b];_fr_:=[nn,c[1],c[0]];LI.ap[c[2],_fr_];xs[b,s[4],f,v,k,r,_ctx_];LI.pp[c[2]];XA.eg[b];XA.eo[b,c[3]];XA.ej[b,c[3]];
+                    XA.pt[b,_fp_,ln[b]];XA.ej[b,c[3]];
+                }
+                ee{XA.ej[b,c[3]];}
+            }
+            XA.pt[b,_jn_,ln[b]];
+        }
+        ei ?o==33{?k!=1{er'C54 structured exceptions are currently Linux-hosted-only';}xe[b,s[1],f,v,c[3]];?s[3]==0{?s[2]!=5{XA.ew[b,s[2]];}}XA.ej[b,c[3]];}
+        ei ?o==34{
+            _mt_:=s[2];_me_:=s[4];_mn_:=ln[_mt_];_direct_:=0;_ct_:=BN.nv[];_mi_:=0;_to_:=BN.nv[];
+            if ?ln[_me_]==1{_ct_=_me_[0];?_ct_[0]==6{_direct_=1;}}
+            if ?_direct_==1{
+                ia[b,_ct_[2],_ct_[3],f,v,c[3]];p:=XA.ca[b];LI.ap[f,[p,_ct_[1],ln[_ct_[2]],_mn_]];iu[b,ln[_ct_[2]]];XA.cr[b];
+                _mi_=0;wl ?_mi_<_mn_{XA.vg[b,_mi_];_to_=_mt_[_mi_];if ?_to_[0]==2{XA.sr[b,_to_[1]];?ln[_to_]>3{XA.pa[b];XA.ra[b,_to_[3]];XA.sr[b,_to_[2]];XA.px[b];}}ee{XA.gs[b,_to_[1]];}_mi_=_mi_ 1 +;}
+            }
+            ee{xe[b,_me_,f,v,c[3]];_mi_=0;wl ?_mi_<_mn_{_to_=_mt_[_mi_];if ?_to_[0]==2{XA.sr[b,_to_[1]];?ln[_to_]>3{XA.pa[b];XA.ra[b,_to_[3]];XA.sr[b,_to_[2]];XA.px[b];}}ee{XA.gs[b,_to_[1]];}_mi_=_mi_ 1 +;}}
+        }
+        ei ?o==36{xe[b,s[1],f,v,c[3]];}
+        ei ?o==35{
+            ?r==0{er'C56 forwarded return outside native function';}_fa_:=r 1 -;_fc_:=s[1];ia[b,_fc_[2],_fc_[3],f,v,c[3]];p:=XA.ca[b];LI.ap[f,[p,_fc_[1],ln[_fc_[2]],_fa_]];iu[b,ln[_fc_[2]]];
+            if ?ln[c[2]]>0{XA.uv[b];xu[b,f,v,k,r,c,0];XA.vu[b];}XA.rt[b];
+        }
+        ei ?o>=80{if ?o<=88{xe[b,[s],f,v,c[3]];}ee{er'N2 unsupported statement IR opcode';}}
+        ee {er'N2 unsupported statement IR opcode';}
+        i=i 1 +;
+    }
+    rv b;
+}
+
+##! Round qword local count to a 16-byte frame while keeping the zero-local case empty.
+##! C81 TEMPORARY COMPATIBILITY: expose existing _kb_ frame-kind base setter.
+~wk k {_kb_=k;rv 0;}
+~fs n {v:=n 8 *;?n 2 %!=0{v=v 8 +;}rv v;}
+
+##! Emit function bodies after main. C3 functions use real statement/control-flow bodies.
+##! Internal ABI: up to seven integer args; first four in RCX/RDX/R8/R9, result in RAX.
+
+##! PRIVATE C63 experiment: attach callee-side runtime-kind sidecar slots to
+##! packed opcode-19 indexed expressions, using the current function's frame layout.
+~kp e p z {
+    i:=0;n:=ln[e];wl ?i<n {
+        t:=[];t=e[i];o@i:=t[0];
+        if ?o==19{
+            _bs_:=0;_ks_:=0;_b_:=t[1];_k_:=t[2];
+            if ?_b_[0]==2{_bv_:=_b_[1];_bs_=z _bv_ +;}
+            ei ?_b_[0]==64{_bv_:=_b_[1];_bs_=z _bv_ +;}
+            if ?_k_[0]==2{_kv_:=_k_[1];_ks_=z _kv_ +;}
+            ei ?_k_[0]==64{_kv_:=_k_[1];_ks_=z _kv_ +;}
+            _add_:=0;?_bs_>0{_add_=1;}?_ks_>0{_add_=1;}if ?_add_==1{?ln[t]==3{LI.ap[t,0];}if ?ln[t]==4{LI.ap[t,_bs_];LI.ap[t,_ks_];}}
+        }
+        i=i 1 +;
+    }rv 0;
+}
+
+~kc c p z {
+    o@i:=c[0];
+    if ?o<=6{
+        _l_:=c[1];_r_:=c[2];
+        if ?_l_[0]==3{kp[_l_[1],p,z];}ei ?_l_[0]==10{kp[_l_[1],p,z];}
+        if ?_r_[0]==3{kp[_r_[1],p,z];}ei ?_r_[0]==10{kp[_r_[1],p,z];}
+    }
+    ei ?o==7{kc[c[1],p,z];kc[c[2],p,z];}
+    ei ?o==8{kc[c[1],p,z];kc[c[2],p,z];}
+    ei ?o==9{kc[c[1],p,z];}
+    ei ?o==12{_l_:=c[1];if ?_l_[0]==3{kp[_l_[1],p,z];}}
+    rv 0;
+}
+
+~xg b g f v m k o {
+    i:=0;n:=ln[g];
+    wl ?i<n {
+        u:=g[i];z:=u[0];?in[z,m]{er'N2 duplicate function';}_oa_:=ln[b];sm[m,z,[_oa_,ln[u[1]],u[3]]];
+        XA.pr[b,fs[u[4]]];j:=0;h:=ln[u[1]];_pn_:=u[4] 2 //;_kb_=_pn_;wl ?j<h {XA.sg[b,u[1][j],j 1 +];XA.qk[b,j];XA.sr[b,_pn_ u[1][j] +];j=j 1 +;}
+        _si_:=0;_sn_:=ln[u[2]];wl ?_si_<_sn_{_ss_:=[];_ss_=u[2][_si_];if ?_ss_[0]==30{kp[_ss_[1],u[1],_pn_];}ei ?_ss_[0]==12{_ri_:=0;_rn_:=ln[_ss_[1]];wl ?_ri_<_rn_{_re_:=_ss_[1][_ri_];kp[_re_,u[1],_pn_];_ri_=_ri_ 1 +;}}ei ?_ss_[0]==1{kp[_ss_[2],u[1],_pn_];}ei ?_ss_[0]==2{kp[_ss_[2],u[1],_pn_];}ei ?_ss_[0]==19{kp[_ss_[2],u[1],_pn_];}ei ?_ss_[0]==34{
+            kp[_ss_[4],u[1],_pn_];
+            _tt_:=_ss_[2];_yy_:=_ss_[3];_ii_:=0;_nn_:=ln[_tt_];
+            wl ?_ii_<_nn_ {
+                _ty_:=_yy_[_ii_];_to_:=[];_to_=_tt_[_ii_];
+                if ?_ty_>0{if ?_to_[0]==2{if ?ln[_to_]==2{_sv_:=_to_[1];_ks_:=_pn_ _sv_ +;LI.ap[_to_,_ks_];LI.ap[_to_,_ty_];}}}
+                _ii_=_ii_ 1 +;
+            }
+        }ei ?_ss_[0]==4{kc[_ss_[1],u[1],_pn_];}_si_=_si_ 1 +;}
+        _retkind_@i:=u[3];_ar_@i:=_retkind_ 1 +;_ctx_:=[nn,0,[],o];xs[b,u[2],f,v,k,_ar_,_ctx_];i=i 1 +;
+    }
+    rv b;
+}
+
+##! Resolve internal calls and enforce fixed parameter/result arity.
+~xr b f m {
+    i:=0;n:=ln[f];
+    wl ?i<n {
+        q:=f[i];z:=q[1];h:=BN.nv[];if ?in[z,m]{h=gm[m,z];}ee{er'C5 undefined function';}
+        if ?ln[q]>4{if ?q[4]==1{XA.pt[b,q[0],h[0]];i=i 1 +;cl;}}
+        _qa_:=q[2] 1 //;_ha_:=h[1] 1 //;?_qa_!=_ha_{er'C5 function argument arity mismatch';}
+        _qr_:=q[3] 1 //;_hr_:=h[2] 1 //;?_qr_>0{?_qr_!=_hr_{er'C5 function return arity mismatch';}}
+        XA.pt[b,q[0],h[0]];i=i 1 +;
+    }
+    rv b;
+}
+
+##! p = [function-list,root-statement-list]
+~cg p {
+    q:=LP.pk[p];p=q[0];h:=ph[p];_eh_:=th[p];_ch_:=cp[p];u:=q[1];g:=p[0];a:=p[1];b:=BT.nb[];f:=[];v:=[];z:=fs[u];_gb_:=0;?ln[p]>2{_gb_=p[2] 16 *;}_xo_:=_gb_;if ?_eh_==1{h=1;_gb_=_gb_ 8 +;}ei ?_ch_==1{h=1;_gb_=_gb_ 8 +;}if ?h==1{_gb_=_gb_ 8 +;}
+    XA.pr[b,z];BT.al[b,[73,137,237]];_kb_=u 2 //;?h==1{XA.hm[b,_gb_];BT.al[b,[73,137,110,232]];?_gb_>0{XA.hc[b,_gb_];}}xs[b,a,f,v,1,0,[nn,0,[],_xo_]];
+    XA.ma[b,60];BT.ab[b,49];BT.ab[b,255];XA.sc[b];
+    m:=[:];xg[b,g,f,v,m,1,_xo_];
+    sm[m,'__slug_dynamic_add',[ln[b],0,0]];ah[b];
+    xr[b,f,m]
+    xd[b,v];
+    rv b;
+}
+
+
+##! Freestanding x86-64 image: no OS ABI calls. Entry contract currently requires
+##! long mode plus a writable stack from the boot environment.
+~cf p {
+    q:=LP.pk[p];p=q[0];h:=ph[p];u:=q[1];g:=p[0];a:=p[1];b:=BT.nb[];f:=[];v:=[];z:=fs[u];?h==1{z=z 67108864 +;}XA.pr[b,z];?h==1{XA.hi[b];?ln[p]>2{XA.hc[b,p[2] 16 *];}}xs[b,a,f,v,0,0,[nn,0,[],0]];XA.id[b];
+    m:=[:];xg[b,g,f,v,m,0,0];
+    xr[b,f,m]
+    xd[b,v];
+    rv BT.bb[b];
+}
+
+
+##! N5 UEFI x64 application lowering. Entry RCX/RDX are captured in slots 27/28.
+~cu p {
+    q:=LP.pk[p];p=q[0];h:=ph[p];?h==1{er'R1 arena allocation is not yet ABI-safe for returning UEFI applications';}
+    u:=q[1];g:=p[0];a:=p[1];b:=BT.nb[];f:=[];v:=[];XA.qp[b,fs[u]];xs[b,a,f,v,2,0,[nn,0,[],0]];XA.ue[b];
+    m:=[:];xg[b,g,f,v,m,2,0];xr[b,f,m]
+    xd[b,v];
+    rv b;
+}

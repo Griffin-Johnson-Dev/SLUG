@@ -1,0 +1,1042 @@
++:_xashared_:=0;
++:_tplready_:=0;
++:_tpldata_:=0;
++:_tplindex_:=0;
++:_omentry_:=0;
++:_ohentry_:=0;
++:_ojentry_:=0;
+##! Minimal dependency-free x86-64 instruction encoder for the first V2 native spine.
+##! This emits instruction bytes directly; there is no textual assembly stage.
+>'bytebuf.slg':BT
+>'relax.slg':RX
++:_pcount_:=0;
++:_pbase_:=0;
++:_pa_:=0;
++:_pb_:=0;
++:_pc_:=0;
++:_pd_:=0;
++:_pe_:=0;
++:_pf_:=0;
++:_pg_:=0;
++:_ejoff_:=0;
++:_ejhandler_:=0;
++:_haoff_:=0;
++:_tcoff_:=0;
++:_mcoff_:=0;
++:_vmoff_:=0;
++:_vnoff_:=0;
++:_uxoff_:=0;
++:_kuoff_:=0;
++:_listshare_:=0;
++:_lazyshare_:=0;
+
+
+
+##! mov eax, imm32
+~ma b x@i {if ?_listshare_==1{if ?x>=0{if ?x<=127{BT.ab[b,106];BT.ab[b,x];BT.ab[b,88];rv b;}}} BT.ab[b,184];BT.le[b,x,4];rv b; }
+
+##! mov edi, imm32
+~md b x@i {if ?_listshare_==1{if ?x>=0{if ?x<=127{BT.ab[b,106];BT.ab[b,x];BT.ab[b,95];rv b;}}} BT.ab[b,191];BT.le[b,x,4];rv b; }
+
+##! syscall
+~sc b { BT.le[b,1295,2];rv b; }
+
+##! Linux x86-64 process exit(status). Used only as a hosted backend bootstrap probe.
+~ex x@i {
+    b:=BT.nb[];
+    ma[b,60];
+    md[b,x];
+    ac[b,308];
+    rv b;
+}
+
+##! hlt -- useful for freestanding bring-up after the boot environment is established.
+~hl {
+    b:=BT.nb[];BT.ab[b,244];rv b;
+}
+
+##! N2A general integer/control-flow encodings.
+##! mov rax, imm64
+~ra b x@i {if ?_listshare_==1{if ?x>0{if ?x<=127{BT.ab[b,106];BT.ab[b,x];BT.ab[b,88];rv b;}}}
+    ?x==0{BT.le[b,49201,2];rv b;}
+    ?x>4294967295${BT.le[b,47176,2];BT.le[b,x,8];rv b;}BT.ab[b,184];BT.le[b,x,4];rv b;
+    BT.le[b,47176,2];BT.le[b,x,8];rv b;
+}
+##! mov rcx, imm64
+##! C58 negate RAX magnitude; kind 2 extends -INT64_MAX to INT64_MIN.
+~ng b k@i {BT.le[b,14219080,3];?k==2{BT.le[b,13172552,3];}rv b;}
+~rc b x@i {if ?_listshare_==1{if ?x>0{if ?x<=127{BT.ab[b,106];BT.ab[b,x];BT.ab[b,89];rv b;}}}
+    ?x==0{BT.le[b,51505,2];rv b;}
+    ?x>4294967295${BT.le[b,47432,2];BT.le[b,x,8];rv b;}BT.ab[b,185];BT.le[b,x,4];rv b;
+    BT.le[b,47432,2];BT.le[b,x,8];rv b;
+}
+##! push rbp; mov rbp,rsp; reserve the frame.
+##! C41: frames above one page are stack-probed in 4 KiB steps so Linux can
+##! grow a large hosted arena without jumping across the stack guard gap.
+~pr b n@i {
+    BT.le[b,3850979413,4];
+    ?n==0{rv b;}
+    ?n<=4096{
+        ?n<=127{BT.le[b,15500104,3];BT.ab[b,n];rv b;}
+        BT.le[b,15499592,3];BT.le[b,n,4];rv b;
+    }
+    q:=n 4096 //;r:=n q 4096 * -;
+    ##! mov eax,page_count; loop: sub rsp,4096; mov byte [rsp],0; dec eax; jne loop
+    BT.ab[b,184];BT.le[b,q,4];
+    ac[b,45];
+    ?r==0{rv b;}
+    ?r<=127{BT.le[b,15500104,3];BT.ab[b,r];rv b;}
+    BT.le[b,15499592,3];BT.le[b,r,4];rv b;
+}
+##! local slots are qwords at [rbp-slot*8]
+~lr b s@i {BT.le[b,35656,2];zm[b,s,69,133];rv b;}
+~lc b s@i {BT.le[b,35656,2];zm[b,s,77,141];rv b;}
+~sr b s@i {BT.le[b,35144,2];zm[b,s,69,133];rv b;}
+~pa b {BT.ab[b,80];rv b;}
+~pd b {BT.ab[b,90];rv b;}
+~pc b {BT.ab[b,89];rv b;}
+~px b {BT.ab[b,88];rv b;}
+~ad b {BT.le[b,13107528,3];rv b;}
+~sb b {BT.le[b,13117768,3];rv b;}
+~ml b {BT.le[b,3249475400,4];rv b;}
+##! C61 integer divide/mod precheck emitter: 0=zero, 1=-1, 2=INT64_MIN.
+~dh b o@i {?o==0{BT.le[b,13206856,3];rv b;}?o==1{BT.le[b,4294542152,4];rv b;}?o==2{ac[b,46];rv b;}er'C61 invalid div precheck selector';}
+
+##! Signed exact integer quotient/remainder. Inputs: rax=dividend, rcx=divisor.
+##! C1 normal-domain lowering; exceptional divide-by-zero / INT64_MIN/-1 are runtime traps
+##! until the native structured-error runtime is wired.
+~dv b {BT.le[b,1073595586888,5];rv b;}
+~rm b {ac[b,15];BT.le[b,13666632,3];rv b;}
+##! C58-WIP10: signed RAX -> f64 in XMM0, then move raw IEEE-754 bits back to RAX.
+##! cvtsi2sd xmm0,rax ; movq rax,xmm0
+~fd b {ac[b,157];rv b;}
+##! C60-D scalar truthiness helpers: integer/pointer qword and finite-f64 raw bits -> canonical 0/1.
+~bn b {ac[b,190];rv b;}
+~bf b {ac[b,201];rv b;}
+##! C63 V1 signed integer compare -> Boolean RAX from flags set by cmp.
+~ab b o@i {
+    if ?o==1{BT.le[b,54243372289790991,7];rv b;}
+    ei ?o==2{BT.le[b,54243372289791247,7];rv b;}
+    ei ?o==3{BT.le[b,54243372289793039,7];rv b;}
+    ei ?o==4{BT.le[b,54243372289793551,7];rv b;}
+    ei ?o==5{BT.le[b,54243372289793807,7];rv b;}
+    ei ?o==6{BT.le[b,54243372289793295,7];rv b;}
+    er'C63 invalid signed comparison opcode';
+}
+##! C58-WIP13 decimal UTF-8 text -> candidate f64 bits in RAX, validity Boolean in RDX.
+~fv b {ac[b,212];rv b;}
+##! C58-WIP13 f64 bits in RAX -> truncating signed i64 in RAX, validity in RDX.
+~fg b {ac[b,223];rv b;}
+##! C58-WIP13 load RAX/RCX numeric carriers into XMM0/XMM1. k=1 int, k=9 f64 bits.
+~fa b k@i {?k==1{BT.le[b,825339365618,5];rv b;}?k==9{BT.le[b,826480216166,5];rv b;}er'C58-WIP13 invalid lhs float kind';}
+~fb b k@i {?k==1{BT.le[b,863994071282,5];rv b;}?k==9{BT.le[b,865134921830,5];rv b;}er'C58-WIP13 invalid rhs float kind';}
+##! denominator nonzero -> RDX=1, +0/-0 -> 0.
+~fz b {ac[b,234];rv b;}
+##! divsd xmm0,xmm1; movq rax,xmm0.
+~fq b {ac[b,245];rv b;}
+~fh b {ac[b,256];rv b;}
+~fj b {ac[b,47];rv b;}
+~fk b {ac[b,58];rv b;}
+##! C58 finalization: raw f64 in RAX -> RDX=1 iff finite; preserve RAX.
+~ff b {ac[b,69];rv b;}
+##! C58-WIP15 ordered f64 comparison. Inputs XMM0=lhs, XMM1=rhs; RAX=Boolean.
+##! NaN semantics: ==/< /<= false, != true, >/>= false.
+~fl b o@i {
+    BT.le[b,3241021286,4];
+    if ?o==1{ac[b,80];rv b;}
+    ei ?o==2{ac[b,91];rv b;}
+    ei ?o==3{ac[b,102];rv b;}
+    ei ?o==4{ac[b,113];rv b;}
+    ei ?o==5{BT.le[b,54243372289791759,7];rv b;}
+    ei ?o==6{BT.le[b,54243372289790735,7];rv b;}
+    er'C58-WIP15 invalid float comparison opcode';
+}
+##! Compact arithmetic with immediate/local RHS; rax already contains the LHS.
+~aa b x@i {?x<=127{BT.le[b,12616520,3];BT.ab[b,x];rv b;}?x<=2147483647${BT.le[b,1352,2];BT.le[b,x,4];rv b;}rc[b,x];ac[b,0];rv b;}
+~sa b x@i {?x<=127{BT.le[b,15237960,3];BT.ab[b,x];rv b;}?x<=2147483647${BT.le[b,11592,2];BT.le[b,x,4];rv b;}rc[b,x];ac[b,307];rv b;}
+~mm b x@i {?x<=127{BT.le[b,12610376,3];BT.ab[b,x];rv b;}?x<=2147483647${BT.le[b,12609864,3];BT.le[b,x,4];rv b;}rc[b,x];ac[b,272];rv b;}
+~av b s@i {BT.le[b,840,2];zm[b,s,69,133];rv b;}
+~sv b s@i {BT.le[b,11080,2];zm[b,s,69,133];rv b;}
+~mv b s@i {BT.le[b,11472712,3];zm[b,s,69,133];rv b;}
+~cm b {BT.le[b,13121864,3];rv b;}
+##! Compact compare: rax against immediate/local without staging the RHS in rcx.
+~cn b x@i {
+    ?x==0{BT.le[b,12617032,3];rv b;}
+    ?x<=127{BT.le[b,16286536,3];BT.ab[b,x];rv b;}
+    ?x<=2147483647${BT.le[b,15688,2];BT.le[b,x,4];rv b;}
+    rc[b,x];ac[b,10];rv b;
+}
+~cl b s@i {BT.le[b,15176,2];zm[b,s,69,133];rv b;}
+
+
+##! emit inverse signed conditional branch with a rel32 placeholder; return patch offset
+~jf b o@i {
+    BT.ab[b,15];
+    ?o==1{BT.ab[b,133];p:=ln[b];BT.zr[b,4];RX.br[p,1];rv p;}
+    ?o==2{BT.ab[b,132];p:=ln[b];BT.zr[b,4];RX.br[p,1];rv p;}
+    ?o==3{BT.ab[b,141];p:=ln[b];BT.zr[b,4];RX.br[p,1];rv p;}
+    ?o==4{BT.ab[b,143];p:=ln[b];BT.zr[b,4];RX.br[p,1];rv p;}
+    ?o==5{BT.ab[b,142];p:=ln[b];BT.zr[b,4];RX.br[p,1];rv p;}
+    ?o==6{BT.ab[b,140];p:=ln[b];BT.zr[b,4];RX.br[p,1];rv p;}
+    er'V2 invalid comparison opcode';
+}
+
+
+##! unconditional rel32 jump placeholder; return patch offset
+~jp b {BT.ab[b,233];p:=ln[b];BT.zr[b,4];RX.br[p,2];rv p;}
+##! patch a rel32 displacement whose dword begins at p
+~pt b p@i t@i {BT.pt[b,p,t p 4 + -];RX.fx[p,t,4];rv b;}
+##! known-target jump: use rel8 when it fits, otherwise rel32.
+~jb b t@i {
+    n@i:=ln[b];d:=t n 2 + -;
+    if ?d 128 +>=0{if ?d<=127{v:=d;?v<0{v=v 256 +;}BT.ab[b,235];RX.fx[ln[b],t,1];BT.ab[b,v];rv b;}}
+    p:=jp[b];pt[b,p,t];rv b;
+}
+
+##! N2B internal-call encodings.
+##! Internal SLUG call ABI: first four arguments in RCX/RDX/R8/R9.
+##! Calls with five through seven arguments retain a private 64-byte caller scratch block;
+##! arguments 5..7 are read by the callee from positive RBP offsets.
+~dr b {BT.le[b,12683592,3];rv b;}
+##! Store internal-call argument k into a qword local slot.
+~sg b s@i k@i {
+    
+    if ?k==1{BT.le[b,35144,2];zm[b,s,77,141];rv b;}
+    ei ?k==2{BT.le[b,35144,2];zm[b,s,85,149];rv b;}
+    ei ?k==3{BT.le[b,35148,2];zm[b,s,69,133];rv b;}
+    ei ?k==4{BT.le[b,35148,2];zm[b,s,77,141];rv b;}
+    ei ?k>=5{?k<=7{BT.le[b,4557640,3];BT.ab[b,k 8 * 8 +];sr[b,s];rv b;}}
+    er'V2 internal argument register out of range';
+}
+~sd b s@i {sg[b,s,1];rv b;}
+##! C4 argument-expression scratch area. A 32-byte reservation preserves 16-byte
+##! alignment while nested argument expressions perform internal calls.
+~as b i@i {o:=i 8 *;BT.le[b,608471368,4];BT.ab[b,o];rv b;}
+~ag b i@i k@i {
+    o:=i 8 *;
+    if ?k==1{BT.le[b,608996168,4];BT.ab[b,o];rv b;}
+    ei ?k==2{BT.le[b,609520456,4];BT.ab[b,o];rv b;}
+    ei ?k==3{BT.le[b,608471884,4];BT.ab[b,o];rv b;}
+    ei ?k==4{BT.le[b,608996172,4];BT.ab[b,o];rv b;}
+    er'C4 argument register out of range';
+}
+##! call rel32 placeholder; return displacement patch offset
+~ca b {BT.ab[b,232];p:=ln[b];BT.zr[b,4];rv p;}
+##! call qword ptr [rbp-slot*8]
+~fc b s@i {BT.ab[b,255];zm[b,s,85,149];rv b;}
+##! C56 package N>=2 pending return values from the machine stack into an
+##! arena vector [arity,value0,...]. Values were pushed left-to-right, so they are
+##! popped right-to-left into their final slots. Result vector pointer -> RAX.
+~vr b n@i {
+    ?n<2{er'C56 multi-return vector requires arity >=2';}
+    ra[b,n 1 + 8 *];ha[b];BT.le[b,12814665,3];
+    ##! mov qword [r11],arity
+    BT.le[b,247625,3];BT.le[b,n,4];
+    i:=n;wl ?i>0{i=i 1 -;ac[b,289];o:=8 i 8 * +;if ?o<=127{BT.al[b,[73,137,67,o]];}ee{BT.le[b,8620361,3];BT.le[b,o,4];}}
+    BT.le[b,14190924,3];rv b;
+}
+
+##! Load result i from a C56 multi-return vector in RCX -> RAX.
+~vg b i@i {o:=8 i 8 * +;if ?o<=127{BT.al[b,[72,139,65,o]];rv b;}BT.le[b,8489800,3];BT.le[b,o,4];rv b;}
+
+##! leave; ret
+~rt b {if ?_listshare_==1{if ?_pcount_>0{BT.al[b,[201,194]];BT.le[b,_pcount_ 16 *,2];rv b;}}BT.le[b,50121,2];rv b;}
+##! R1 Windows hosted root: preserve the arena state registers across a returning PE entry.
+~hs b {BT.le[b,1463899713,4];rv b;}
+~rh b {BT.le[b,214809591103945,6];rv b;}
+
+##! freestanding idle terminator: cli; hlt; jmp hlt
+~id b {BT.le[b,4260099322,4];rv b;}
+
+##! C41 transitional stack-arena runtime. Root frame reserves 67108864 bytes when used.
+##! R14 = arena base, R15 = aligned bump cursor.
+##! C62 lifetime closure: the native V2 heap is a process-lifetime non-moving arena.
+##! Allocation never returns an invalid/null cell: size/alignment overflow or crossing the
+##! 1 TiB reservation terminates deterministically with status 111. This preserves stable
+##! raw pointers while the tracing/reachability collector remains a future heap upgrade.
+~hi b {BT.le[b,280587091216713,6];rv b;}
+##! Hosted dynamic non-moving heap: mmap only the required global-prefix region;
+##! heap allocations grow into independent anonymous regions. R14 always points
+##! to stable global qwords; [R14-16] and [R14-8] hold active heap region base/capacity.
+##! R15 holds active heap region byte cursor; prior regions remain mapped.
+~hm b n@i {
+    _sz_:=n 65536 +;
+    _sz_=_sz_ 48 +;
+    _sz_=_sz_ 4095 +;
+    _sz_=_sz_ 4096 //;
+    _sz_=_sz_ 4096 *;
+    _cap_:=_sz_ 48 -;
+    ac[b,124];BT.le[b,_sz_,8];
+    ac[b,135];BT.le[b,_cap_,8];
+    ac[b,146];BT.le[b,n,8];BT.le[b,3628501321,4];rv b;
+}
+##! C50 reserve a fixed prefix of the hosted arena for qword globals.
+##! R15 remains the byte bump cursor used by all subsequent heap allocations.
+~hc b n@i {?n==0{rv b;}BT.le[b,48969,2];BT.le[b,n,8];rv b;}
+##! Global qword load/store relative to stable arena base R14.
+~gl b s@i {d:=s 16 *;BT.le[b,35657,2];?d<=127{BT.ab[b,70];BT.ab[b,d];}ee{BT.ab[b,134];BT.le[b,d,4];}d=d 8 +;BT.le[b,35661,2];?d<=127{BT.ab[b,86];BT.ab[b,d];}ee{BT.ab[b,150];BT.le[b,d,4];}rv b;}
+~gs b s@i {d:=s 16 *;BT.le[b,35145,2];?d<=127{BT.ab[b,70];BT.ab[b,d];}ee{BT.ab[b,134];BT.le[b,d,4];}d=d 8 +;BT.le[b,35149,2];?d<=127{BT.ab[b,86];BT.ab[b,d];}ee{BT.ab[b,150];BT.le[b,d,4];}rv b;}
+##! 8-byte aligned allocation with bounded arithmetic and on-demand mmap growth.
+##! Uses 64KiB minimum region, or a larger page-aligned region for large requests.
+##! No previous region is relocated, preserving object pointer identities.
+##! RAX input allocation size -> RAX output pointer, R15 advances the active cursor.
+~ha b {if ?_haoff_>0{_call_:=ca[b];pt[b,_call_,_haoff_];rv b;}ac[b,158];rv b;}
+
+##! R2 stable-header list substrate. Header qwords: length, capacity, data pointer.
+##! nl: capacity in RAX -> stable list pointer in RAX, or 0 on arena exhaustion.
+~nw b {if ?_listshare_==1{rv al[b,0];}rv am[b,0];}
+~ya b {
+    ac[b,169];
+    ha[b];ac[b,180];rv b;
+}
+##! list length: list pointer in RAX -> qword length in RAX.
+~ll b {BT.le[b,35656,3];rv b;}
+##! C61 shared signed index normalization/bounds validation.
+##! lb: RCX length-headed object, RAX index -> normalized RAX, RDX=1 valid/0 invalid.
+~lb b {ac[b,183];rv b;}
+##! ix: RCX object, RDX index -> normalized RDX and ZF=0 iff valid; preserves RAX value.
+~ix b {ac[b,184];rv b;}
+##! list index: list pointer in RCX, qword index in RAX -> element in RAX.
+~lg b {ac[b,185];rv b;}
+##! C60-I6 tagged-list variant. First three qwords match the stable list header; qword 3 points to a parallel semantic-kind array.
+##! nt: capacity in RAX -> tagged list in RAX. Allocation = 32-byte header + payload/kind qword lanes.
+~nt b {if ?_listshare_==1{rv al[b,1];}rv am[b,1];}
+~yb b {
+    ac[b,186];ha[b];ac[b,187];rv b;
+}
+##! push R10 runtime semantic kind.
+~ps b {BT.le[b,21057,2];rv b;}
+##! Tagged list indexed store: RCX=list, RDX=index, RAX=payload, R10=kind.
+~ts b {if ?_listshare_==1{rv al[b,2];}rv am[b,2];}
+~ye b {ac[b,188];rv b;}
+##! C63 runtime list store for a list whose compact/tagged layout is not statically known.
+~ds b {if ?_listshare_==1{rv al[b,3];}rv am[b,3];}
+~yd b {ac[b,189];rv b;}
+##! Tagged list indexed load: RCX=list, RAX=index -> RAX=payload, R10=kind.
+~tg b {if ?_listshare_==1{rv al[b,4];}rv am[b,4];}
+~yc b {ac[b,191];rv b;}
+##! R4 UTF-8 byte access: string object RCX, byte index RAX -> zero-extended byte in RAX.
+~bg b {BT.le[b,34381018639,5];rv b;}
+##! C21 decimal UTF-8 text object in RAX -> integer in RAX; invalid digit returns 0.
+~ti b {ac[b,192];rv b;}
+##! C58 length-aware signed-int64 text feasibility. RAX=text object -> RAX Boolean.
+~vi b {ac[b,193];rv b;}
+##! C58-WIP4 text object in RAX -> parsed signed int64 in RAX, validity Boolean in RDX. Invalid returns RAX=0,RDX=0.
+~ip b {if ?_lazyshare_==1{rv al[b,5];}rv am[b,5];}
+~ql b {ac[b,194];rv b;}
+##! C35 UTF-8 text object in RAX -> fresh list of byte integers in RAX.
+~tb b {if ?_lazyshare_==1{rv al[b,6];}rv am[b,6];}
+~qe b {ac[b,195];rv b;}
+##! PRIVATE diagnostic: copy list-backed bytes into a length-headed text object; UTF-8 validation pending.
+~bb b {ac[b,196];rv b;}
+~bt b {ac[b,197];rv b;}
+
+##! C59 UTF-8 text -> fresh list of one-Unicode-scalar UTF-8 strings. Input/output RAX.
+##! PRIVATE diagnostic: allocation-free UTF-8 scalar count from length-headed text.
+~ux b {if ?_lazyshare_==1{if ?_uxoff_==0{_skip_:=jp[b];_entry_:=ln[b];_lazyshare_=0;ux[b];_lazyshare_=1;BT.ab[b,195];_uxoff_=_entry_;pt[b,_skip_,ln[b]];}}if ?_uxoff_>0{_call_:=ca[b];pt[b,_call_,_uxoff_];rv b;}ac[b,198];rv b;}
+~tc b {if ?_lazyshare_==1{if ?_tcoff_==0{_skip_:=jp[b];_entry_:=ln[b];_lazyshare_=0;tc[b];_lazyshare_=1;BT.ab[b,195];_tcoff_=_entry_;pt[b,_skip_,ln[b]];}}if ?_tcoff_>0{_call_:=ca[b];pt[b,_call_,_tcoff_];rv b;}ac[b,199];rv b;}
+##! C59 snapshot-list slice selector. Caller stack: source,start,stop; RAX=step. Output fresh selected list in RAX.
+~xz b {ac[b,200];rv b;}
+
+##! C36 Linux-hosted bootstrap helpers. These are emitted only by the C36 driver bridge.
+##! gv: process entry argv -> arena list of length-headed UTF-8 strings (excluding argv[0]).
+~gv b {ac[b,202];rv b;}
+##! gf: length-headed path string in RAX -> arena text string using Linux open/lseek/read/close.
+##! PRIVATE candidate. Native Linux path string is length-tracked.
+##! Input RAX = text pointer; output RDX=1 iff every byte before length is nonzero.
+##! Preserve RAX/R10/RCX/R8, no dependence on trailing sentinel.
+~nk b {ac[b,203];rv b;}
+
+~gf b {ac[b,204];rv b;}
+##! wf: RCX path string + RDX list-backed bytes -> Linux create/truncate/write/close.
+~wf b {ac[b,205];rv b;}
+
+##! R5 immutable UTF-8 concat: RCX/RDX source string objects -> fresh arena string in RAX.
+~sx b {if ?_listshare_==1{rv al[b,7];}rv am[b,7];}
+~yj b {ac[b,206];rv b;}
+##! C18 arena-backed UTF-8 byte slice. RCX=base string, RAX=start, RDX=stop.
+##! Bounds are clamped to [0,len] for the compact nonnegative subset; start>stop yields empty.
+~sl b {if ?_listshare_==1{rv al[b,8];}rv am[b,8];}
+~yk b {ac[b,207];ha[b];ac[b,208];rv b;}
+
+##! R6 structural equality helpers; RCX/RDX inputs, Boolean 0/1 in RAX.
+~eq b {if ?_listshare_==1{rv al[b,9];}rv am[b,9];}
+~yi b {ac[b,209];rv b;}
+~lq b {if ?_lazyshare_==1{rv al[b,10];}rv am[b,10];}
+~qm b {ac[b,210];rv b;}
+##! C60-I9 bytes lexicographic compare: RCX/RDX list-backed bytes -> RAX -1/0/1.
+~bq b {ac[b,211];rv b;}
+##! C60-I9 bytes concat: RCX/RDX list-backed bytes -> fresh list-backed bytes RAX.
+~br b {ac[b,213];rv b;}
+
+##! R7 stable string-keyed map. Header qwords: length, capacity, entries pointer.
+##! Capacity in RAX -> map pointer in RAX or 0 on arena exhaustion.
+~mn b {ac[b,214];rv b;}
+##! C60-I7 tagged-map allocator. First three qwords match the stable map header;
+##! qword 3 points to a parallel semantic-kind lane. Capacity is in RAX.
+~vj b {if ?_lazyshare_==1{rv al[b,11];}rv am[b,11];}
+~qh b {
+    ##! Capacity in RAX. Allocate the tagged-map header, entry lane and kind lane
+    ##! through ha so conservative socket reachability can traverse map-only roots.
+    BT.le[b,36045430360590416,7];_over1_:=ln[b];ac[b,215];_over2_:=ln[b];BT.zr[b,4];
+    ha[b];
+    ac[b,216];
+    _finish_:=jp[b];_overflow_:=ln[b];pt[b,_over1_,_overflow_];pt[b,_over2_,_overflow_];
+    BT.le[b,12595545,3];pt[b,_finish_,ln[b]];rv b;
+}
+##! Store tagged-map literal key from RAX at fixed insertion index i; RCX=map.
+~vk b i@i {
+    BT.le[b,273779528,4];o:=i 16 *;if ?o==0{BT.le[b,166216,3];}ei ?o<=127{BT.al[b,[72,137,66,o]];}ee{BT.le[b,8554824,3];BT.le[b,o,4];}
+    ##! I9 key kind lane begins after capacity value-kind qwords.
+    ac[b,217];o=i 8 *;
+    if ?o==0{BT.le[b,33736520,7];}ei ?o<=127{BT.al[b,[72,199,66,o,2,0,0,0]];}ee{BT.le[b,8570696,3];BT.le[b,o,4];BT.le[b,2,4];}
+    rv b;
+}
+##! C63 generic map-literal key store. RAX=key payload, R11=semantic key kind, RCX=map.
+~vw b i@i {
+    BT.le[b,273779528,4];o:=i 16 *;if ?o==0{BT.le[b,166216,3];}ei ?o<=127{BT.al[b,[72,137,66,o]];}ee{BT.le[b,8554824,3];BT.le[b,o,4];}
+    ac[b,217];o=i 8 *;
+    if ?o==0{BT.le[b,1739084,3];}ei ?o<=127{BT.al[b,[76,137,90,o]];}ee{BT.le[b,10127692,3];BT.le[b,o,4];}
+    rv b;
+}
+##! C63 recover the map pointer kept at the top of the machine stack into RCX.
+~cp b {BT.le[b,604801864,4];rv b;}
+##! C63 load one fixed tagged-map literal key. RCX=map -> RDX=key payload, R11=key kind.
+~vq b i@i {
+    BT.le[b,273779528,4];o:=i 16 *;
+    if ?o==0{BT.le[b,1215304,3];}ei ?o<=127{BT.al[b,[72,139,82,o]];}ee{BT.le[b,9603912,3];BT.le[b,o,4];}
+    ac[b,218];o=i 8 *;
+    if ?o==0{BT.le[b,1608524,3];}ei ?o<=127{BT.al[b,[76,139,88,o]];}ee{BT.le[b,9997132,3];BT.le[b,o,4];}
+    rv b;
+}
+##! C63 expose map-key semantic kind for ordinary compare/branch lowering: RAX=R11.
+~kn b {BT.le[b,14190924,3];rv b;}
+##! Store tagged-map literal value RAX and semantic kind R10 at fixed insertion index i; RCX=map.
+~uh b {BT.le[b,12814665,3];rv b;}
+~vl b i@i {
+    BT.le[b,273779528,4];o:=i 16 * 8 +;if ?o<=127{BT.al[b,[72,137,66,o]];}ee{BT.le[b,8554824,3];BT.le[b,o,4];}
+    BT.le[b,407997256,4];o=i 8 *;if ?o==0{BT.le[b,1214796,3];}ei ?o<=127{BT.al[b,[76,137,82,o]];}ee{BT.le[b,9603404,3];BT.le[b,o,4];}rv b;
+}
+##! Tagged string-key lookup: RCX=map, RDX=key -> RAX=value, R10=semantic kind.
+~vm b {if ?_lazyshare_==1{if ?_vmoff_==0{_skip_:=jp[b];_entry_:=ln[b];_lazyshare_=0;vm[b];_lazyshare_=1;BT.ab[b,195];_vmoff_=_entry_;pt[b,_skip_,ln[b]];}}if ?_vmoff_>0{_call_:=ca[b];pt[b,_call_,_vmoff_];rv b;}ac[b,219];rv b;}
+##! C60-I7 tagged string-keyed map update/insert with identity-preserving growth.
+##! RCX=map, RDX=key, RAX=value, R10=semantic kind. Entry and kind lanes grow together.
+~vn b {if ?_lazyshare_==1{if ?_vnoff_==0{_skip_:=jp[b];_entry_:=ln[b];_lazyshare_=0;vn[b];_lazyshare_=1;BT.ab[b,195];_vnoff_=_entry_;pt[b,_skip_,ln[b]];}}if ?_vnoff_>0{_call_:=ca[b];pt[b,_call_,_vnoff_];rv b;}ac[b,220];rv b;}
+##! Structural string-key lookup: RCX map, RDX string object -> RAX value or 0 if absent.
+~mg b {ac[b,221];rv b;}
+##! C35 exact string-key map membership: RCX map, RDX key -> Boolean RAX.
+~mc b {if ?_lazyshare_==1{if ?_mcoff_==0{_skip_:=jp[b];_entry_:=ln[b];_lazyshare_=0;mc[b];_lazyshare_=1;BT.ab[b,195];_mcoff_=_entry_;pt[b,_skip_,ln[b]];}}if ?_mcoff_>0{_call_:=ca[b];pt[b,_call_,_mcoff_];rv b;}ac[b,222];rv b;}
+~mq b {if ?_lazyshare_==1{rv al[b,12];}rv am[b,12];}
+~qb b {ac[b,224];rv b;}
+##! C61 map lookup existence guard. Preserves RCX map/RDX key and leaves ZF from Boolean result.
+~mh b {BT.le[b,21073,2];mc[b];ac[b,225];rv b;}
+##! C60 map insertion-order key snapshot. RAX=map -> fresh list of key string pointers in RAX.
+~mk b {ac[b,226];rv b;}
+##! R8 string-keyed map update/insert with identity-preserving backing growth. RCX map, RDX key, RAX value.
+~mu b {ac[b,227];rv b;}
+##! Store RAX into fixed map entry field. RCX map header, i fixed entry index, f=0 key / 1 value.
+~me b i@i f@i {o:=24 i 16 * + f 8 * +;BT.le[b,35144,2];?o<=127{BT.ab[b,65];BT.ab[b,o];}ee{BT.ab[b,129];BT.le[b,o,4];}rv b;}
+##! list literal element store: list RCX, value RAX, fixed element index.
+~le b i@i {BT.le[b,273779528,4];o:=i 8 *;?o<=127{BT.le[b,4360520,3];BT.ab[b,o];rv b;}er'R2 list literal too large';}
+##! finalize literal length and return list pointer in RAX.
+~lf b n@i {BT.le[b,116552,3];BT.le[b,n,4];BT.le[b,13142344,3];rv b;}
+##! fixed-capacity append substrate. Full lists are left unchanged in R2; R3 adds growth.
+~lp b {if ?_listshare_==1{rv al[b,13];}rv am[b,13];}
+~yf b {
+    ##! Compact-list append: RCX=list, RAX=element. Register new backing allocation
+    ##! through ha so socket reachability survives list growth and function returns.
+    ac[b,228];
+    _append_:=ln[b];ac[b,229];_nonzero_:=ln[b];ac[b,230];_sized_:=jp[b];
+    pt[b,_nonzero_,ln[b]];BT.le[b,14864713,3];
+    pt[b,_sized_,ln[b]];ac[b,231];
+    _oom_:=ln[b];ac[b,232];ha[b];ac[b,233];
+    _failed_:=ln[b];ac[b,235];
+    _copy_:=ln[b];BT.le[b,562906020169,5];_copied_:=ln[b];ac[b,236];
+    _loop_:=jp[b];pt[b,_loop_,_copy_];
+    pt[b,_copied_,ln[b]];ac[b,237];
+    pt[b,_append_,ln[b]];
+    ac[b,238];
+    _done_:=jp[b];pt[b,_failed_,ln[b]];pt[b,_oom_,ln[b]];
+    ac[b,239];
+    pt[b,_done_,ln[b]];rv b;
+}
+
+##! C60-I6 tagged append/growth. RCX=list, RAX=payload, R10=semantic kind.
+##! Grows payload and kind lanes together while preserving the list object's identity.
+~vh b {if ?_listshare_==1{rv al[b,14];}rv am[b,14];}
+~yg b {
+    ##! Tagged-list append. On capacity growth the new payload/kind lanes are
+    ##! allocated by ha, registering their exact extents for socket reachability.
+    ##! RCX=list, RAX=element value, R10=element runtime kind.
+    ac[b,240];
+    _ok_:=ln[b];ac[b,241];_have_:=ln[b];ac[b,242];_new_:=jp[b];
+    pt[b,_have_,ln[b]];BT.le[b,14930249,3];
+    pt[b,_new_,ln[b]];BT.le[b,1373020662303052,7];
+    ha[b];BT.le[b,567199958344,5];_oom_:=ln[b];ac[b,243];
+    _copy_:=ln[b];BT.le[b,562906151241,5];_copied_:=ln[b];ac[b,244];
+    _back_:=jp[b];pt[b,_back_,_copy_];
+    pt[b,_copied_,ln[b]];
+    ac[b,246];
+pt[b,_ok_,ln[b]];
+    ac[b,247];
+    _done_:=jp[b];pt[b,_oom_,ln[b]];BT.le[b,825461719384,5];
+    pt[b,_done_,ln[b]];rv b;
+}
+
+##! PRIVATE C63 mixed-kind append candidate: retain object identity while upgrading
+##! a homogeneous compact list to a tagged list before storing a differing element kind.
+##! RCX=existing list header, RAX=new element payload, R10=new element runtime kind.
+##! The 32-byte original list header remains authoritative; only the backing lanes change.
+~hv b {
+    ac[b,248];_tag_:=jf[b,4];
+    BT.le[b,14386509,3];_empty_:=jf[b,2];
+    BT.le[b,13842765,3];_same_:=jf[b,2];
+    ac[b,249];
+    nt[b];
+    ac[b,250];
+    _next_:=jp[b];
+    _compact_:=ln[b];pt[b,_empty_,_compact_];pt[b,_same_,_compact_];
+    ac[b,287];lp[b];ac[b,286];hq[b];_done_:=jp[b];
+    _tagged_:=ln[b];pt[b,_tag_,_tagged_];pt[b,_next_,_tagged_];vh[b];
+    pt[b,_done_,ln[b]];rv b;
+}
+
+##! C63 private tagged list insert. RCX=list, RDX=index, RAX=value, R10=kind.
+~iv b {BT.ab[b,82];lp[b];ac[b,251];rv b;}
+
+~qn b {BT.le[b,72057594033915720,7];rv b;}
+~qv b {ac[b,252];rv b;}
+~qr b {ac[b,253];rv b;}
+##! indexed store: list RCX, index RDX, value RAX.
+~ls b {ac[b,254];rv b;}
+##! C14 compiler-used LI.pp[list] substrate: RCX list, remove final element, discard value.
+~pp b {if ?_lazyshare_==1{rv al[b,15];}rv am[b,15];}
+~qg b {ac[b,255];rv b;}
+##! C61 compare list length with zero while preserving RCX.
+~pz b {BT.le[b,3769160,4];rv b;}
+
+
+##! N3 systems encodings. Width arguments are bytes: 1,2,4,8.
+##! lea rax,[rbp-slot*8]
+~la b s@i {BT.le[b,36168,2];zm[b,s,69,133];rv b;}
+
+##! zero-extending volatile load from address in rax into rax
+~mr b w@i {
+    ?w==1{BT.le[b,11931464,4];rv b;}
+    ?w==2{BT.le[b,11997000,4];rv b;}
+    ?w==4{BT.le[b,139,2];rv b;}
+    ?w==8{BT.le[b,35656,3];rv b;}
+    er'N3 invalid memory-read width';
+}
+
+##! volatile store value in rax to address in rcx
+~mw b w@i {
+    ?w==1{BT.le[b,392,2];rv b;}
+    ?w==2{BT.le[b,100710,3];rv b;}
+    ?w==4{BT.le[b,393,2];rv b;}
+    ?w==8{BT.le[b,100680,3];rv b;}
+    er'N3 invalid memory-store width';
+}
+
+##! Explicit unsigned narrowing/zero-extension on rax.
+~uc b w@i {
+    ?w==1{BT.le[b,12629519,3];rv b;}
+    ?w==2{BT.le[b,12629775,3];rv b;}
+    ?w==4{BT.le[b,49289,2];rv b;}
+    ?w==8{rv b;}
+    er'N3 invalid unsigned width';
+}
+
+##! Explicit signed narrowing/sign-extension on rax.
+~ic b w@i {
+    ?w==1{BT.le[b,3233681224,4];rv b;}
+    ?w==2{BT.le[b,3233746760,4];rv b;}
+    ?w==4{BT.le[b,12608328,3];rv b;}
+    ?w==8{rv b;}
+    er'N3 invalid signed width';
+}
+
+
+##! U1 UEFI/x64 calling-convention helpers. These remain backend-private.
+##! mov rax,[rdx+disp8]
+~rd b d@i {BT.le[b,4361032,3];BT.ab[b,d];rv b;}
+##! mov rcx,rax
+~cr b {BT.le[b,12683592,3];rv b;}
+##! lea rdx,[rip+rel32] placeholder; return displacement offset
+~ld b {BT.le[b,1412424,3];p:=ln[b];BT.zr[b,4];rv p;}
+##! mov rax,[rax+disp8]
+~rr b d@i {BT.le[b,4229960,3];BT.ab[b,d];rv b;}
+##! reserve/release 32-byte x64 shadow space plus 8 bytes for alignment
+~us b {BT.le[b,686588744,4];rv b;}
+~ur b {BT.le[b,683967304,4];rv b;}
+##! call rax
+~ci b {BT.le[b,53503,2];rv b;}
+##! xor eax,eax; ret
+~zr b {BT.le[b,12828721,3];rv b;}
+
+##! N4 RIP-relative static-data address placeholders.
+~rp b {BT.le[b,363848,3];p:=ln[b];BT.zr[b,4];rv p;}   ## lea rax,[rip+rel32]
+~rs b {BT.le[b,3509576,3];p:=ln[b];BT.zr[b,4];rv p;}  ## lea rsi,[rip+rel32]
+
+##! N5 preserve UEFI entry RCX/RDX in nonvolatile R12/R13 while preserving caller state.
+##! push r12; push r13; push rbp; mov rbp,rsp; sub rsp,frame; mov r12,rcx; mov r13,rdx
+~qp b n@i {BT.le[b,1430344769,4];pr[b,n];BT.le[b,234785625377097,6];rv b;}
+~eh b {BT.le[b,14715212,3];rv b;}
+~es b {BT.le[b,15239500,3];rv b;}
+
+##! Historical stack-save helpers retained for recovery comparison.
+~qc b s@i {BT.le[b,35144,2];zm[b,s,77,141];rv b;}
+~qd b s@i {BT.le[b,35144,2];zm[b,s,85,149];rv b;}
+##! mov rdx,rax
+~dx b {BT.le[b,12749128,3];rv b;}
+##! C58-WIP5 test dynamic @i validity flag in RDX.
+~zd b {BT.le[b,13796680,3];rv b;}
+##! C46 copy RCX to RDX for typed RPN string concatenation.
+~qy b {BT.le[b,13273416,3];rv b;}
+##! C27 restore saved dynamic list index: mov rax,rdx
+~ax b {BT.le[b,13666632,3];rv b;}
+##! root UEFI success epilogue: leave; xor eax,eax; ret
+~ue b {ac[b,257];rv b;}
+
+##! N6 framed x64 foreign-call support. Root frame is already 16-byte aligned.
+~ub b {BT.le[b,552371016,4];rv b;}
+~rb b {BT.le[b,549749576,4];rv b;}
+##! C15 extended internal-call scratch reservation/release. n is an aligned imm8.
+~ua b n@i {BT.le[b,15500104,3];BT.ab[b,n];rv b;}
+~ru b n@i {BT.le[b,12878664,3];BT.ab[b,n];rv b;}
+~uf b {BT.le[b,820806472,4];rv b;}
+~rf b {BT.le[b,818185032,4];rv b;}
+##! mov r8,rax / mov r9,rax
+~ga b {BT.le[b,12618057,3];rv b;}
+~gb b {BT.le[b,12683593,3];rv b;}
+
+##! Compact direct argument-register loads used by target ABI calls.
+~di b x@i {if ?_listshare_==1{if ?x>0{if ?x<=127{BT.ab[b,106];BT.ab[b,x];BT.ab[b,90];rv b;}}}?x==0{BT.le[b,53809,2];rv b;}?x<=4294967295${BT.ab[b,186];BT.le[b,x,4];rv b;}BT.le[b,47688,2];BT.le[b,x,8];rv b;}
+~ai b x@i {if ?_listshare_==1{if ?x>0{if ?x<=127{BT.ab[b,106];BT.ab[b,x];BT.le[b,22593,2];rv b;}}}?x==0{BT.le[b,12595525,3];rv b;}?x<=4294967295${BT.le[b,47169,2];BT.le[b,x,4];rv b;}BT.le[b,47177,2];BT.le[b,x,8];rv b;}
+~bi b x@i {if ?_listshare_==1{if ?x>0{if ?x<=127{BT.ab[b,106];BT.ab[b,x];BT.le[b,22849,2];rv b;}}}?x==0{BT.le[b,13185349,3];rv b;}?x<=4294967295${BT.le[b,47425,2];BT.le[b,x,4];rv b;}BT.le[b,47433,2];BT.le[b,x,8];rv b;}
+~ri b {ac[b,258];rv b;}
+~ck b x@i {BT.le[b,16483145,3];BT.ab[b,x];rv b;}
+~zi b x@i {BT.le[b,16286537,3];BT.ab[b,x];rv b;}
+~ik b {BT.le[b,12814669,3];rv b;}
+~dg b {rv tg[b];}
+~rg b {BT.le[b,98248473335873,6];rv b;}
+~lm b {BT.le[b,64835126088,5];rv b;}
+~hq b {if ?_listshare_==1{rv al[b,16];}rv am[b,16];}
+~yh b {ac[b,259];rv b;}
+~ki b x@i {if ?_listshare_==1{if ?x>0{if ?x<=127{BT.ab[b,106];BT.ab[b,x];BT.le[b,23105,2];rv b;}}}?x==0{BT.le[b,13775173,3];rv b;}?x<=4294967295${BT.le[b,47681,2];BT.le[b,x,4];rv b;}BT.le[b,47689,2];BT.le[b,x,8];rv b;}
+##! C60-I9 map-key semantic kind channel in R11.
+~kj b x@i {if ?_listshare_==1{if ?x>=0{if ?x<=127{BT.ab[b,106];BT.ab[b,x];BT.le[b,23361,2];rv b;}}}BT.le[b,47937,2];BT.le[b,x,4];rv b;}
+~km b {BT.le[b,13863245,3];rv b;}
+##! C60-I runtime kind channel: copy R10 into RAX for dispatch.
+~kg b {BT.le[b,13666636,3];rv b;}
+~dl b s@i {BT.le[b,35656,2];zm[b,s,85,149];rv b;}
+~tl b s@i {BT.le[b,35660,2];zm[b,s,69,133];rv b;}
+~nl b s@i {BT.le[b,35660,2];zm[b,s,77,141];rv b;}
+~kl b s@i {BT.le[b,35660,2];zm[b,s,85,149];rv b;}
+##! pop r10; mov [rsp+32],r10
+~pk b {BT.le[b,23105,2];rv b;}
+~sk b {BT.le[b,138048473420,5];rv b;}
+~lh b k@i {BT.le[b,406964040,4];BT.le[b,k,4];rv b;}
+##! C60-I5 hidden per-argument runtime-kind lane. Caller kind qwords live at rsp+64+i*8 while the call is active.
+~ak b i@i {o:=56 i 8 * +;BT.al[b,[76,137,84,36,o]];rv b;}
+##! Callee view of hidden kind lane: saved rbp + return address add 16 bytes.
+~qk b i@i {o:=72 i 8 * +;BT.le[b,35656,2];if ?o<=127{BT.ab[b,69];BT.ab[b,o];}ee{BT.ab[b,133];BT.le[b,o,4];}rv b;}
+
+##! N10 privileged x86-64 page-table switch: mov rax,cr3 destination form is 0F 22 /r.
+##! Input page-table root physical address is in rax. Encodes: mov %rax,%cr3.
+~ct b {BT.le[b,14164495,3];rv b;}
+
+##! N11 transfer stack ownership: mov rsp,rax. Caller must not return through the old frame.
+~ss b {BT.le[b,12880200,3];rv b;}
+
+##! N12 x86 byte port output. Port in DX, value in AL: OUT DX,AL (EE).
+~ou b {BT.ab[b,238];rv b;}
+##! Compact constant byte-port output: mov dx,imm16; mov al,imm8; out dx,al.
+~oi b p@i v@i {
+    ?p>65535{er'N12 immediate port exceeds 16 bits';}?v>255{er'N12 immediate port value exceeds byte';}
+    BT.le[b,47718,2];BT.le[b,p,2];BT.ab[b,176];BT.ab[b,v];BT.ab[b,238];rv b;
+}
+
+##! C56 signed scalar -> arena-backed decimal UTF-8 string. Input RAX; output
+##! length-headed text object in RAX. Uses a fixed 32-byte fresh arena cell, enough for
+##! sign + 20 decimal digits + qword header. The bump arena never reuses the cell.
+~it b {if ?_listshare_==1{rv al[b,17];}rv am[b,17];}
+~yp b {
+    ##! preserve scalar in r8, allocate 32 bytes through the ordinary checked arena path
+    BT.le[b,12618057,3];ra[b,32];ha[b];
+    ##! test rax,rax; jz done
+    BT.le[b,567199958344,5];_zp_:=ln[b];BT.zr[b,4];
+    ##! r9=obj; rsi=obj+31; byte [rsi]=0; ecx=len; r11d=sign
+    ac[b,260];
+    ##! test r8,r8; jns magnitude_ready; sign=1; neg r8
+    ac[b,261];
+    ##! nonzero path or literal zero
+    ac[b,262];
+    ##! digit loop: rax=r8; xor edx,edx; r10=10; div r10; dl+='0'; --rsi; [rsi]=dl; ++rcx; r8=rax; test/jnz
+    _lp_:=ln[b];ac[b,263];
+    _dd_:=_lp_ ln[b] 1 + -;? _dd_<0{_dd_=_dd_ 256 +;}BT.ab[b,_dd_];
+    ##! if signed prepend '-'
+    ac[b,264];
+    ##! [r9]=len; rdi=r9+8; rep movsb; rax=r9
+    ac[b,265];
+    pt[b,_zp_,ln[b]];rv b;
+}
+
+##! C58-WIP7 Linux ci: optional length-headed text prompt in RAX; return arena text or 0 on immediate EOF.
+~rl b {ac[b,266];rv b;}
+
+##! C49 hosted Linux general-print helpers. Input value is in RAX.
+##! qt: length-headed UTF-8 text -> bytes + newline. qi: signed int64 -> decimal + newline.
+##! Recovered V1-shaped recursive list/map/bytes console formatter (private integration).
+~qo b {if ?_listshare_==1{rv al[b,18];}rv am[b,18];}
+~yo b {ac[b,48];rv b;}
+~qt b {if ?_listshare_==1{rv al[b,19];}rv am[b,19];}
+~ym b {ac[b,49];rv b;}
+~qi b {if ?_listshare_==1{rv al[b,20];}rv am[b,20];}
+~yl b {ac[b,50];rv b;}
+##! C58-WIP17 exact V1 %.17g float console output. Input RAX=f64 bits; writes text + newline.
+~qf b {if ?_listshare_==1{rv al[b,21];}rv am[b,21];}
+~yn b {ac[b,51];rv b;}
+##! C60 exact V1 %.17g f64 -> fresh length-headed arena text.
+##! Reuses the proven C58-WIP17 formatter core; input RAX=f64 bits, output RAX=text*.
+~ft b {if ?_listshare_==1{rv al[b,22];}rv am[b,22];}
+~yq b {
+    _skip_:=jp[b];_fmt_:=ln[b];ac[b,52];_wrap_:=ln[b];pt[b,_skip_,_wrap_];
+    ac[b,53];ra[b,40];ha[b];ac[b,54];_call_:=ln[b];BT.zr[b,4];pt[b,_call_,_fmt_];
+    BT.le[b,25852307010980168,7];rv b;
+}
+
+
+
+##! C55 structured user-error object. Layout qwords: magic,payload,payload-tag,cause,suppressed-head,suppressed-count.
+##! ew wraps RAX into an arena error object; t=2 text, all other current payloads are numeric/raw.
+~ew b t@i {if ?_lazyshare_==1{?t==2{rv al[b,23];}}rv qa[b,t];}
+~qa b t@i {
+    ac[b,282];ra[b,48];ha[b];ac[b,16];ac[b,289];
+    ac[b,55];BT.le[b,t,4];
+    ac[b,56];rv b;
+}
+##! ef formats the C55 error record recursively, including cause and suppressed chains.
+~ef b {ac[b,57];rv b;}
+
+##! C58-WIP5 cast ER record; same C55 48-byte cause/suppressed layout, distinct magic.
+~ke b {rv ku[b,1163022882];}
+##! C58-WIP8 type ER record for ci prompt violations; same C55 48-byte layout, distinct magic.
+~kt b {ra[b,48];ha[b];ac[b,59];rv b;}
+##! C58-WIP13 state ER record for float->integer range failures.
+~ks b {rv ku[b,1163022884];}
+##! C58-WIP13 divide ER record for `/` zero denominator.
+~kv b {rv ku[b,1163022885];}
+##! C58-WIP16 float-text cast ER record; same cast kind/layout, float-specific message.
+~kf b {rv ku[b,1163022886];}
+##! C58 finalization range ER for non-finite float arithmetic.
+~kr b {ra[b,48];ha[b];ac[b,60];rv b;}
+##! C61 generic fixed-message ER constructor. m selects a formatter magic.
+~ku b m@i {if ?_lazyshare_==1{?_kuoff_==0{jk[b];}}if ?_kuoff_>0{BT.ab[b,104];BT.le[b,m,4];_call_:=ca[b];pt[b,_call_,_kuoff_];rv b;}ra[b,48];ha[b];BT.le[b,51016,3];BT.le[b,m,4];ac[b,61];rv b;}
+##! C58-WIP16 generic user/int-cast/float-cast/type/state/divide ER formatter; RAX=ER*, EDI=fd; one final newline.
+~kd b {_extraend_:=[];ac[b,62];_skipov_:=jf[b,1];BT.le[b,3509576,3];_dispov_:=ln[b];ac[b,63];LI.ap[_extraend_,jp[b]];_dataov_:=ln[b];ac[b,64];pt[b,_dispov_,_dataov_];pt[b,_skipov_,ln[b]];ac[b,65];_skpow_:=jf[b,1];BT.le[b,3509576,3];_disppow_:=ln[b];ac[b,66];LI.ap[_extraend_,jp[b]];_datapow_:=ln[b];ac[b,67];pt[b,_disppow_,_datapow_];pt[b,_skpow_,ln[b]];ac[b,68];_wtskip_:=jf[b,1];BT.le[b,3509576,3];_wtdisp_:=ln[b];ac[b,70];LI.ap[_extraend_,jp[b]];_wtdata_:=ln[b];ac[b,71];pt[b,_wtdisp_,_wtdata_];pt[b,_wtskip_,ln[b]];ac[b,72];_wtskip_:=jf[b,1];BT.le[b,3509576,3];_wtdisp_:=ln[b];ac[b,73];LI.ap[_extraend_,jp[b]];_wtdata_:=ln[b];ac[b,74];pt[b,_wtdisp_,_wtdata_];pt[b,_wtskip_,ln[b]];ac[b,75];_kskip_:=jf[b,1];BT.le[b,3509576,3];_kdisp_:=ln[b];ac[b,63];LI.ap[_extraend_,jp[b]];_kdata_:=ln[b];ac[b,76];pt[b,_kdisp_,_kdata_];pt[b,_kskip_,ln[b]];ac[b,77];_kskip_:=jf[b,1];BT.le[b,3509576,3];_kdisp_:=ln[b];ac[b,78];LI.ap[_extraend_,jp[b]];_kdata_:=ln[b];ac[b,79];pt[b,_kdisp_,_kdata_];pt[b,_kskip_,ln[b]];ac[b,81];_kskip_:=jf[b,1];BT.le[b,3509576,3];_kdisp_:=ln[b];ac[b,82];LI.ap[_extraend_,jp[b]];_kdata_:=ln[b];ac[b,83];pt[b,_kdisp_,_kdata_];pt[b,_kskip_,ln[b]];ac[b,84];_kskip_:=jf[b,1];BT.le[b,3509576,3];_kdisp_:=ln[b];ac[b,85];LI.ap[_extraend_,jp[b]];_kdata_:=ln[b];ac[b,86];pt[b,_kdisp_,_kdata_];pt[b,_kskip_,ln[b]];ac[b,87];_kskip_:=jf[b,1];BT.le[b,3509576,3];_kdisp_:=ln[b];ac[b,88];LI.ap[_extraend_,jp[b]];_kdata_:=ln[b];ac[b,89];pt[b,_kdisp_,_kdata_];pt[b,_kskip_,ln[b]];ac[b,90];_kskip_:=jf[b,1];BT.le[b,3509576,3];_kdisp_:=ln[b];ac[b,92];LI.ap[_extraend_,jp[b]];_kdata_:=ln[b];ac[b,93];pt[b,_kdisp_,_kdata_];pt[b,_kskip_,ln[b]];ac[b,94];_nskio_:=jf[b,1];BT.le[b,3509576,3];_dispio_:=ln[b];ac[b,95];_doneio_:=jp[b];_dataio_:=ln[b];ac[b,96];pt[b,_dispio_,_dataio_];pt[b,_nskio_,ln[b]];ac[b,97];_nsken_:=jf[b,1];BT.le[b,3509576,3];_dispen_:=ln[b];ac[b,63];_doneen_:=jp[b];_dataen_:=ln[b];ac[b,98];pt[b,_dispen_,_dataen_];pt[b,_nsken_,ln[b]];ac[b,99];pt[b,_doneio_,ln[b]];pt[b,_doneen_,ln[b]];_kfinal_:=ln[b];_kidx_:=0;wl ?_kidx_<ln[_extraend_]{pt[b,_extraend_[_kidx_],_kfinal_];_kidx_=_kidx_ 1 +;}rv b;}
+
+##! C55 structured-exception substrate. Handler frames remain stack-resident.
+##! Layout qwords: prev, handler-PC, saved-RBP, error, pending-prior-error, padding.
+##! The pending slot is normally zero. Exceptional finalizer handlers set it so
+##! any newer error is superseded with the prior error as cause/suppressed context.
+~xi b {BT.le[b,15544645,3];rv b;}
+##! Copy-on-supersede. Input: RAX=newer ER, R12=prior ER. Output: RAX=new ER.
+##! If newer has no cause, prior becomes cause. Otherwise prior is prepended to an
+##! immutable logical suppressed chain; the formatter reverses that chain for V1 order.
+~eu b {
+    ac[b,282];BT.le[b,21569,2];ra[b,48];ha[b];ac[b,16];ac[b,100];_sp_:=ln[b];ac[b,101];_dn_:=jp[b];
+    pt[b,_sp_,ln[b]];
+    BT.le[b,5521746,3];ra[b,16];ha[b];ac[b,16];ac[b,103];
+    pt[b,_dn_,ln[b]];rv b;
+}
+##! Push a 48-byte handler frame and return the rel32 patch offset for its target PC.
+~ep b o@i {
+    BT.le[b,42374410156147528,7];BT.le[b,o,4];BT.le[b,6066332673280332,7];p:=ln[b];ac[b,104];BT.le[b,o,4];rv p;
+}
+##! Mark/load the pending prior error in the current exceptional-finalizer frame.
+~ea b {BT.le[b,138047424840,5];rv b;}
+~eg b {BT.le[b,138047425352,5];rv b;}
+##! Pop the current handler from the arena-resident top pointer.
+~eo b o@i {BT.le[b,42372210917411660,7];BT.le[b,o,4];BT.le[b,818185032,4];rv b;}
+##! Save/restore a pending return value across finalizer execution.
+~uv b {BT.le[b,12880201,3];rv b;}
+~vu b {BT.le[b,14715212,3];rv b;}
+##! Raise RAX through the arena-resident handler top at R14+o.
+~ej b o@i {
+    if ?_lazyshare_==1{if ?_ejoff_==0{_lazyshare_=0;jz[b,o];_lazyshare_=1;}}
+    if ?_ejoff_>0{if ?o==_ejhandler_{_jump_:=jp[b];pt[b,_jump_,_ejoff_];rv b;}}
+    BT.le[b,9866061,3];BT.le[b,o,4];BT.le[b,567201137997,5];p:=ln[b];BT.zr[b,4];
+    ##! If this handler carries a pending prior error, supersede before delivery.
+    ac[b,105];_ns_:=ln[b];ac[b,106];eu[b];BT.le[b,23105,2];pt[b,_ns_,ln[b]];
+    ac[b,107];BT.le[b,o,4];BT.le[b,14942017,3];
+    pt[b,p,ln[b]];
+    md[b,2];kd[b];ac[b,108];rv b;
+}
+
+##! Linux candidate: skip one shared exception dispatch and formatting routine at entry.
+##! A direct jump (not call) preserves the error-path registers and stack.
+~jz b o@i {_skip_:=jp[b];_entry_:=ln[b];_ejoff_=0;ej[b,o];_ejhandler_=o;_ejoff_=_entry_;pt[b,_skip_,ln[b]];rv b;}
+~jj {_xashared_=[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];_omentry_=0;_ohentry_=0;_ojentry_=0;_lazyshare_=1;_listshare_=1;rv 0;}
+~jy {_xashared_=0;_omentry_=0;_ohentry_=0;_ojentry_=0;_lazyshare_=0;_listshare_=0;_ejoff_=0;_haoff_=0;_tcoff_=0;_mcoff_=0;_vmoff_=0;_vnoff_=0;_uxoff_=0;_kuoff_=0;rv 0;}
+##! Linux candidate: share the stack-neutral arena allocation instruction sequence.
+##! Emit it before the main entry prologue and skip it on initial execution.
+~jv b {_skip_:=jp[b];_entry_:=ln[b];_haoff_=0;ha[b];BT.ab[b,195];_haoff_=_entry_;pt[b,_skip_,ln[b]];rv b;}
+##! Share the UTF-8 scalar-list conversion machine instructions via call/return.
+~jx b {_skip_:=jp[b];_entry_:=ln[b];_tcoff_=0;tc[b];BT.ab[b,195];_tcoff_=_entry_;pt[b,_skip_,ln[b]];rv b;}
+##! Share independently stack-balanced map operations and text-length helper.
+~jq b {_skip_:=jp[b];_entry_:=ln[b];_mcoff_=0;mc[b];BT.ab[b,195];_mcoff_=_entry_;_entry_:=ln[b];_vmoff_=0;vm[b];BT.ab[b,195];_vmoff_=_entry_;_entry_:=ln[b];_vnoff_=0;vn[b];BT.ab[b,195];_vnoff_=_entry_;_entry_:=ln[b];_uxoff_=0;ux[b];BT.ab[b,195];_uxoff_=_entry_;pt[b,_skip_,ln[b]];rv b;}
+##! Share construction of a fixed-layout structured error with one signed imm32 argument.
+##! The relative call returns with ret 8, removing the caller's argument. RCX is restored.
+~jk b {_skip_:=jp[b];_entry_:=ln[b];ra[b,48];ha[b];ac[b,109];_kuoff_=_entry_;pt[b,_skip_,ln[b]];rv b;}
+
+##! Native Linux getrandom; RAX requested length, RAX list-backed bytes; RDX valid.
+##! Only emit the compact 20-case socket error formatter when a network operation is lowered. Returns the rel32 jump offset for the caller to patch after generic ER formatting.
+~qj b {_netjump_:=ln[b] 55 +;ac[b,110];rv _netjump_;}
+
+~qz b o@i {
+    BT.le[b,9866061,3];BT.le[b,o,4];BT.le[b,567201137997,5];p:=ln[b];BT.zr[b,4];
+    ##! If this handler carries a pending prior error, supersede before delivery.
+    ac[b,105];_ns_:=ln[b];ac[b,106];eu[b];BT.le[b,23105,2];pt[b,_ns_,ln[b]];
+    ac[b,107];BT.le[b,o,4];BT.le[b,14942017,3];
+    pt[b,p,ln[b]];
+    md[b,2];_nend_:=qj[b];kd[b];pt[b,_nend_,ln[b]];ac[b,108];rv b;
+}
+
+##! Native Linux getrandom; RAX requested length, RAX list-backed bytes; RDX valid.
+~rn b {ac[b,111];rv b;}
+
+##! Stable in-place signed-int list sort, RAX list -> RAX list and RDX validity.
+~so b {ac[b,112];rv b;}
+
+##! C63 V34 private collection formatting stack accessors.
+##! Read stack state without altering the expression stack. Offsets are byte immediates.
+~oq b o@i {BT.al[b,[72,139,76,36,o]];rv b;}
+~or b o@i {BT.al[b,[72,139,68,36,o]];rv b;}
+~os b o@i {BT.al[b,[72,137,68,36,o]];rv b;}
+~ot b o@i {BT.al[b,[72,255,68,36,o]];rv b;}
+##! Map entry address from RCX map and RAX positive entry ordinal.
+##! mov rcx,[rcx+16]; shl rax,4; add rcx,rax; mov rax,[rcx+offset].
+~ov b o@i {ac[b,114];if ?o==0{BT.le[b,101192,3];}ee{BT.le[b,138513224,4];}rv b;}
+
+##! TEMPORARY C63 structural equality native helper.
+~zc b k@i {ac[b,115];BT.le[b,k,4];ac[b,116];rv b;}
+
+##! PRIVATE candidate: stepped selector preserving tagged-list element kinds.
+~xt b {ac[b,117];rv b;}
+##! PRIVATE candidate: copy selected Unicode-scalar strings into one new UTF-8 text.
+~sj b {ac[b,118];ha[b];ac[b,119];rv b;}
+##! PRIVATE candidate: omitted start/stop flags placed in R11d before XA.xt.
+~sf b f@i {BT.le[b,47937,2];BT.le[b,f,4];rv b;}
+
+##! PRIVATE CANDIDATE, frozen bit in capacity high byte [RAX+15].
+##! The literal is fully initialized before this is executed.
+~zy b {BT.le[b,2148485248,4];rv b;}
+##! Test frozen bit on [RCX+8] without changing registers; ZF=0 for frozen.
+~zz b {BT.le[b,2148483574,4];rv b;}
+
+##! TEMP DIAG
+~gc b {ra[b,4104];ha[b];ac[b,120];rv b;}
+
+##! Private native getenv via inherited Linux argv/envp process stack.
+~ge b {ac[b,121];_skipnul_:=jp[b];ac[b,122];_missing_:=jf[b,2];BT.le[b,2463469909608780,7];ha[b];BT.le[b,12617032,3];_oom_:=jf[b,2];ac[b,123];_done_:=jp[b];_oomhere_:=ln[b];pt[b,_oom_,_oomhere_];ac[b,125];_doneoom_:=jp[b];_missinghere_:=ln[b];pt[b,_missing_,_missinghere_];ac[b,126];_finish_:=ln[b];pt[b,_done_,_finish_];pt[b,_doneoom_,_finish_];BT.le[b,23873,2];pt[b,_skipnul_,ln[b]];rv b;}
+
+##! Native Linux fork/execve/wait4 with PATH search in child.
+~gr b {ac[b,127];_skipnul_:=jp[b];ac[b,128];ha[b];BT.le[b,12617032,3];_oom_:=jf[b,2];ac[b,129];_done_:=jp[b];_oomhere_:=ln[b];pt[b,_oom_,_oomhere_];ac[b,125];pt[b,_done_,ln[b]];pt[b,_skipnul_,ln[b]];rv b;}
+
+~tz b k@i {ac[b,130];BT.le[b,k,4];ac[b,131];_err_:=ln[b];ac[b,132];ra[b,4741671816366391296];ac[b,133];_done_:=jp[b];_errhere_:=ln[b];pt[b,_err_,_errhere_];ac[b,134];pt[b,_done_,ln[b]];rv b;}
+
+~tw b {ac[b,136];rv b;}
+
+##! Private candidate UTF-8 validator: RAX length-headed text, RDX=1 valid / 0 invalid; other registers preserved.
+~vy b {ac[b,137];rv b;}
+
+##! Native Linux x86-64 TCP socket syscall #41. RAX=arena socket object, RDX=1 success; RDX=0 on syscall failure.
+##! SOCKET header: dword magic SO CK, qword OS fd at +8, qword closed flag at +16.
+~ns b {
+    ##! Linux socket syscall 41; on EMFILE, trace registered arena blocks and retry once.
+    ac[b,138];
+    BT.ab[b,232];_gcall_:=ln[b];ac[b,139];_err_:=ln[b];BT.zr[b,4];
+    ##! Allocate normal 24-byte socket object through the globally registered arena allocator.
+    BT.le[b,1620048,6];ha[b];
+    ac[b,140];
+    _done_:=jp[b];pt[b,_err_,ln[b]];BT.le[b,394368499761,5];pt[b,_done_,ln[b]];
+    _skip_:=jp[b];_col_:=ln[b];
+    ac[b,141];
+    pt[b,_gcall_,_col_];pt[b,_skip_,ln[b]];rv b;
+}
+
+##! Native Linux TCP socket close. RAX=socket handle; RDX=1 on success, RDX=0 on invalid handle.
+~nc b {ac[b,142];rv b;}
+
+##! Native Linux getsockname syscall #51: RAX=port integer, RDX=1 on success.
+~np b {ac[b,143];rv b;}
+
+##! Native Linux x86-64 @std/net bind helper. Inline instruction bytes only.
+##! Candidate native IPv4 name resolution and TCP bind; no libc dependency.
+##! Private candidate: bounded IPv4 DNS query validation, alias chains and nameserver fallback.
+~nb b {
+    BT.le[b,13076808,3];
+    _dnscall_:=ca[b];
+    BT.le[b,3224486537,4];
+    _dnsexit_:=jp[b];
+    _dnsentry_:=ln[b];
+    ac[b,144];
+    pt[b,_dnscall_,_dnsentry_];
+    pt[b,_dnsexit_,ln[b]];
+    rv b;
+}
+##! Private candidate: bounded IPv4 DNS query validation, alias chains and nameserver fallback.
+~nx b {
+    BT.le[b,13076808,3];
+    _dnscall_:=ca[b];
+    BT.le[b,3224486537,4];
+    _dnsexit_:=jp[b];
+    _dnsentry_:=ln[b];
+    ac[b,145];
+    pt[b,_dnscall_,_dnsentry_];
+    pt[b,_dnsexit_,ln[b]];
+    rv b;
+}
+~ny b {ac[b,147];rv b;}
+
+##! Native Linux x86-64 @std/net accept helper. Inline instruction bytes only.
+##! Shared native socket-collection routine, emitted after an accept helper branch.
+##! Receives arena frame in RDI and saved root register area in RSI; returns with RET.
+~vz b {ac[b,141];rv b;}
+
+~no b {
+    ##! Check the socket-object pointer, magic, and open flag before Linux accept(2).
+    BT.le[b,12617032,3];_bad1_:=jf[b,2];
+    BT.le[b,82752465746049,6];_bad2_:=jf[b,1];
+    BT.le[b,276333384,5];_bad3_:=jf[b,1];
+    ac[b,148];
+    ##! Retry an EMFILE failure only once after tracing the registered socket arena.
+    BT.le[b,3908600648,4];_normal_:=jf[b,1];
+    ac[b,149];_gcall_:=ln[b];ac[b,150];
+    pt[b,_normal_,ln[b]];
+    BT.le[b,584379827528,5];_sysbad_:=ln[b];ac[b,151];_success_:=jp[b];
+    _badat_:=ln[b];pt[b,_bad1_,_badat_];pt[b,_bad2_,_badat_];pt[b,_bad3_,_badat_];pt[b,_sysbad_,_badat_];
+    BT.le[b,3526475825,4];
+    pt[b,_success_,ln[b]];
+    _skip_:=jp[b];_coll_:=ln[b];ac[b,324];
+    pt[b,_gcall_,_coll_];pt[b,_skip_,ln[b]];rv b;
+}
+
+##! Native Linux x86-64 @std/net send helper. Inline instruction bytes only.
+~nu b {
+ac[b,152];
+rv b;}
+
+##! Native Linux x86-64 @std/net recv helper. Inline instruction bytes only.
+~nv b {
+ac[b,153];
+rv b;}
+
+##! Allocate socket runtime resource after accept() returned an OS descriptor in RAX.
+~nm b {BT.le[b,414732371,7];ha[b];ac[b,154];rv b;}
+
+##! Candidate native exact i64 power and floating negative exponent, inputs RAX/RCX; RDX error code.
+~pf b {ac[b,155];rv b;}
+~pw b {ac[b,156];rv b;}
+
+##! OPT25: positive RBP offsets alias this invocation's own copied argument
+##! words, not the caller's original local values. Nonparameters stay negative.
+~pm p z@i {
+    _pcount_=ln[p];_pbase_=z;
+    _pa_=0;_pb_=0;_pc_=0;_pd_=0;_pe_=0;_pf_=0;_pg_=0;
+    if ?_pcount_>0{_pa_=p[0];}if ?_pcount_>1{_pb_=p[1];}if ?_pcount_>2{_pc_=p[2];}if ?_pcount_>3{_pd_=p[3];}if ?_pcount_>4{_pe_=p[4];}if ?_pcount_>5{_pf_=p[5];}if ?_pcount_>6{_pg_=p[6];}
+    rv 0;
+}
+~zj s@i {
+    if ?_pbase_>0{if ?s>0{if ?s<=_pbase_ 2 *{
+        q@i:=s;_kind_@i:=0;if ?s>_pbase_{q=s _pbase_ -;_kind_=1;}
+        j:=0 1 -;
+        if ?q==_pa_{j=0;}ei ?q==_pb_{j=1;}ei ?q==_pc_{j=2;}ei ?q==_pd_{j=3;}ei ?q==_pe_{j=4;}ei ?q==_pf_{j=5;}ei ?q==_pg_{j=6;}
+        if ?j>=0{if ?j<_pcount_{d:=_pcount_ 1 - j - 16 * 16 +;if ?_kind_==0{d=d 8 +;}rv d;}}
+        _rank_@i:=q;
+        if ?_pa_>0{?_pa_<q{_rank_=_rank_ 1 -;}}
+        if ?_pb_>0{?_pb_<q{_rank_=_rank_ 1 -;}}
+        if ?_pc_>0{?_pc_<q{_rank_=_rank_ 1 -;}}
+        if ?_pd_>0{?_pd_<q{_rank_=_rank_ 1 -;}}
+        if ?_pe_>0{?_pe_<q{_rank_=_rank_ 1 -;}}
+        if ?_pf_>0{?_pf_<q{_rank_=_rank_ 1 -;}}
+        if ?_pg_>0{?_pg_<q{_rank_=_rank_ 1 -;}}
+        _m_@i:=_pbase_ _pcount_ -;_pn_@i:=12;_kn_@i:=4;?_pn_>_m_{_pn_=_m_;}?_kn_>_m_{_kn_=_m_;}
+        _slot_@i:=_rank_;
+        if ?_kind_==0{?_rank_>_pn_{_slot_=_slot_ _kn_ +;}}
+        ee{if ?_rank_<=_kn_{_slot_=_pn_ _rank_ +;}ee{_slot_=_m_ _rank_ +;}}
+        rv 0 _slot_ 8 * -;
+    }}}
+    rv 0 s 8 * -;
+}
+~zm b s@i a@i c@i {
+    d:=zj[s];
+    if ?d 128 +>=0{if ?d<=127{BT.ab[b,a];if ?d<0{d=d 256 +;}BT.ab[b,d];rv b;}}
+    BT.ab[b,c];p:=ln[b];BT.zr[b,4];BT.pt[b,p,d];rv b;
+}
+
+##! OPT26 direct stack copies of simple operands; no intermediate register.
+~zp b s@i {BT.ab[b,255];zm[b,s,117,181];rv b;}
+~zv b x@i {if ?x>=0{if ?x<=127{BT.ab[b,106];BT.ab[b,x];rv b;}if ?x<=2147483647${BT.ab[b,104];BT.le[b,x,4];rv b;}}ra[b,x];ac[b,282];rv b;}
+
+##! OPT33: store a kind word directly; RAX value remains available.
+~zw b s@i k@i {
+    if ?k==11{BT.al[b,[76,137]];zm[b,s,85,149];rv b;}
+    if ?k>=0{if ?k<=127{BT.ab[b,106];BT.ab[b,k];BT.ab[b,143];zm[b,s,69,133];rv b;}}
+    ac[b,282];ra[b,k];sr[b,s];ac[b,289];rv b;
+}
+
+##! OPT34 compare stack-frame qword with nonnegative sign-extended immediate.
+~za b s@i x@i {
+    if ?x<=127{BT.al[b,[72,131]];zm[b,s,125,189];BT.ab[b,x];rv b;}
+    BT.al[b,[72,129]];zm[b,s,125,189];BT.le[b,x,4];rv b;
+}
+
+##! OPT48 shared literal installation from already evaluated stack values.
+~oh b n@i k@i {
+    if ?_ohentry_==0{_skip_:=jp[b];_entry_:=ln[b];ac[b,159];nw[b];ac[b,160];_ohentry_=_entry_;pt[b,_skip_,ln[b]];}
+    ra[b,n];rc[b,k];_call_:=ca[b];pt[b,_call_,_ohentry_];rv b;
+}
+~oj b n@i {
+    if ?_ojentry_==0{_skip_:=jp[b];_entry_:=ln[b];ac[b,159];nt[b];ac[b,161];_ojentry_=_entry_;pt[b,_skip_,ln[b]];}
+    ra[b,n];_call_:=ca[b];pt[b,_call_,_ojentry_];rv b;
+}
+~ol b n@i {?n==0{rv b;}?n<=127{ru[b,n];rv b;}BT.al[b,[72,129,196]];BT.le[b,n,4];rv b;}
+
+##! OPT53 shared mutable byte-list table expansion from RAX=immutable byte pointer.
+~om b n@i {
+    if ?_omentry_==0{_skip_:=jp[b];_entry_:=ln[b];ac[b,162];nw[b];ac[b,163];_omentry_=_entry_;pt[b,_skip_,ln[b]];}
+    rc[b,n];_call_:=ca[b];pt[b,_call_,_omentry_];rv b;
+}
+
+##! Load a local runtime-kind word straight into R11.
+~zl b s@i {BT.al[b,[76,139]];zm[b,s,93,157];rv b;}
+
+##! OPT105 immutable native instruction-template pool. Each ID is an exact,
+##! relocation-free byte span with a 16-bit offset and length.
+~ae {?_tplready_==1{rv 0;}d:=[];BT.al[d,[72,133,255,15,132,7,1,0,0,85,49,192,72,137,229,65,87,65,86,65,85,65,84,83,72,137,251,72,131,236,56,129,63,83,79,67,75,116,25,72,131,196,56,91,65,92,65,93,65,94,65,95,93,195,102,46,15,31,132,0,0,0,0,0,73,137,212,72,131,127,16,0,15,149,194,73,129,252,255,255,0,0,15,151,193,8,202,117,206,73,137,245,72,133,246,15,132,155,1,0,0,76,139,62,73,129,255,253,0,0,0,15,135,139,1,0,0,77,133,255,15,133,154,0,0,0,49,201,49,246,49,255,69,49,192,184,2,0,0,0,76,137,226,68,136,69,196,76,141,85,184,102,137,69,192,68,137,224,72,193,234,8,65,184,4,0,0,0,193,224,8,64,136,125,197,72,139,123,8,9,208,64,136,117,198,186,2,0,0,0,190,1,0,0,0,102,137,69,194,184,54,0,0,0,72,199,69,200,0,0,0,0,136,77,199,199,69,184,1,0,0,0,15,5,184,49,0,0,0,72,139,123,8,72,141,117,192,186,16,0,0,0,15,5,72,133,192,15,148,192,72,131,196,56,91,15,182,192,65,92,65,93,65,94,65,95,93,195,15,31,64,0,49,192,195,15,31,68,0,0,76,141,118,8,72,141,69,188,76,137,254,198,69,188,0,72,137,194,76,137,247,198,69,189,0,198,69,190,0,198,69,191,0,72,137,69,168,232,62,2,0,0,133,192,15,133,206,0,0,0,77,141,79,255,73,131,255,9,15,132,235,0,0,0,76,137,240,79,141,68,61,8,49,255,49,201,15,182,16,128,250,46,15,132,192,0,0,0,137,215,131,231,223,131,239,65,64,128,255,25,15,134,142,0,0,0,141,122,208,64,128,255,9,15,134,129,0,0,0,128,250,45,117,108,72,133,201,116,103,191,1,0,0,0,72,131,193,1,72,131,249,64,116,88,72,131,192,1,73,57,192,117,179,133,255,117,75,72,133,201,117,8,67,128,124,13,8,46,117,62,72,139,85,168,76,137,254,76,137,247,232,207,3,0,0,133,192,117,67,72,139,85,168,76,137,254,76,137,247,232,12,10,0,0,68,15,182,69,188,15,182,125,189,15,182,117,190,15,182,77,191,133,192,15,133,138,254,255,255,15,31,0,184,2,0,0,0,233,29,254,255,255,102,15,31,68,0,0,49,255,235,138,15,31,64,0,68,15,182,69,188,15,182,125,189,15,182,117,190,15,182,77,191,233,89,254,255,255,102,144,72,133,201,116,203,131,231,1,117,198,49,255,49,201,233,101,255,255,255,186,108,0,0,0,49,201,76,141,13,179,18,0,0,235,50,102,102,46,15,31,132,0,0,0,0,0,102,102,46,15,31,132,0,0,0,0,0,102,102,46,15,31,132,0,0,0,0,0,102,102,46,15,31,132,0,0,0,0,0,144,65,15,182,20,9,65,15,182,68,13,8,68,141,64,191,141,120,32,65,128,248,26,68,141,66,191,15,66,199,141,122,32,65,128,248,26,15,66,215,56,194,117,30,72,131,193,1,72,131,249,9,117,203,185,1,0,0,0,49,246,49,255,65,184,127,0,0,0,233,190,253,255,255,65,185,8,0,0,0,233,132,254,255,255,102,46,15,31,132,0,0,0,0,0,102,46,15,31,132,0,0,0,0,0,102,46,15,31,132,0,0,0,0,0,102,46,15,31,132,0,0,0,0,0,15,31,64,0,73,137,250,73,137,241,49,192,72,57,206,117,102,72,133,246,116,102,49,246,235,51,102,102,46,15,31,132,0,0,0,0,0,102,102,46,15,31,132,0,0,0,0,0,102,102,46,15,31,132,0,0,0,0,0,102,15,31,132,0,0,0,0,0,72,131,198,1,73,57,241,116,47,65,15,182,4,50,141,120,191,141,72,32,64,128,255,26,15,66,193,15,182,12,50,68,141,65,191,141,121,32,65,128,248,26,15,66,207,56,193,116,207,49,192,195,15,31,64,0,184,1,0,0,0,195,102,144,73,137,250,73,137,240,69,49,219,49,201,49,246,49,255,76,57,193,115,92,65,15,182,4,10,68,141,72,208,65,128,249,9,119,37,131,198,1,131,254,4,116,19,141,60,191,72,131,193,1,141,124,120,208,129,255,255,0,0,0,118,209,49,192,195,15,31,128,0,0,0,0,133,246,116,242,66,136,60,26,73,131,251,3,116,43,73,131,195,1,65,128,60,10,46,72,141,65,1,117,217,72,137,193,235,161,102,15,31,68,0,0,133,246,116,202,73,99,195,64,136,60,2,65,131,251,3,117,189,49,192,76,57,193,15,148,192,195,102,15,31,68,0,0,73,137,201,72,139,10,72,57,241,15,131,94,1,0,0,85,73,137,250,69,49,219,72,137,229,65,87,73,137,215,65,86,65,85,69,49,237,65,84,69,49,228,83,49,219,72,131,236,16,65,15,182,4,10,72,141,121,1,137,194,247,210,129,226,192,0,0,0,117,66,72,57,247,15,131,241,0,0,0,65,15,182,84,10,1,72,193,224,8,37,0,63,0,0,72,9,208,72,57,240,15,131,214,0,0,0,69,133,228,15,133,245,0,0,0,76,141,105,2,65,188,1,0,0,0,72,137,193,233,151,0,0,0,15,31,0,60,63,15,135,176,0,0,0,132,192,15,132,216,0,0,0,72,1,199,72,57,254,15,130,156,0,0,0,72,141,83,1,76,141,52,16,73,129,254,253,0,0,0,15,135,135,0,0,0,72,133,219,15,132,150,0,0,0,65,198,4,25,46,72,137,125,208,72,41,209,76,137,243,68,137,93,204,76,1,209,102,102,46,15,31,132,0,0,0,0,0,102,102,46,15,31,132,0,0,0,0,0,102,144,15,182,68,17,1,72,131,194,1,68,141,88,191,141,120,32,65,128,251,26,15,66,199,65,136,68,17,255,76,57,242,117,223,72,139,125,208,68,139,93,204,72,137,249,65,131,195,1,65,129,251,128,0,0,0,116,23,72,57,241,15,130,255,254,255,255,102,102,46,15,31,132,0,0,0,0,0,15,31,0,49,192,72,131,196,16,91,65,92,65,93,65,94,65,95,93,195,15,31,128,0,0,0,0,49,210,73,137,198,233,101,255,255,255,102,15,31,68,0,0,72,137,193,235,175,49,192,195,69,133,228,184,1,0,0,0,73,15,69,253,73,137,63,73,137,24,235,190,102,102,46,15,31,132,0,0,0,0,0,144,85,73,137,241,69,49,210,184,1,1,0,0,72,141,53,42,15,0,0,72,137,229,65,87,69,49,255,65,86,73,137,254,72,199,199,156,255,255,255,65,85,65,84,73,137,212,76,137,250,83,72,129,236,56,64,0,0,15,5,72,133,192,15,136,71,3,0,0,76,141,173,208,191,255,255,72,137,199,186,0,64,0,0,76,137,248,76,137,238,15,5,73,137,199,184,3,0,0,0,15,5,77,133,255,15,136,29,3,0,0,184,0,0,0,0,15,132,18,3,0,0,76,137,165,160,191,255,255,72,141,149,204,191,255,255,72,185,0,34,0,0,9,0,0,0,102,102,46,15,31,132,0,0,0,0,0,15,31,64,0,73,137,196,73,137,192,76,57,248,114,34,233,134,2,0,0,102,102,46,15,31,132,0,0,0,0,0,15,31,68,0,0,73,131,196,1,77,57,252,15,132,123,2,0,0,67,128,124,37,0,10,117,235,77,57,252,77,137,224,73,131,208,0,76,57,224,114,41,233,169,2,0,0,102,102,46,15,31,132,0,0,0,0,0,102,102,46,15,31,132,0,0,0,0,0,144,72,131,192,1,76,57,224,15,132,41,2,0,0,65,15,182,116,5,0,64,128,254,32,116,231,64,128,254,9,116,225,73,57,196,15,132,14,2,0,0,15,182,180,5,208,191,255,255,64,128,254,35,15,132,252,1,0,0,72,137,195,76,57,224,114,49,233,90,2,0,0,102,102,46,15,31,132,0,0,0,0,0,102,102,46,15,31,132,0,0,0,0,0,15,31,0,72,131,195,1,76,57,227,15,132,227,1,0,0,65,15,182,116,29,0,64,128,254,35,119,231,72,15,163,241,115,225,72,137,222,73,141,124,5,0,76,137,133,176,191,255,255,72,41,198,76,137,141,184,191,255,255,232,67,252,255,255,76,139,141,184,191,255,255,76,139,133,176,191,255,255,72,185,0,34,0,0,9,0,0,0,133,192,137,198,15,132,119,1,0,0,72,137,216,77,137,195,137,243,76,137,255,102,15,31,68,0,0,76,57,224,114,24,233,86,1,0,0,102,15,31,68,0,0,72,131,192,1,76,57,224,15,132,67,1,0,0,65,15,182,116,5,0,64,128,254,32,116,231,64,128,254,9,116,225,73,57,196,15,132,40,1,0,0,68,15,182,132,5,208,191,255,255,65,128,248,35,15,132,21,1,0,0,65,128,248,13,15,132,11,1,0,0,72,137,198,76,57,224,114,34,233,243,0,0,0,102,102,46,15,31,132,0,0,0,0,0,15,31,0,72,131,198,1,76,57,230,116,18,69,15,182,68,53,0,65,128,248,35,119,235,76,15,163,193,115,229,73,137,247,73,41,199,77,57,207,15,133,187,0,0,0,76,137,157,184,191,255,255,69,49,210,76,1,232,76,137,165,176,191,255,255,72,137,181,168,191,255,255,102,102,46,15,31,132,0,0,0,0,0,102,102,46,15,31,132,0,0,0,0,0,15,31,68,0,0,66,15,182,52,16,68,141,94,191,68,141,70,32,65,128,251,26,65,15,66,240,71,15,182,4,22,69,141,96,191,69,141,88,32,65,128,252,26,69,15,66,195,65,56,240,117,65,73,131,194,1,77,57,215,117,200,76,139,165,160,191,255,255,137,222,49,192,15,182,12,2,65,136,12,4,72,131,192,1,72,131,248,4,117,238,72,129,196,56,64,0,0,137,240,91,65,92,65,93,65,94,65,95,93,195,15,31,128,0,0,0,0,76,139,157,184,191,255,255,76,139,165,176,191,255,255,72,139,181,168,191,255,255,72,137,240,233,163,254,255,255,15,31,0,77,137,216,73,137,255,77,57,248,115,80,76,137,192,233,93,253,255,255,15,31,68,0,0,77,137,224,233,143,253,255,255,72,41,195,72,137,222,73,141,124,5,0,76,137,141,176,191,255,255,76,137,133,184,191,255,255,232,114,250,255,255,76,139,133,184,191,255,255,76,139,141,176,191,255,255,72,185,0,34,0,0,9,0,0,0,77,57,248,114,176,49,246,233,99,255,255,255,73,57,196,116,159,128,188,5,208,191,255,255,35,116,149,49,246,235,177,102,102,46,15,31,132,0,0,0,0,0,85,69,49,210,184,1,1,0,0,72,141,53,136,11,0,0,72,137,229,65,87,65,86,65,85,65,84,69,49,228,83,76,137,226,72,129,236,24,32,0,0,72,137,189,192,223,255,255,72,199,199,156,255,255,255,15,5,72,133,192,15,136,82,2,0,0,72,141,157,208,223,255,255,72,137,199,186,0,32,0,0,76,137,224,72,137,222,15,5,73,137,196,184,3,0,0,0,15,5,77,133,228,15,136,40,2,0,0,65,184,0,0,0,0,185,0,0,0,0,76,141,45,43,11,0,0,73,191,0,34,0,0,9,0,0,0,15,132,6,2,0,0,76,57,225,15,131,214,1,0,0,102,15,31,132,0,0,0,0,0,72,137,200,235,24,102,102,46,15,31,132,0,0,0,0,0,72,131,192,1,76,57,224,15,132,203,1,0,0,128,60,3,10,117,237,76,57,224,15,131,188,1,0,0,76,141,112,1,72,57,193,114,40,233,124,1,0,0,102,102,46,15,31,132,0,0,0,0,0,102,102,46,15,31,132,0,0,0,0,0,72,131,193,1,72,57,193,15,132,89,1,0,0,15,182,20,11,128,250,32,116,234,128,250,9,116,229,72,57,193,15,131,66,1,0,0,72,137,202,235,22,15,31,128,0,0,0,0,64,128,254,9,116,19,72,131,194,1,72,57,194,116,10,15,182,52,19,64,128,254,32,117,231,72,137,214,72,41,206,72,131,254,10,15,133,13,1,0,0,191,110,0,0,0,69,49,201,72,1,217,235,32,102,102,46,15,31,132,0,0,0,0,0,102,102,46,15,31,132,0,0,0,0,0,15,31,64,0,67,15,182,124,13,0,66,15,182,52,9,68,141,94,191,68,141,86,32,65,128,251,26,68,141,95,191,65,15,66,242,68,141,87,32,65,128,251,26,65,15,66,250,64,56,247,15,133,178,0,0,0,73,131,193,1,73,131,249,10,117,194,72,57,194,114,42,233,216,0,0,0,102,102,46,15,31,132,0,0,0,0,0,102,102,46,15,31,132,0,0,0,0,0,102,144,72,131,194,1,72,57,194,15,132,179,0,0,0,15,182,12,19,128,249,32,116,234,128,249,9,116,229,72,57,194,15,131,156,0,0,0,72,137,214,235,32,102,102,46,15,31,132,0,0,0,0,0,102,102,46,15,31,132,0,0,0,0,0,144,72,131,198,1,72,57,198,116,15,15,182,12,51,128,249,35,119,238,73,15,163,207,115,232,72,41,214,72,139,189,192,223,255,255,73,99,192,68,137,133,204,223,255,255,72,141,4,135,72,141,60,19,72,137,194,232,228,247,255,255,68,139,133,204,223,255,255,65,1,192,77,57,230,115,18,65,131,248,3,116,12,76,137,241,76,57,225,15,130,51,254,255,255,72,129,196,24,32,0,0,68,137,192,91,65,92,65,93,65,94,65,95,93,195,102,15,31,68,0,0,73,137,198,233,109,254,255,255,49,246,235,151,69,49,192,235,212,15,31,128,0,0,0,0,85,72,137,229,65,87,65,86,72,141,133,148,246,255,255,65,85,73,137,213,65,84,73,137,244,83,72,137,251,72,137,199,72,129,236,40,10,0,0,72,137,133,248,245,255,255,232,45,253,255,255,72,99,208,133,210,15,132,113,7,0,0,69,49,255,76,141,141,208,246,255,255,66,15,182,4,59,141,112,191,141,72,32,64,128,254,26,15,66,193,67,136,4,57,73,131,199,1,77,57,252,117,225,72,141,133,160,246,255,255,76,141,181,220,251,255,255,187,8,0,0,0,77,137,252,72,137,133,88,246,255,255,72,139,133,248,245,255,255,76,137,173,192,245,255,255,77,137,245,77,137,206,72,141,4,144,72,137,133,80,246,255,255,72,141,133,208,251,255,255,72,137,133,232,245,255,255,137,157,228,245,255,255,76,137,232,76,139,189,248,245,255,255,77,137,229,76,139,141,232,245,255,255,73,137,196,102,144,76,137,200,102,102,46,15,31,132,0,0,0,0,0,102,144,198,0,0,72,131,192,2,198,64,255,0,73,57,196,117,240,72,199,133,160,246,255,255,0,0,0,0,184,228,0,0,0,191,1,0,0,0,72,139,181,88,246,255,255,72,199,133,168,246,255,255,0,0,0,0,15,5,184,39,0,0,0,15,5,72,139,149,168,246,255,255,190,1,0,0,0,49,201,49,255,102,51,149,160,246,255,255,198,133,210,251,255,255,1,187,12,0,0,0,49,194,198,133,213,251,255,255,1,102,193,194,8,102,137,149,208,251,255,255,235,27,15,31,128,0,0,0,0,72,131,193,1,72,141,70,1,73,57,245,15,130,155,0,0,0,72,137,198,76,57,233,115,7,65,128,60,14,46,117,224,72,137,200,72,41,248,15,132,87,6,0,0,72,141,84,24,6,72,129,250,255,1,0,0,15,135,253,5,0,0,136,132,29,208,251,255,255,76,141,83,1,72,57,207,15,131,30,6,0,0,72,41,251,72,137,250,77,141,4,25,102,102,46,15,31,132,0,0,0,0,0,102,15,31,132,0,0,0,0,0,65,15,182,4,22,141,88,191,68,141,88,32,128,251,26,65,15,66,195,65,136,68,16,1,72,131,194,1,72,57,202,117,223,73,141,28,10,72,41,251,72,137,247,72,131,193,1,72,141,70,1,73,57,245,15,131,101,255,255,255,191,2,0,0,0,198,132,29,208,251,255,255,0,184,41,0,0,0,49,210,198,132,29,209,251,255,255,0,72,137,254,198,132,29,210,251,255,255,1,198,132,29,211,251,255,255,0,198,132,29,212,251,255,255,1,15,5,72,137,199,72,133,192,15,136,74,5,0,0,199,133,176,246,255,255,2,0,0,53,49,192,72,141,141,180,246,255,255,199,133,180,246,255,255,0,0,0,0,72,199,133,184,246,255,255,0,0,0,0,65,15,182,20,7,136,20,1,72,131,192,1,72,131,248,4,117,238,65,184,16,0,0,0,184,54,0,0,0,190,1,0,0,0,72,199,133,192,246,255,255,0,0,0,0,72,199,133,200,246,255,255,128,26,6,0,76,141,149,192,246,255,255,186,20,0,0,0,15,5,184,42,0,0,0,186,16,0,0,0,72,141,181,176,246,255,255,15,5,65,184,2,0,0,0,72,131,195,5,72,133,192,15,136,175,4,0,0,76,137,189,48,246,255,255,77,137,207,76,137,165,56,246,255,255,73,137,252,76,137,181,64,246,255,255,77,137,238,69,137,197,69,49,210,69,49,192,69,49,201,184,44,0,0,0,76,137,231,76,137,254,72,137,218,15,5,72,57,195,15,133,72,4,0,0,72,141,181,208,253,255,255,184,45,0,0,0,186,0,2,0,0,72,137,181,72,246,255,255,15,5,72,137,198,72,131,248,16,15,142,33,4,0,0,15,182,133,208,251,255,255,56,133,208,253,255,255,15,133,14,4,0,0,15,182,133,209,251,255,255,56,133,209,253,255,255,15,133,251,3,0,0,15,182,133,210,253,255,255,132,192,15,137,236,3,0,0,15,182,149,211,253,255,255,131,224,122,131,226,15,8,194,15,133,215,3,0,0,15,183,133,214,253,255,255,102,193,192,8,15,183,192,72,137,133,216,245,255,255,72,131,232,1,72,131,248,63,15,135,180,3,0,0,102,129,189,212,253,255,255,0,1,15,133,165,3,0,0,72,139,189,72,246,255,255,72,141,141,208,247,255,255,72,141,149,96,246,255,255,72,199,133,96,246,255,255,12,0,0,0,76,141,133,104,246,255,255,72,137,141,40,246,255,255,72,199,133,104,246,255,255,0,0,0,0,232,23,244,255,255,133,192,15,132,95,3,0]];BT.al[d,[0,72,139,133,96,246,255,255,72,141,80,4,72,57,214,15,130,75,3,0,0,76,57,181,104,246,255,255,15,133,62,3,0,0,72,139,141,40,246,255,255,49,255,68,15,182,4,57,69,141,80,191,69,141,72,32,65,128,250,26,76,139,149,64,246,255,255,69,15,66,193,69,15,182,12,58,69,141,89,191,69,141,81,32,65,128,251,26,69,15,66,202,69,56,193,15,133,251,2,0,0,72,131,199,1,76,57,247,117,189,128,188,5,208,253,255,255,0,15,133,228,2,0,0,128,188,5,209,253,255,255,1,15,133,214,2,0,0,128,188,5,210,253,255,255,0,15,133,200,2,0,0,128,188,5,211,253,255,255,1,15,133,186,2,0,0,72,141,189,208,248,255,255,72,137,149,96,246,255,255,49,192,72,137,189,8,246,255,255,72,139,189,64,246,255,255,15,182,12,7,68,141,65,191,141,121,32,65,128,248,26,15,66,207,72,139,189,8,246,255,255,136,12,7,72,131,192,1,76,57,240,117,212,72,141,133,120,246,255,255,49,201,76,137,181,0,246,255,255,72,137,133,200,245,255,255,72,141,133,208,249,255,255,72,137,133,240,245,255,255,72,141,133,112,246,255,255,199,133,224,245,255,255,9,0,0,0,137,141,24,246,255,255,72,137,133,208,245,255,255,72,137,149,184,245,255,255,68,137,173,28,246,255,255,76,137,165,40,246,255,255,76,137,189,16,246,255,255,72,137,157,32,246,255,255,72,137,243,72,139,133,184,245,255,255,69,49,255,73,137,220,72,137,133,112,246,255,255,235,38,15,31,132,0,0,0,0,0,72,139,133,216,245,255,255,77,1,232,73,131,199,1,76,137,133,112,246,255,255,73,57,199,15,131,115,2,0,0,76,139,133,200,245,255,255,72,139,141,240,245,255,255,76,137,230,72,199,133,120,246,255,255,0,0,0,0,72,139,149,208,245,255,255,72,139,189,72,246,255,255,232,83,242,255,255,133,192,15,132,127,1,0,0,72,139,133,112,246,255,255,76,141,64,10,77,57,196,15,130,107,1,0,0,68,15,182,172,5,216,253,255,255,76,137,133,112,246,255,255,15,182,148,5,210,253,255,255,15,182,140,5,211,253,255,255,68,15,182,156,5,208,253,255,255,15,182,156,5,209,253,255,255,73,193,229,8,15,182,132,5,217,253,255,255,72,193,226,8,72,9,202,73,9,197,76,137,224,76,41,192,76,57,232,15,130,21,1,0,0,72,131,250,1,15,133,55,255,255,255,72,139,141,0,246,255,255,72,139,149,8,246,255,255,76,137,133,176,245,255,255,72,139,181,120,246,255,255,72,139,189,240,245,255,255,232,159,240,255,255,76,139,133,176,245,255,255,133,192,65,137,194,15,132,253,254,255,255,65,15,182,195,72,193,224,8,72,9,216,72,131,248,1,117,10,73,131,253,4,15,132,22,2,0,0,72,131,248,5,15,133,216,254,255,255,76,137,227,72,139,189,72,246,255,255,49,192,77,137,196,76,141,189,208,250,255,255,76,137,133,128,246,255,255,72,137,222,72,141,149,128,246,255,255,76,141,133,136,246,255,255,76,137,249,72,137,133,136,246,255,255,232,59,241,255,255,137,133,24,246,255,255,133,192,116,101,75,141,4,44,72,59,133,128,246,255,255,117,88,76,139,157,136,246,255,255,77,133,219,116,76,72,139,141,0,246,255,255,72,139,149,8,246,255,255,76,137,222,76,137,255,232,239,239,255,255,133,192,117,47,49,192,65,15,182,20,7,72,139,189,8,246,255,255,136,20,7,72,131,192,1,73,57,195,117,232,131,173,224,245,255,255,1,116,12,76,137,157,0,246,255,255,233,14,254,255,255,72,139,157,32,246,255,255,68,139,173,28,246,255,255,76,139,165,40,246,255,255,76,139,189,16,246,255,255,65,131,253,1,117,98,77,137,245,76,137,231,77,137,249,76,139,165,56,246,255,255,76,139,181,64,246,255,255,76,139,189,48,246,255,255,184,3,0,0,0,15,5,72,139,133,80,246,255,255,73,131,199,4,73,57,199,15,133,33,249,255,255,69,49,210,72,129,196,40,10,0,0,68,137,208,91,65,92,65,93,65,94,65,95,93,195,102,15,31,132,0,0,0,0,0,76,137,211,233,32,250,255,255,65,189,1,0,0,0,233,35,251,255,255,76,57,233,117,179,72,133,201,116,174,128,188,13,207,246,255,255,46,15,132,17,250,255,255,72,139,133,80,246,255,255,73,131,199,4,73,57,199,15,133,193,248,255,255,235,158,72,139,157,32,246,255,255,68,139,173,28,246,255,255,76,139,165,40,246,255,255,76,139,189,16,246,255,255,72,129,189,0,246,255,255,253,0,0,0,15,135,50,255,255,255,246,133,24,246,255,255,1,15,132,37,255,255,255,76,139,133,0,246,255,255,139,157,228,245,255,255,76,137,231,72,141,149,208,250,255,255,76,139,173,56,246,255,255,76,139,181,64,246,255,255,69,49,228,72,139,141,8,246,255,255,66,15,182,4,33,66,136,4,34,73,131,196,1,77,57,224,117,238,184,3,0,0,0,15,5,49,192,15,182,12,2,65,136,12,6,72,131,192,1,76,57,192,117,239,131,235,1,15,133,2,248,255,255,233,251,254,255,255,72,139,133,72,246,255,255,76,139,173,192,245,255,255,49,210,72,139,189,40,246,255,255,76,1,192,15,182,12,16,65,136,76,21,0,72,131,194,1,72,131,250,4,117,237,184,3,0,0,0,15,5,233,197,254,255,255,47,101,116,99,47,104,111,115,116,115,0,47,101,116,99,47,114,101,115,111,108,118,46,99,111,110,102,0,110,97,109,101,115,101,114,118,101,114,0,108,111,99,97,108,104,111,115,116,0,72,133,255,116,123,85,49,192,72,137,229,65,87,65,86,65,85,65,84,83,72,137,251,72,131,236,56,129,63,83,79,67,75,116,21,72,131,196,56,91,65,92,65,93,65,94,65,95,93,195,102,15,31,68,0,0,73,137,212,72,131,127,16,0,15,149,194,73,129,252,255,255,0,0,15,151,193,8,202,117,210,73,137,245,72,133,246,116,16,76,139,62,73,141,79,255,72,129,249,252,0,0,0,118,31,72,131,196,56,184,2,0,0,0,91,65,92,65,93,65,94,65,95,93,195,15,31,0,49,192,195,15,31,68,0,0,72,141,69,188,76,141,118,8,76,137,254,72,137,77,168,72,137,194,76,137,247,198,69,188,0,198,69,189,0,198,69,190,0,198,69,191,0,72,137,69,160,232,202,2,0,0,72,139,77,168,133,192,15,133,62,1,0,0,73,131,255,9,15,132,113,1,0,0,76,137,240,79,141,76,61,8,69,49,192,49,255,15,182,16,128,250,46,15,132,59,1,0,0,65,137,208,65,131,224,223,65,131,232,65,65,128,248,25,15,134,246,0,0,0,68,141,66,208,65,128,248,9,15,134,232,0,0,0,128,250,45,15,133,88,255,255,255,72,133,255,15,132,79,255,255,255,65,184,1,0,0,0,72,131,199,1,72,131,255,64,15,132,59,255,255,255,72,131,192,1,73,57,193,117,162,69,133,192,15,133,41,255,255,255,72,133,255,117,12,65,128,124,13,8,46,15,133,24,255,255,255,72,139,85,160,76,137,254,76,137,247,232,64,4,0,0,133,192,15,133,152,0,0,0,72,139,85,160,76,137,254,76,137,247,232,121,10,0,0,68,15,182,69,188,15,182,125,189,15,182,117,190,15,182,77,191,133,192,15,132,217,254,255,255,184,2,0,0,0,76,137,226,64,136,125,197,72,139,123,8,102,137,69,192,68,137,224,72,193,234,8,193,224,8,64,136,117,198,72,141,117,192,9,208,72,199,69,200,0,0,0,0,186,16,0,0,0,102,137,69,194,184,42,0,0,0,68,136,69,196,136,77,199,15,5,72,133,192,15,148,192,72,131,196,56,91,15,182,192,65,92,65,93,65,94,65,95,93,195,144,69,49,192,233,40,255,255,255,15,31,132,0,0,0,0,0,68,15,182,69,188,15,182,125,189,15,182,117,190,15,182,77,191,233,122,255,255,255,102,46,15,31,132,0,0,0,0,0,72,133,255,15,132,64,254,255,255,65,131,224,1,15,133,54,254,255,255,69,49,192,49,255,233,241,254,255,255,186,108,0,0,0,49,201,76,141,13,185,18,0,0,235,56,102,102,46,15,31,132,0,0,0,0,0,102,102,46,15,31,132,0,0,0,0,0,102,102,46,15,31,132,0,0,0,0,0,102,102,46,15,31,132,0,0,0,0,0,15,31,128,0,0,0,0,65,15,182,20,9,65,15,182,68,13,8,68,141,64,191,141,120,32,65,128,248,26,68,141,66,191,15,66,199,141,122,32,65,128,248,26,15,66,215,56,194,117,30,72,131,193,1,72,131,249,9,117,203,185,1,0,0,0,49,246,49,255,65,184,127,0,0,0,233,199,254,255,255,185,8,0,0,0,233,249,253,255,255,102,46,15,31,132,0,0,0,0,0,102,46,15,31,132,0,0,0,0,0,102,46,15,31,132,0,0,0,0,0,102,46,15,31,132,0,0,0,0,0,15,31,68,0,0,73,137,250,73,137,241,49,192,72,57,206,117,102,72,133,246,116,102,49,246,235,51,102,102,46,15,31,132,0,0,0,0,0,102,102,46,15,31,132,0,0,0,0,0,102,102,46,15,31,132,0,0,0,0,0,102,15,31,132,0,0,0,0,0,72,131,198,1,73,57,241,116,47,65,15,182,4,50,141,120,191,141,72,32,64,128,255,26,15,66,193,15,182,12,50,68,141,65,191,141,121,32,65,128,248,26,15,66,207,56,193,116,207,49,192,195,15,31,64,0,184,1,0,0,0,195,102,144,73,137,250,73,137,240,69,49,219,49,201,49,246,49,255,76,57,193,115,92,65,15,182,4,10,68,141,72,208,65,128,249,9,119,37,131,198,1,131,254,4,116,19,141,60,191,72,131,193,1,141,124,120,208,129,255,255,0,0,0,118,209,49,192,195,15,31,128,0,0,0,0,133,246,116,242,66,136,60,26,73,131,251,3,116,43,73,131,195,1,65,128,60,10,46,72,141,65,1,117,217,72,137,193,235,161,102,15,31,68,0,0,133,246,116,202,73,99,195,64,136,60,2,65,131,251,3,117,189,49,192,76,57,193,15,148,192,195,102,15,31,68,0,0,73,137,201,72,139,10,72,57,241,15,131,94,1,0,0,85,73,137,250,69,49,219,72,137,229,65,87,73,137,215,65,86,65,85,69,49,237,65,84,69,49,228,83,49,219,72,131,236,16,65,15,182,4,10,72,141,121,1,137,194,247,210,129,226,192,0,0,0,117,66,72,57,247,15,131,241,0,0,0,65,15,182,84,10,1,72,193,224,8,37,0,63,0,0,72,9,208,72,57,240,15,131,214,0,0,0,69,133,228,15,133,245,0,0,0,76,141,105,2,65,188,1,0,0,0,72,137,193,233,151,0,0,0,15,31,0,60,63,15,135,176,0,0,0,132,192,15,132,216,0,0,0,72,1,199,72,57,254,15,130,156,0,0,0,72,141,83,1,76,141,52,16,73,129,254,253,0,0,0,15,135,135,0,0,0,72,133,219,15,132,150,0,0,0,65,198,4,25,46,72,137,125,208,72,41,209,76,137,243,68,137,93,204,76,1,209,102,102,46,15,31,132,0,0,0,0,0,102,102,46,15,31,132,0,0,0,0,0,102,144,15,182,68,17,1,72,131,194,1,68,141,88,191,141,120,32,65,128,251,26,15,66,199,65,136,68,17,255,76,57,242,117,223,72,139,125,208,68,139,93,204,72,137,249,65,131,195,1,65,129,251,128,0,0,0,116,23,72,57,241,15,130,255,254,255,255,102,102,46,15,31,132,0,0,0,0,0,15,31,0,49,192,72,131,196,16,91,65,92,65,93,65,94,65,95,93,195,15,31,128,0,0,0,0,49,210,73,137,198,233,101,255,255,255,102,15,31,68,0,0,72,137,193,235,175,49,192,195,69,133,228,184,1,0,0,0,73,15,69,253,73,137,63,73,137,24,235,190,102,102,46,15,31,132,0,0,0,0,0,144,85,73,137,241,69,49,210,184,1,1,0,0,72,141,53,42,15,0,0,72,137,229,65,87,69,49,255,65,86,73,137,254,72,199,199,156,255,255,255,65,85,65,84,73,137,212,76,137,250,83,72,129,236,56,64,0,0,15,5,72,133,192,15,136,71,3,0,0,76,141,173,208,191,255,255,72,137,199,186,0,64,0,0,76,137,248,76,137,238,15,5,73,137,199,184,3,0,0,0,15,5,77,133,255,15,136,29,3,0,0,184,0,0,0,0,15,132,18,3,0,0,76,137,165,160,191,255,255,72,141,149,204,191,255,255,72,185,0,34,0,0,9,0,0,0,102,102,46,15,31,132,0,0,0,0,0,15,31,64,0,73,137,196,73,137,192,76,57,248,114,34,233,134,2,0,0,102,102,46,15,31,132,0,0,0,0,0,15,31,68,0,0,73,131,196,1,77,57,252,15,132,123,2,0,0,67,128,124,37,0,10,117,235,77,57,252,77,137,224,73,131,208,0,76,57,224,114,41,233,169,2,0,0,102,102,46,15,31,132,0,0,0,0,0,102,102,46,15,31,132,0,0,0,0,0,144,72,131,192,1,76,57,224,15,132,41,2,0,0,65,15,182,116,5,0,64,128,254,32,116,231,64,128,254,9,116,225,73,57,196,15,132,14,2,0,0,15,182,180,5,208,191,255,255,64,128,254,35,15,132,252,1,0,0,72,137,195,76,57,224,114,49,233,90,2,0,0,102,102,46,15,31,132,0,0,0,0,0,102,102,46,15,31,132,0,0,0,0,0,15,31,0,72,131,195,1,76,57,227,15,132,227,1,0,0,65,15,182,116,29,0,64,128,254,35,119,231,72,15,163,241,115,225,72,137,222,73,141,124,5,0,76,137,133,176,191,255,255,72,41,198,76,137,141,184,191,255,255,232,67,252,255,255,76,139,141,184,191,255,255,76,139,133,176,191,255,255,72,185,0,34,0,0,9,0,0,0,133,192,137,198,15,132,119,1,0,0,72,137,216,77,137,195,137,243,76,137,255,102,15,31,68,0,0,76,57,224,114,24,233,86,1,0,0,102,15,31,68,0,0,72,131,192,1,76,57,224,15,132,67,1,0,0,65,15,182,116,5,0,64,128,254,32,116,231,64,128,254,9,116,225,73,57,196,15,132,40,1,0,0,68,15,182,132,5,208,191,255,255,65,128,248,35,15,132,21,1,0,0,65,128,248,13,15,132,11,1,0,0,72,137,198,76,57,224,114,34,233,243,0,0,0,102,102,46,15,31,132,0,0,0,0,0,15,31,0,72,131,198,1,76,57,230,116,18,69,15,182,68,53,0,65,128,248,35,119,235,76,15,163,193,115,229,73,137,247,73,41,199,77,57,207,15,133,187,0,0,0,76,137,157,184,191,255,255,69,49,210,76,1,232,76,137,165,176,191,255,255,72,137,181,168,191,255,255,102,102,46,15,31,132,0,0,0,0,0,102,102,46,15,31,132,0,0,0,0,0,15,31,68,0,0,66,15,182,52,16,68,141,94,191,68,141,70,32,65,128,251,26,65,15,66,240,71,15,182,4,22,69,141,96,191,69,141,88,32,65,128,252,26,69,15,66,195,65,56,240,117,65,73,131,194,1,77,57,215,117,200,76,139,165,160,191,255,255,137,222,49,192,15,182,12,2,65,136,12,4,72,131,192,1,72,131,248,4,117,238,72,129,196,56,64,0,0,137,240,91,65,92,65,93,65,94,65,95,93,195,15,31,128,0,0,0,0,76,139,157,184,191,255,255,76,139,165,176,191,255,255,72,139,181,168,191,255,255,72,137,240,233,163,254,255,255,15,31,0,77,137,216,73,137,255,77,57,248,115,80,76,137,192,233,93,253,255,255,15,31,68,0,0,77,137,224,233,143,253,255,255,72,41,195,72,137,222,73,141,124,5,0,76,137,141,176,191,255,255,76,137,133,184,191,255,255,232,114,250,255,255,76,139,133,184,191,255,255,76,139,141,176,191,255,255,72,185,0,34,0,0,9,0,0,0,77,57,248,114,176,49,246,233,99,255,255,255,73,57,196,116,159,128,188,5,208,191,255,255,35,116,149,49,246,235,177,102,102,46,15,31,132,0,0,0,0,0,85,69,49,210,184,1,1,0,0,72,141,53,136,11,0,0,72,137,229,65,87,65,86,65,85,65,84,69,49,228,83,76,137,226,72,129,236,24,32,0,0,72,137,189,192,223,255,255,72,199,199,156,255,255,255,15,5,72,133,192,15,136,82,2,0,0,72,141,157,208,223,255,255,72,137,199,186,0,32,0,0,76,137,224,72,137,222,15,5,73,137,196,184,3,0,0,0,15,5,77,133,228,15,136,40,2,0,0,65,184,0,0,0,0,185,0,0,0,0,76,141,45,43,11,0,0,73,191,0,34,0,0,9,0,0,0,15,132,6,2,0,0,76,57,225,15,131,214,1,0,0,102,15,31,132,0,0,0,0,0,72,137,200,235,24,102,102,46,15,31,132,0,0,0,0,0,72,131,192,1,76,57,224,15,132,203,1,0,0,128,60,3,10,117,237,76,57,224,15,131,188,1,0,0,76,141,112,1,72,57,193,114,40,233,124,1,0,0,102,102,46,15,31,132,0,0,0,0,0,102,102,46,15,31,132,0,0,0,0,0,72,131,193,1,72,57,193,15,132,89,1,0,0,15,182,20,11,128,250,32,116,234,128,250,9,116,229,72,57,193,15,131,66,1,0,0,72,137,202,235,22,15,31,128,0,0,0,0,64,128,254,9,116,19,72,131,194,1,72,57,194,116,10,15,182,52,19,64,128,254,32,117,231,72,137,214,72,41,206,72,131,254,10,15,133,13,1,0,0,191,110,0,0,0,69,49,201,72,1,217,235,32,102,102,46,15,31,132,0,0,0,0,0,102,102,46,15,31,132,0,0,0,0,0,15,31,64,0,67,15,182,124,13,0,66,15,182,52,9,68,141,94,191,68,141,86,32,65,128,251,26,68,141,95,191,65,15,66,242,68,141,87,32,65,128,251,26,65,15,66,250,64,56,247,15,133,178,0]];BT.al[d,[0,0,73,131,193,1,73,131,249,10,117,194,72,57,194,114,42,233,216,0,0,0,102,102,46,15,31,132,0,0,0,0,0,102,102,46,15,31,132,0,0,0,0,0,102,144,72,131,194,1,72,57,194,15,132,179,0,0,0,15,182,12,19,128,249,32,116,234,128,249,9,116,229,72,57,194,15,131,156,0,0,0,72,137,214,235,32,102,102,46,15,31,132,0,0,0,0,0,102,102,46,15,31,132,0,0,0,0,0,144,72,131,198,1,72,57,198,116,15,15,182,12,51,128,249,35,119,238,73,15,163,207,115,232,72,41,214,72,139,189,192,223,255,255,73,99,192,68,137,133,204,223,255,255,72,141,4,135,72,141,60,19,72,137,194,232,228,247,255,255,68,139,133,204,223,255,255,65,1,192,77,57,230,115,18,65,131,248,3,116,12,76,137,241,76,57,225,15,130,51,254,255,255,72,129,196,24,32,0,0,68,137,192,91,65,92,65,93,65,94,65,95,93,195,102,15,31,68,0,0,73,137,198,233,109,254,255,255,49,246,235,151,69,49,192,235,212,15,31,128,0,0,0,0,85,72,137,229,65,87,65,86,72,141,133,148,246,255,255,65,85,73,137,213,65,84,73,137,244,83,72,137,251,72,137,199,72,129,236,40,10,0,0,72,137,133,248,245,255,255,232,45,253,255,255,72,99,208,133,210,15,132,113,7,0,0,69,49,255,76,141,141,208,246,255,255,66,15,182,4,59,141,112,191,141,72,32,64,128,254,26,15,66,193,67,136,4,57,73,131,199,1,77,57,252,117,225,72,141,133,160,246,255,255,76,141,181,220,251,255,255,187,8,0,0,0,77,137,252,72,137,133,88,246,255,255,72,139,133,248,245,255,255,76,137,173,192,245,255,255,77,137,245,77,137,206,72,141,4,144,72,137,133,80,246,255,255,72,141,133,208,251,255,255,72,137,133,232,245,255,255,137,157,228,245,255,255,76,137,232,76,139,189,248,245,255,255,77,137,229,76,139,141,232,245,255,255,73,137,196,102,144,76,137,200,102,102,46,15,31,132,0,0,0,0,0,102,144,198,0,0,72,131,192,2,198,64,255,0,73,57,196,117,240,72,199,133,160,246,255,255,0,0,0,0,184,228,0,0,0,191,1,0,0,0,72,139,181,88,246,255,255,72,199,133,168,246,255,255,0,0,0,0,15,5,184,39,0,0,0,15,5,72,139,149,168,246,255,255,190,1,0,0,0,49,201,49,255,102,51,149,160,246,255,255,198,133,210,251,255,255,1,187,12,0,0,0,49,194,198,133,213,251,255,255,1,102,193,194,8,102,137,149,208,251,255,255,235,27,15,31,128,0,0,0,0,72,131,193,1,72,141,70,1,73,57,245,15,130,155,0,0,0,72,137,198,76,57,233,115,7,65,128,60,14,46,117,224,72,137,200,72,41,248,15,132,87,6,0,0,72,141,84,24,6,72,129,250,255,1,0,0,15,135,253,5,0,0,136,132,29,208,251,255,255,76,141,83,1,72,57,207,15,131,30,6,0,0,72,41,251,72,137,250,77,141,4,25,102,102,46,15,31,132,0,0,0,0,0,102,15,31,132,0,0,0,0,0,65,15,182,4,22,141,88,191,68,141,88,32,128,251,26,65,15,66,195,65,136,68,16,1,72,131,194,1,72,57,202,117,223,73,141,28,10,72,41,251,72,137,247,72,131,193,1,72,141,70,1,73,57,245,15,131,101,255,255,255,191,2,0,0,0,198,132,29,208,251,255,255,0,184,41,0,0,0,49,210,198,132,29,209,251,255,255,0,72,137,254,198,132,29,210,251,255,255,1,198,132,29,211,251,255,255,0,198,132,29,212,251,255,255,1,15,5,72,137,199,72,133,192,15,136,74,5,0,0,199,133,176,246,255,255,2,0,0,53,49,192,72,141,141,180,246,255,255,199,133,180,246,255,255,0,0,0,0,72,199,133,184,246,255,255,0,0,0,0,65,15,182,20,7,136,20,1,72,131,192,1,72,131,248,4,117,238,65,184,16,0,0,0,184,54,0,0,0,190,1,0,0,0,72,199,133,192,246,255,255,0,0,0,0,72,199,133,200,246,255,255,128,26,6,0,76,141,149,192,246,255,255,186,20,0,0,0,15,5,184,42,0,0,0,186,16,0,0,0,72,141,181,176,246,255,255,15,5,65,184,2,0,0,0,72,131,195,5,72,133,192,15,136,175,4,0,0,76,137,189,48,246,255,255,77,137,207,76,137,165,56,246,255,255,73,137,252,76,137,181,64,246,255,255,77,137,238,69,137,197,69,49,210,69,49,192,69,49,201,184,44,0,0,0,76,137,231,76,137,254,72,137,218,15,5,72,57,195,15,133,72,4,0,0,72,141,181,208,253,255,255,184,45,0,0,0,186,0,2,0,0,72,137,181,72,246,255,255,15,5,72,137,198,72,131,248,16,15,142,33,4,0,0,15,182,133,208,251,255,255,56,133,208,253,255,255,15,133,14,4,0,0,15,182,133,209,251,255,255,56,133,209,253,255,255,15,133,251,3,0,0,15,182,133,210,253,255,255,132,192,15,137,236,3,0,0,15,182,149,211,253,255,255,131,224,122,131,226,15,8,194,15,133,215,3,0,0,15,183,133,214,253,255,255,102,193,192,8,15,183,192,72,137,133,216,245,255,255,72,131,232,1,72,131,248,63,15,135,180,3,0,0,102,129,189,212,253,255,255,0,1,15,133,165,3,0,0,72,139,189,72,246,255,255,72,141,141,208,247,255,255,72,141,149,96,246,255,255,72,199,133,96,246,255,255,12,0,0,0,76,141,133,104,246,255,255,72,137,141,40,246,255,255,72,199,133,104,246,255,255,0,0,0,0,232,23,244,255,255,133,192,15,132,95,3,0,0,72,139,133,96,246,255,255,72,141,80,4,72,57,214,15,130,75,3,0,0,76,57,181,104,246,255,255,15,133,62,3,0,0,72,139,141,40,246,255,255,49,255,68,15,182,4,57,69,141,80,191,69,141,72,32,65,128,250,26,76,139,149,64,246,255,255,69,15,66,193,69,15,182,12,58,69,141,89,191,69,141,81,32,65,128,251,26,69,15,66,202,69,56,193,15,133,251,2,0,0,72,131,199,1,76,57,247,117,189,128,188,5,208,253,255,255,0,15,133,228,2,0,0,128,188,5,209,253,255,255,1,15,133,214,2,0,0,128,188,5,210,253,255,255,0,15,133,200,2,0,0,128,188,5,211,253,255,255,1,15,133,186,2,0,0,72,141,189,208,248,255,255,72,137,149,96,246,255,255,49,192,72,137,189,8,246,255,255,72,139,189,64,246,255,255,15,182,12,7,68,141,65,191,141,121,32,65,128,248,26,15,66,207,72,139,189,8,246,255,255,136,12,7,72,131,192,1,76,57,240,117,212,72,141,133,120,246,255,255,49,201,76,137,181,0,246,255,255,72,137,133,200,245,255,255,72,141,133,208,249,255,255,72,137,133,240,245,255,255,72,141,133,112,246,255,255,199,133,224,245,255,255,9,0,0,0,137,141,24,246,255,255,72,137,133,208,245,255,255,72,137,149,184,245,255,255,68,137,173,28,246,255,255,76,137,165,40,246,255,255,76,137,189,16,246,255,255,72,137,157,32,246,255,255,72,137,243,72,139,133,184,245,255,255,69,49,255,73,137,220,72,137,133,112,246,255,255,235,38,15,31,132,0,0,0,0,0,72,139,133,216,245,255,255,77,1,232,73,131,199,1,76,137,133,112,246,255,255,73,57,199,15,131,115,2,0,0,76,139,133,200,245,255,255,72,139,141,240,245,255,255,76,137,230,72,199,133,120,246,255,255,0,0,0,0,72,139,149,208,245,255,255,72,139,189,72,246,255,255,232,83,242,255,255,133,192,15,132,127,1,0,0,72,139,133,112,246,255,255,76,141,64,10,77,57,196,15,130,107,1,0,0,68,15,182,172,5,216,253,255,255,76,137,133,112,246,255,255,15,182,148,5,210,253,255,255,15,182,140,5,211,253,255,255,68,15,182,156,5,208,253,255,255,15,182,156,5,209,253,255,255,73,193,229,8,15,182,132,5,217,253,255,255,72,193,226,8,72,9,202,73,9,197,76,137,224,76,41,192,76,57,232,15,130,21,1,0,0,72,131,250,1,15,133,55,255,255,255,72,139,141,0,246,255,255,72,139,149,8,246,255,255,76,137,133,176,245,255,255,72,139,181,120,246,255,255,72,139,189,240,245,255,255,232,159,240,255,255,76,139,133,176,245,255,255,133,192,65,137,194,15,132,253,254,255,255,65,15,182,195,72,193,224,8,72,9,216,72,131,248,1,117,10,73,131,253,4,15,132,22,2,0,0,72,131,248,5,15,133,216,254,255,255,76,137,227,72,139,189,72,246,255,255,49,192,77,137,196,76,141,189,208,250,255,255,76,137,133,128,246,255,255,72,137,222,72,141,149,128,246,255,255,76,141,133,136,246,255,255,76,137,249,72,137,133,136,246,255,255,232,59,241,255,255,137,133,24,246,255,255,133,192,116,101,75,141,4,44,72,59,133,128,246,255,255,117,88,76,139,157,136,246,255,255,77,133,219,116,76,72,139,141,0,246,255,255,72,139,149,8,246,255,255,76,137,222,76,137,255,232,239,239,255,255,133,192,117,47,49,192,65,15,182,20,7,72,139,189,8,246,255,255,136,20,7,72,131,192,1,73,57,195,117,232,131,173,224,245,255,255,1,116,12,76,137,157,0,246,255,255,233,14,254,255,255,72,139,157,32,246,255,255,68,139,173,28,246,255,255,76,139,165,40,246,255,255,76,139,189,16,246,255,255,65,131,253,1,117,98,77,137,245,76,137,231,77,137,249,76,139,165,56,246,255,255,76,139,181,64,246,255,255,76,139,189,48,246,255,255,184,3,0,0,0,15,5,72,139,133,80,246,255,255,73,131,199,4,73,57,199,15,133,33,249,255,255,69,49,210,72,129,196,40,10,0,0,68,137,208,91,65,92,65,93,65,94,65,95,93,195,102,15,31,132,0,0,0,0,0,76,137,211,233,32,250,255,255,65,189,1,0,0,0,233,35,251,255,255,76,57,233,117,179,72,133,201,116,174,128,188,13,207,246,255,255,46,15,132,17,250,255,255,72,139,133,80,246,255,255,73,131,199,4,73,57,199,15,133,193,248,255,255,235,158,72,139,157,32,246,255,255,68,139,173,28,246,255,255,76,139,165,40,246,255,255,76,139,189,16,246,255,255,72,129,189,0,246,255,255,253,0,0,0,15,135,50,255,255,255,246,133,24,246,255,255,1,15,132,37,255,255,255,76,139,133,0,246,255,255,139,157,228,245,255,255,76,137,231,72,141,149,208,250,255,255,76,139,173,56,246,255,255,76,139,181,64,246,255,255,69,49,228,72,139,141,8,246,255,255,66,15,182,4,33,66,136,4,34,73,131,196,1,77,57,224,117,238,184,3,0,0,0,15,5,49,192,15,182,12,2,65,136,12,6,72,131,192,1,76,57,192,117,239,131,235,1,15,133,2,248,255,255,233,251,254,255,255,72,139,133,72,246,255,255,76,139,173,192,245,255,255,49,210,72,139,189,40,246,255,255,76,1,192,15,182,12,16,65,136,76,21,0,72,131,194,1,72,131,250,4,117,237,184,3,0,0,0,15,5,233,197,254,255,255,47,101,116,99,47,104,111,115,116,115,0,47,101,116,99,47,114,101,115,111,108,118,46,99,111,110,102,0,110,97,109,101,115,101,114,118,101,114,0,108,111,99,97,108,104,111,115,116,0,233,138,9,0,0,83,65,84,72,137,243,73,137,212,77,133,228,116,31,184,1,0,0,0,191,1,0,0,0,72,137,222,76,137,226,15,5,72,133,192,126,8,72,1,195,73,41,196,235,220,65,92,91,195,233,147,4,0,0,72,137,249,72,137,250,73,137,240,73,137,250,72,15,186,241,63,73,193,234,63,72,190,255,255,255,255,255,255,15,0,72,137,200,72,33,242,72,193,232,52,72,61,255,7,0,0,117,80,72,133,210,117,23,77,133,210,116,11,65,198,0,45,184,1,0,0,0,235,25,49,192,72,133,210,116,18,102,65,199,0,110,97,185,3,0,0,0,65,198,64,2,110,235,63,72,99,208,141,72,3,65,198,4,16,105,141,80,1,131,192,2,72,99,210,72,152,65,198,4,16,110,65,198,4,0,102,235,29,72,133,201,117,35,49,192,77,133,210,116,9,65,198,0,45,184,1,0,0,0,65,198,4,0,48,141,72,1,72,99,193,65,198,4,0,0,137,200,195,65,85,65,185,206,251,255,255,65,84,85,83,72,129,236,64,8,0,0,72,133,192,116,12,72,15,186,234,52,68,141,136,205,251,255,255,49,192,72,141,124,36,168,185,98,0,0,0,69,133,201,243,171,72,137,84,36,168,72,141,124,36,168,15,136,131,0,0,0,190,1,0,0,0,15,132,218,0,0,0,68,137,200,65,131,225,63,193,248,6,133,192,116,26,72,99,200,72,137,84,204,168,49,210,49,201,72,137,12,215,72,255,194,57,208,127,243,141,112,1,69,133,201,15,132,169,0,0,0,65,187,64,0,0,0,72,152,49,210,69,41,203,57,198,126,34,72,139,28,199,68,137,201,72,137,221,72,211,229,68,137,217,72,9,234,72,211,235,72,137,20,199,72,137,218,72,255,192,235,218,69,49,201,72,133,210,116,110,72,99,198,255,198,72,137,84,196,168,235,98,65,247,217,69,49,228,190,1,0,0,0,49,237,65,189,5,0,0,0,69,49,219,49,201,49,219,68,57,222,126,27,74,139,4,223,73,247,229,72,1,193,72,17,211,74,137,12,223,73,255,195,72,137,217,49,219,235,224,72,133,219,117,5,72,133,201,116,13,72,99,198,65,180,1,255,198,72,137,76,196,168,255,197,65,57,233,117,187,69,132,228,117,5,190,1,0,0,0,49,201,187,10,0,0,0,131,254,1,116,70,68,141,94,255,49,210,77,99,219,69,133,219,120,16,74,139,4,223,72,247,243,74,137,4,223,73,255,203,235,235,72,99,246,131,254,1,126,17,72,131,124,247,248,0,72,141,70,255,117,5,72,137,198,235,234,131,194,48,136,148,12,48,1,0,0,72,255,193,235,181,76,139,92,36,168,77,133,219,117,176,72,99,209,49,192,72,141,148,20,48,1,0,0,57,193,126,24,72,137,199,72,247,223,64,138,124,58,255,64,136,188,4,180,4,0,0,72,255,192,235,228,137,207,49,210,68,41,207,76,141,76,36,150,176,48,57,209,126,7,138,132,20,180,4,0,0,66,136,4,10,72,255,194,72,131,250,17,117,230,131,249,17,126,88,128,188,36,197,4,0,0,53,127,37,117,76,184,18,0,0,0,72,141,156,36,179,4,0,0,57,193,126,11,72,255,192,128,60,3,48,116,243,235,7,246,68,36,166,1,116,41,184,16,0,0,0,65,128,60,1,57,117,23,65,198,4,1,48,72,131,232,1,115,238,198,68,36,150,49,184,1,0,0,0,235,10,72,152,254,68,4,150,255,207,235,14,65,198,4,1,48,72,255,192,72,131,248,17,117,242,72,141,68,36,149,128,60,16,48,117,14,72,255,202,72,131,250,1,117,241,186,1,0,0,0,77,133,210,116,6,65,198,0,45,235,2,49,246,68,141,86,1,72,99,222,141,79,4,73,99,194,76,1,195,76,1,192,131,249,20,15,134,186,0,0,0,138,76,36,150,136,11,131,250,1,116,31,198,0,46,131,198,2,184,1,0,0,0,65,138,12,1,136,76,3,1,72,255,192,57,194,127,241,68,141,84,50,255,65,141,66,1,73,99,202,65,141,82,2,64,182,45,72,152,76,1,193,76,1,192,133,255,120,3,64,182,43,198,1,101,65,141,74,4,64,136,48,137,248,65,141,114,3,247,216,72,99,246,15,72,199,72,99,250,76,1,198,76,1,199,131,248,99,126,51,65,185,100,0,0,0,49,210,72,99,201,65,247,241,131,192,48,136,7,137,208,191,10,0,0,0,49,210,247,247,131,192,48,131,194,48,136,6,65,136,20,8,65,141,74,5,233,172,0,0,0,65,185,10,0,0,0,49,210,65,247,241,131,192,48,131,194,48,136,7,136,22,233,146,0,0,0,133,255,120,75,141,71,1,177,48,68,57,218,126,4,67,138,12,25,66,136,12,27,73,255,195,65,141,75,255,57,207,127,230,141,12,48,57,194,126,106,1,254,65,198,4,8,46,72,99,207,72,152,68,141,86,2,72,41,206,76,1,198,57,194,126,73,65,138,12,1,136,76,6,1,72,255,192,235,239,141,78,2,137,254,198,3,48,247,214,198,0,46,49,192,57,198,126,10,198,68,3,2,48,72,255,192,235,242,41,249,141,65,255,72,137,193,76,1,192,67,138,52,25,66,136,52,24,73,255,195,68,57,218,127,240,1,209,235,7,41,250,65,141,76,18,255,72,99,193,65,198,4,0,0,72,129,196,64,8,0,0,137,200,91,93,65,92,65,93,195,83,72,137,227,72,131,228,240,72,129,236,128,0,0,0,72,137,199,72,137,230,232,83,251,255,255,137,194,184,1,0,0,0,191,1,0,0,0,72,137,230,15,5,198,4,36,10,184,1,0,0,0,191,1,0,0,0,72,137,230,186,1,0,0,0,15,5,72,137,220,91,49,192,85,72,137,229,83,65,84,65,85,72,129,236,144,1,0,0,72,137,125,224,72,137,117,216,72,137,85,208,72,137,77,200,72,139,69,216,72,131,248,1,15,132,204,0,0,0,72,131,248,2,15,132,22,1,0,0,72,131,248,3,15,132,86,2,0,0,72,131,248,4,15,132,76,2,0,0,72,131,248,6,116,50,72,131,248,7,116,95,72,131,248,8,116,111,72,131,248,12,15,132,189,1,0,0,72,131,248,9,116,104,72,141,53,196,3,0,0,186,9,0,0,0,232,111,250,255,255,233,156,3,0,0,72,131,125,224,0,116,22,72,141,53,158,3,0,0,186,4,0,0,0,232,82,250,255,255,233,127,3,0,0,72,141,53,140,3,0,0,186,5,0,0,0,232,60,250,255,255,233,105,3,0,0,72,141,53,112,3,0,0,186,2,0,0,0,232,38,250,255,255,233,83,3,0,0]];BT.al[d,[72,131,125,224,0,116,227,235,120,72,139,125,224,72,141,181,120,254,255,255,232,62,250,255,255,72,137,194,72,141,181,120,254,255,255,232,249,249,255,255,233,38,3,0,0,72,139,69,224,69,49,237,72,133,192,121,9,65,189,1,0,0,0,72,247,216,76,141,165,248,254,255,255,76,137,227,185,10,0,0,0,49,210,72,247,241,128,194,48,72,255,203,136,19,72,133,192,117,238,69,133,237,116,6,72,255,203,198,3,45,72,137,222,76,137,226,72,41,218,232,165,249,255,255,233,210,2,0,0,76,139,101,224,77,133,228,15,132,197,2,0,0,72,131,125,208,0,116,17,72,141,53,224,2,0,0,186,1,0,0,0,232,123,249,255,255,77,139,44,36,49,219,72,131,125,208,0,117,18,73,141,116,36,8,76,137,234,232,97,249,255,255,233,142,2,0,0,76,57,235,115,120,65,15,182,68,28,8,131,248,92,116,42,131,248,39,116,46,131,248,10,116,50,131,248,13,116,54,131,248,9,116,58,131,248,0,116,62,73,141,116,28,8,186,1,0,0,0,232,36,249,255,255,235,62,72,141,53,153,2,0,0,235,43,72,141,53,146,2,0,0,235,34,72,141,53,139,2,0,0,235,25,72,141,53,132,2,0,0,235,16,72,141,53,125,2,0,0,235,7,72,141,53,118,2,0,0,186,2,0,0,0,232,228,248,255,255,72,255,195,235,131,72,141,53,51,2,0,0,186,1,0,0,0,232,206,248,255,255,233,251,1,0,0,72,141,53,46,2,0,0,186,2,0,0,0,232,184,248,255,255,76,139,101,224,77,133,228,15,132,221,1,0,0,77,139,44,36,49,219,76,57,235,15,131,206,1,0,0,73,139,68,36,16,72,139,4,216,37,255,0,0,0,72,137,193,193,232,4,72,141,21,239,1,0,0,138,4,2,136,133,248,254,255,255,131,225,15,138,4,10,136,133,249,254,255,255,72,141,181,248,254,255,255,186,2,0,0,0,232,91,248,255,255,72,255,195,235,177,76,139,101,224,77,133,228,15,132,106,1,0,0,76,139,109,200,77,133,237,116,47,73,139,69,0,76,57,224,117,32,73,139,69,8,72,59,69,216,117,22,72,141,53,134,1,0,0,186,7,0,0,0,232,28,248,255,255,233,73,1,0,0,77,139,109,16,235,204,76,137,101,160,72,139,69,216,72,137,69,168,72,139,69,200,72,137,69,176,73,139,4,36,72,137,69,184,72,199,69,192,0,0,0,0,72,141,53,66,1,0,0,186,1,0,0,0,232,220,247,255,255,72,139,93,192,72,59,93,184,15,131,220,0,0,0,72,133,219,116,17,72,141,53,32,1,0,0,186,1,0,0,0,232,184,247,255,255,72,131,125,216,3,117,53,73,139,68,36,16,72,139,60,216,73,139,116,36,24,72,131,254,15,118,4,72,139,52,222,72,133,246,117,5,190,1,0,0,0,186,1,0,0,0,72,141,77,160,232,147,252,255,255,233,129,0,0,0,73,139,68,36,16,72,141,4,216,72,139,60,216,77,139,108,36,24,73,131,253,15,118,16,73,139,68,36,8,72,141,4,24,73,139,116,197,0,235,5,190,2,0,0,0,186,1,0,0,0,72,141,77,160,232,83,252,255,255,72,141,53,153,0,0,0,186,1,0,0,0,232,48,247,255,255,73,139,68,36,16,72,141,4,216,72,139,124,216,8,73,139,116,36,24,72,131,254,15,118,4,72,139,52,222,72,133,246,117,5,190,1,0,0,0,186,1,0,0,0,72,141,77,160,232,13,252,255,255,72,255,69,192,233,22,255,255,255,72,141,53,72,0,0,0,186,1,0,0,0,232,225,246,255,255,235,17,72,141,53,63,0,0,0,186,2,0,0,0,232,206,246,255,255,72,129,196,144,1,0,0,65,93,65,92,91,93,195,110,110,116,114,117,101,102,97,108,115,101,60,117,110,107,110,111,119,110,62,60,102,108,111,97,116,62,39,91,93,44,58,60,99,121,99,108,101,62,91,93,91,58,93,48,120,48,49,50,51,52,53,54,55,56,57,65,66,67,68,69,70,92,92,92,39,92,110,92,114,92,116,92,48,65,82,80,72,137,199,76,137,214,49,210,49,201,232,118,251,255,255,72,141,53,17,0,0,0,186,1,0,0,0,232,83,246,255,255,88,65,90,49,192,235,1,10,233,55,8,0,0,15,31,0,83,137,243,232,24,0,0,0,72,99,251,72,141,53,114,3,0,0,186,1,0,0,0,184,1,0,0,0,15,5,91,195,72,133,255,15,132,153,0,0,0,65,86,83,72,131,236,40,73,137,254,72,99,222,184,223,173,173,186,3,7,131,248,13,15,135,173,1,0,0,72,141,13,107,6,0,0,72,99,4,129,72,1,200,255,224,72,141,53,41,3,0,0,186,46,0,0,0,184,1,0,0,0,72,137,223,15,5,73,131,126,16,2,15,133,242,1,0,0,72,141,53,55,3,0,0,186,1,0,0,0,184,1,0,0,0,72,137,223,15,5,73,139,118,8,72,133,246,116,17,72,139,22,72,131,198,8,184,1,0,0,0,72,137,223,15,5,72,141,53,7,3,0,0,186,1,0,0,0,184,1,0,0,0,72,137,223,15,5,233,71,1,0,0,72,99,254,72,141,53,180,3,0,0,186,2,0,0,0,184,1,0,0,0,15,5,195,72,141,53,74,5,0,0,186,54,0,0,0,184,1,0,0,0,72,137,223,15,5,233,21,1,0,0,72,141,53,136,3,0,0,186,56,0,0,0,184,1,0,0,0,72,137,223,15,5,233,250,0,0,0,72,141,53,145,4,0,0,186,64,0,0,0,184,1,0,0,0,72,137,223,15,5,233,223,0,0,0,72,141,53,204,2,0,0,186,62,0,0,0,184,1,0,0,0,72,137,223,15,5,233,196,0,0,0,72,141,53,240,2,0,0,186,70,0,0,0,184,1,0,0,0,72,137,223,15,5,233,169,0,0,0,72,141,53,209,3,0,0,186,57,0,0,0,184,1,0,0,0,72,137,223,15,5,233,142,0,0,0,72,141,53,53,2,0,0,186,69,0,0,0,184,1,0,0,0,72,137,223,15,5,235,118,72,141,53,34,3,0,0,186,67,0,0,0,184,1,0,0,0,72,137,223,15,5,235,94,72,141,53,78,3,0,0,186,55,0,0,0,184,1,0,0,0,72,137,223,15,5,235,70,72,141,53,30,4,0,0,186,65,0,0,0,184,1,0,0,0,72,137,223,15,5,235,46,72,141,53,144,3,0,0,186,52,0,0,0,184,1,0,0,0,72,137,223,15,5,235,22,233,166,5,0,0,144,144,186,52,0,0,0,184,1,0,0,0,72,137,223,15,5,72,141,53,134,4,0,0,186,8,0,0,0,184,1,0,0,0,72,137,223,15,5,73,139,126,24,137,222,232,246,253,255,255,72,141,53,110,4,0,0,186,14,0,0,0,184,1,0,0,0,72,137,223,15,5,73,139,126,32,137,222,232,186,0,0,0,72,141,53,92,4,0,0,186,2,0,0,0,184,1,0,0,0,72,137,223,15,5,72,131,196,40,91,65,94,195,77,139,70,8,77,133,192,120,29,117,52,72,141,53,56,4,0,0,186,1,0,0,0,184,1,0,0,0,72,137,223,15,5,233,122,255,255,255,72,141,53,27,4,0,0,186,1,0,0,0,184,1,0,0,0,72,137,223,15,5,73,247,216,69,49,201,72,185,205,204,204,204,204,204,204,204,76,137,192,72,247,225,72,193,234,3,105,194,246,0,0,0,68,1,192,4,48,66,136,4,12,73,255,193,73,131,248,10,73,137,208,115,219,77,133,201,15,132,38,255,255,255,76,141,68,36,255,186,1,0,0,0,75,141,52,8,184,1,0,0,0,72,137,223,15,5,73,255,201,117,237,233,4,255,255,255,85,65,86,83,72,133,255,116,59,137,245,73,137,254,72,139,127,8,232,233,255,255,255,72,137,195,72,133,192,116,22,72,99,253,72,141,53,135,3,0,0,186,2,0,0,0,184,1,0,0,0,15,5,73,139,62,137,238,232,220,252,255,255,72,255,195,235,2,49,219,72,137,216,91,65,94,93,195,144,2,253,255,255,39,254,255,255,214,253,255,255,241,253,255,255,160,253,255,255,63,254,255,255,87,254,255,255,12,254,255,255,135,254,255,255,187,253,255,255,111,254,255,255,133,253,255,255,10,0,69,82,40,107,105,110,100,61,39,117,115,101,114,39,44,32,109,101,115,115,97,103,101,61,39,117,115,101,114,32,101,114,114,111,114,39,44,32,112,97,121,108,111,97,100,61,0,39,0,69,82,40,107,105,110,100,61,39,99,97,115,116,39,44,32,109,101,115,115,97,103,101,61,39,115,116,114,105,110,103,32,105,115,32,110,111,116,32,97,32,100,101,99,105,109,97,108,32,105,110,116,101,103,101,114,39,44,32,112,97,121,108,111,97,100,61,110,110,0,69,82,40,107,105,110,100,61,39,116,121,112,101,39,44,32,109,101,115,115,97,103,101,61,39,99,105,32,112,114,111,109,112,116,32,109,117,115,116,32,98,101,32,115,116,114,105,110,103,39,44,32,112,97,121,108,111,97,100,61,110,110,0,69,82,40,107,105,110,100,61,39,115,116,97,116,101,39,44,32,109,101,115,115,97,103,101,61,39,105,110,116,101,103,101,114,32,99,111,110,118,101,114,115,105,111,110,32,111,117,116,32,111,102,32,114,97,110,103,101,39,44,32,112,97,121,108,111,97,100,61,110,110,0,69,82,40,107,105,110,100,61,39,100,105,118,105,100,101,39,44,32,109,101,115,115,97,103,101,61,39,100,105,118,105,115,105,111,110,32,98,121,32,122,101,114,111,39,44,32,112,97,121,108,111,97,100,61,110,110,0,69,82,40,107,105,110,100,61,39,99,97,115,116,39,44,32,109,101,115,115,97,103,101,61,39,115,116,114,105,110,103,32,105,115,32,110,111,116,32,97,32,100,101,99,105,109,97,108,32,102,108,111,97,116,39,44,32,112,97,121,108,111,97,100,61,110,110,0,69,82,40,107,105,110,100,61,39,114,97,110,103,101,39,44,32,109,101,115,115,97,103,101,61,39,110,111,110,45,102,105,110,105,116,101,32,102,108,111,97,116,39,44,32,112,97,121,108,111,97,100,61,110,110,0,69,82,40,107,105,110,100,61,39,105,110,100,101,120,39,44,32,109,101,115,115,97,103,101,61,39,105,110,100,101,120,32,111,117,116,32,111,102,32,114,97,110,103,101,39,44,32,112,97,121,108,111,97,100,61,110,110,0,69,82,40,107,105,110,100,61,39,107,101,121,39,44,32,109,101,115,115,97,103,101,61,39,109,105,115,115,105,110,103,32,109,97,112,32,107,101,121,39,44,32,112,97,121,108,111,97,100,61,110,110,0,69,82,40,107,105,110,100,61,39,114,97,110,103,101,39,44,32,109,101,115,115,97,103,101,61,39,105,110,116,101,103,101,114,32,100,105,118,105,115,105,111,110,32,111,118,101,114,102,108,111,119,39,44,32,112,97,121,108,111,97,100,61,110,110,0,69,82,40,107,105,110,100,61,39,105,110,100,101,120,39,44,32,109,101,115,115,97,103,101,61,39,99,97,110,110,111,116,32,112,111,112,32,102,114,111,109,32,101,109,112,116,121,32,108,105,115,116,39,44,32,112,97,121,108,111,97,100,61,110,110,0,69,82,40,107,105,110,100,61,39,115,116,97,116,101,39,44,32,109,101,115,115,97,103,101,61,39,122,101,114,111,32,115,108,105,99,101,32,115,116,101,112,39,44,32,112,97,121,108,111,97,100,61,110,110,0,69,82,40,107,105,110,100,61,39,115,116,97,116,101,39,44,32,109,101,115,115,97,103,101,61,39,117,110,107,110,111,119,110,32,101,114,114,111,114,39,44,32,112,97,121,108,111,97,100,61,110,110,0,44,32,99,97,117,115,101,61,0,44,32,115,117,112,112,114,101,115,115,101,100,61,91,0,93,41,0,45,0,48,0,44,32,0,158,249,255,255,195,250,255,255,114,250,255,255,141,250,255,255,60,250,255,255,219,250,255,255,243,250,255,255,168,250,255,255,35,251,255,255,87,250,255,255,11,251,255,255,33,250,255,255,56,0,0,0,83,0,0,0,72,141,53,47,0,0,0,186,58,0,0,0,184,1,0,0,0,72,137,223,15,5,233,254,250,255,255,72,141,53,78,0,0,0,186,62,0,0,0,184,1,0,0,0,72,137,223,15,5,233,227,250,255,255,69,82,40,107,105,110,100,61,39,107,101,121,39,44,32,109,101,115,115,97,103,101,61,39,117,110,115,116,97,98,108,101,32,109,97,112,32,107,101,121,32,116,121,112,101,39,44,32,112,97,121,108,111,97,100,61,110,110,69,82,40,107,105,110,100,61,39,107,101,121,39,44,32,109,101,115,115,97,103,101,61,39,100,117,112,108,105,99,97,116,101,32,109,97,112,32,108,105,116,101,114,97,108,32,107,101,121,39,44,32,112,97,121,108,111,97,100,61,110,110,65,129,62,47,82,82,69,15,133,26,0,0,0,137,223,186,99,0,0,0,72,141,53,24,0,0,0,184,1,0,0,0,15,5,233,156,250,255,255,72,141,53,149,254,255,255,233,41,250,255,255,69,82,40,107,105,110,100,61,39,105,109,109,117,116,97,98,108,101,39,44,32,109,101,115,115,97,103,101,61,39,99,97,110,110,111,116,32,109,117,116,97,116,101,32,102,114,111,122,101,110,32,99,111,110,116,97,105,110,101,114,39,44,32,112,97,121,108,111,97,100,61,110,110,44,32,99,97,117,115,101,61,110,110,44,32,115,117,112,112,114,101,115,115,101,100,61,91,93,41,85,72,137,229,72,131,228,240,137,254,72,137,199,232,186,247,255,255,72,137,236,93,68,139,0,76,141,13,50,0,0,0,185,20,0,0,0,69,59,1,116,13,73,131,193,12,255,201,117,243,233,1,8,0,0,65,139,81,4,73,99,113,8,73,141,52,49,184,1,0,0,0,15,5,49,192,233,0,0,0,0,144,72,82,82,69,90,0,0,0,240,0,0,0,73,82,82,69,88,0,0,0,62,1,0,0,62,82,82,69,81,0,0,0,138,1,0,0,63,82,82,69,86,0,0,0,207,1,0,0,64,82,82,69,91,0,0,0,25,2,0,0,65,82,82,69,98,0,0,0,104,2,0,0,66,82,82,69,90,0,0,0,190,2,0,0,67,82,82,69,93,0,0,0,12,3,0,0,68,82,82,69,100,0,0,0,93,3,0,0,69,82,82,69,87,0,0,0,181,3,0,0,70,82,82,69,93,0,0,0,0,4,0,0,71,82,82,69,98,0,0,0,81,4,0,0,56,82,82,69,87,0,0,0,167,4,0,0,57,82,82,69,84,0,0,0,242,4,0,0,58,82,82,69,86,0,0,0,58,5,0,0,59,82,82,69,86,0,0,0,132,5,0,0,60,82,82,69,81,0,0,0,206,5,0,0,61,82,82,69,84,0,0,0,19,6,0,0,54,82,82,69,93,0,0,0,91,6,0,0,55,82,82,69,86,0,0,0,172,6,0,0,69,82,40,107,105,110,100,61,39,115,116,97,116,101,39,44,32,109,101,115,115,97,103,101,61,39,115,111,99,107,101,116,32,112,111,114,116,32,113,117,101,114,121,32,102,97,105,108,101,100,39,44,32,112,97,121,108,111,97,100,61,110,110,44,32,99,97,117,115,101,61,110,110,44,32,115,117,112,112,114,101,115,115,101,100,61,91,93,41,10,69,82,40,107,105,110,100,61,39,115,116,97,116,101,39,44,32,109,101,115,115,97,103,101,61,39,115,111,99,107,101,116,32,99,114,101,97,116,105,111,110,32,102,97,105,108,101,100,39,44,32,112,97,121,108,111,97,100,61,110,110,44,32,99,97,117,115,101,61,110,110,44,32,115,117,112,112,114,101,115,115,101,100,61,91,93,41,10,69,82,40,107,105,110,100,61,39,115,116,97,116,101,39,44,32,109,101,115,115,97,103,101,61,39,115,111,99,107,101,116,32,114,101,113,117,105,114,101,100,39,44,32,112,97,121,108,111,97,100,61,110,110,44,32,99,97,117,115,101,61,110,110,44,32,115,117,112,112,114,101,115,115,101,100,61,91,93,41,10,69,82,40,107,105,110,100,61,39,115,116,97,116,101,39,44,32,109,101,115,115,97,103,101,61,39,111,112,101,110,32,115,111,99,107,101,116,32,114,101,113,117,105,114,101,100,39,44,32,112,97,121,108,111,97,100,61,110,110,44,32,99,97,117,115,101,61,110,110,44,32,115,117,112,112,114,101,115,115,101,100,61,91,93,41,10,69,82,40,107,105,110,100,61,39,116,121,112,101,39,44,32,109,101,115,115,97,103,101,61,39,115,111,99,107,101,116,32,104,111,115,116,32,109,117,115,116,32,98,101,32,115,116,114,105,110,103,39,44,32,112,97,121,108,111,97,100,61,110,110,44,32,99,97,117,115,101,61,110,110,44,32,115,117,112,112,114,101,115,115,101,100,61,91,93,41,10,69,82,40,107,105,110,100,61,39,116,121,112,101,39,44,32,109,101,115,115,97,103,101,61,39,115,111,99,107,101,116,32,115,101,110,100,32,114,101,113,117,105,114,101,115,32,115,116,114,105,110,103,47,98,121,116,101,115,39,44,32,112,97,121,108,111,97,100,61,110,110,44,32,99,97,117,115,101,61,110,110,44,32,115,117,112,112,114,101,115,115,101,100,61,91,93,41,10,69,82,40,107,105,110,100,61,39,114,97,110,103,101,39,44,32,109,101,115,115,97,103,101,61,39,115,111,99,107,101,116,32,112,111,114,116,32,111,117,116,32,111,102,32,114,97,110,103,101,39,44,32,112,97,121,108,111,97,100,61,110,110,44,32,99,97,117,115,101,61,110,110,44,32,115,117,112,112,114,101,115,115,101,100,61,91,93,41,10,69,82,40,107,105,110,100,61,39,114,97,110,103,101,39,44,32,109,101,115,115,97,103,101,61,39,115,111,99,107,101,116,32,98,97,99,107,108,111,103,32,111,117,116,32,111,102,32,114,97,110,103,101,39,44,32,112,97,121,108]];BT.al[d,[111,97,100,61,110,110,44,32,99,97,117,115,101,61,110,110,44,32,115,117,112,112,114,101,115,115,101,100,61,91,93,41,10,69,82,40,107,105,110,100,61,39,114,97,110,103,101,39,44,32,109,101,115,115,97,103,101,61,39,115,111,99,107,101,116,32,114,101,99,101,105,118,101,32,108,101,110,103,116,104,32,111,117,116,32,111,102,32,114,97,110,103,101,39,44,32,112,97,121,108,111,97,100,61,110,110,44,32,99,97,117,115,101,61,110,110,44,32,115,117,112,112,114,101,115,115,101,100,61,91,93,41,10,69,82,40,107,105,110,100,61,39,116,121,112,101,39,44,32,109,101,115,115,97,103,101,61,39,105,110,116,101,103,101,114,32,118,97,108,117,101,32,114,101,113,117,105,114,101,100,39,44,32,112,97,121,108,111,97,100,61,110,110,44,32,99,97,117,115,101,61,110,110,44,32,115,117,112,112,114,101,115,115,101,100,61,91,93,41,10,69,82,40,107,105,110,100,61,39,116,121,112,101,39,44,32,109,101,115,115,97,103,101,61,39,115,105,122,101,32,114,101,113,117,101,115,116,32,109,117,115,116,32,98,101,32,105,110,116,101,103,101,114,39,44,32,112,97,121,108,111,97,100,61,110,110,44,32,99,97,117,115,101,61,110,110,44,32,115,117,112,112,114,101,115,115,101,100,61,91,93,41,10,69,82,40,107,105,110,100,61,39,115,116,97,116,101,39,44,32,109,101,115,115,97,103,101,61,39,115,111,99,107,101,116,32,97,100,100,114,101,115,115,32,114,101,115,111,108,117,116,105,111,110,32,102,97,105,108,101,100,39,44,32,112,97,121,108,111,97,100,61,110,110,44,32,99,97,117,115,101,61,110,110,44,32,115,117,112,112,114,101,115,115,101,100,61,91,93,41,10,69,82,40,107,105,110,100,61,39,115,116,97,116,101,39,44,32,109,101,115,115,97,103,101,61,39,115,111,99,107,101,116,32,99,111,110,110,101,99,116,32,102,97,105,108,101,100,39,44,32,112,97,121,108,111,97,100,61,110,110,44,32,99,97,117,115,101,61,110,110,44,32,115,117,112,112,114,101,115,115,101,100,61,91,93,41,10,69,82,40,107,105,110,100,61,39,115,116,97,116,101,39,44,32,109,101,115,115,97,103,101,61,39,115,111,99,107,101,116,32,98,105,110,100,32,102,97,105,108,101,100,39,44,32,112,97,121,108,111,97,100,61,110,110,44,32,99,97,117,115,101,61,110,110,44,32,115,117,112,112,114,101,115,115,101,100,61,91,93,41,10,69,82,40,107,105,110,100,61,39,115,116,97,116,101,39,44,32,109,101,115,115,97,103,101,61,39,115,111,99,107,101,116,32,108,105,115,116,101,110,32,102,97,105,108,101,100,39,44,32,112,97,121,108,111,97,100,61,110,110,44,32,99,97,117,115,101,61,110,110,44,32,115,117,112,112,114,101,115,115,101,100,61,91,93,41,10,69,82,40,107,105,110,100,61,39,115,116,97,116,101,39,44,32,109,101,115,115,97,103,101,61,39,115,111,99,107,101,116,32,97,99,99,101,112,116,32,102,97,105,108,101,100,39,44,32,112,97,121,108,111,97,100,61,110,110,44,32,99,97,117,115,101,61,110,110,44,32,115,117,112,112,114,101,115,115,101,100,61,91,93,41,10,69,82,40,107,105,110,100,61,39,105,111,39,44,32,109,101,115,115,97,103,101,61,39,115,111,99,107,101,116,32,115,101,110,100,32,102,97,105,108,101,100,39,44,32,112,97,121,108,111,97,100,61,110,110,44,32,99,97,117,115,101,61,110,110,44,32,115,117,112,112,114,101,115,115,101,100,61,91,93,41,10,69,82,40,107,105,110,100,61,39,105,111,39,44,32,109,101,115,115,97,103,101,61,39,115,111,99,107,101,116,32,114,101,99,101,105,118,101,32,102,97,105,108,101,100,39,44,32,112,97,121,108,111,97,100,61,110,110,44,32,99,97,117,115,101,61,110,110,44,32,115,117,112,112,114,101,115,115,101,100,61,91,93,41,10,69,82,40,107,105,110,100,61,39,115,116,97,116,101,39,44,32,109,101,115,115,97,103,101,61,39,115,111,99,107,101,116,32,105,115,32,99,108,111,115,101,100,32,111,114,32,105,110,118,97,108,105,100,39,44,32,112,97,121,108,111,97,100,61,110,110,44,32,99,97,117,115,101,61,110,110,44,32,115,117,112,112,114,101,115,115,101,100,61,91,93,41,10,69,82,40,107,105,110,100,61,39,105,111,39,44,32,109,101,115,115,97,103,101,61,39,115,111,99,107,101,116,32,111,112,101,114,97,116,105,111,110,32,102,97,105,108,101,100,39,44,32,112,97,121,108,111,97,100,61,110,110,44,32,99,97,117,115,101,61,110,110,44,32,115,117,112,112,114,101,115,115,101,100,61,91,93,41,10,232,197,3,0,0,233,234,3,0,0,65,87,65,86,65,85,65,84,85,72,137,253,83,72,137,243,72,131,236,72,72,131,250,2,15,132,242,0,0,0,72,137,214,72,141,82,253,72,131,250,1,15,135,153,0,0,0,72,57,223,116,122,72,133,219,73,137,205,15,148,194,73,129,249,0,1,0,0,15,148,193,8,202,15,133,172,0,0,0,72,133,255,15,132,163,0,0,0,73,139,0,77,137,196,72,61,255,1,0,0,15,135,145,0,0,0,49,255,72,133,192,15,132,235,0,0,0,72,141,60,0,76,137,234,72,141,12,7,73,141,76,205,0,235,22,102,15,31,132,0,0,0,0,0,72,131,194,24,72,57,209,15,132,195,0,0,0,72,57,42,117,238,72,57,90,8,117,232,72,57,114,16,117,226,72,131,196,72,184,1,0,0,0,91,93,65,92,65,93,65,94,65,95,195,102,15,31,68,0,0,49,192,72,57,223,15,148,192,72,131,196,72,91,93,65,92,65,93,65,94,65,95,195,144,73,131,198,1,76,59,51,15,130,2,1,0,0,72,139,68,36,56,76,139,100,36,16,73,137,4,36,49,192,72,131,196,72,91,93,65,92,65,93,65,94,65,95,195,15,31,64,0,72,57,247,116,153,72,133,255,116,225,72,133,246,116,220,72,139,15,72,59,14,117,212,72,141,71,8,72,41,251,72,141,20,1,72,133,201,117,22,233,114,255,255,255,15,31,64,0,72,131,192,1,72,57,194,15,132,97,255,255,255,15,182,60,3,64,56,56,116,234,49,192,235,163,102,15,31,68,0,0,72,1,199,73,141,84,253,0,72,137,42,72,137,90,8,72,137,114,16,73,131,4,36,1,72,139,85,0,72,139,59,72,131,254,3,15,132,87,1,0,0,72,57,250,15,133,101,255,255,255,49,201,72,133,255,15,132,194,1,0,0,76,137,100,36,16,73,137,236,72,137,68,36,56,73,139,68,36,24,76,137,108,36,24,76,137,76,36,40,72,133,192,15,132,251,0,0,0,73,139,84,36,8,76,139,44,200,72,1,202,76,139,60,208,72,133,255,15,132,18,255,255,255,72,137,200,72,137,76,36,48,69,49,246,72,193,224,4,72,137,68,36,8,72,139,67,24,72,133,192,15,132,212,0,0,0,72,139,83,8,76,1,242,72,139,20,208,74,139,4,240,73,57,215,15,133,204,254,255,255,73,57,197,15,133,195,254,255,255,72,139,68,36,40,76,137,245,72,139,124,36,8,76,137,250,72,193,229,4,76,139,68,36,16,72,139,76,36,24,76,141,72,1,72,139,67,16,76,137,76,36,32,72,139,52,40,73,139,68,36,16,72,139,60,56,232,166,253,255,255,133,192,15,132,126,254,255,255,72,139,67,16,72,139,124,36,8,76,137,234,76,139,76,36,32,76,139,68,36,16,72,139,116,40,8,73,139,68,36,16,72,139,76,36,24,72,139,124,56,8,232,111,253,255,255,133,192,15,132,71,254,255,255,72,139,76,36,48,72,131,193,1,73,59,12,36,15,131,235,0,0,0,73,139,68,36,24,72,139,59,72,133,192,15,133,5,255,255,255,65,191,2,0,0,0,65,189,1,0,0,0,233,4,255,255,255,102,144,186,2,0,0,0,184,1,0,0,0,233,44,255,255,255,144,72,57,250,15,133,14,254,255,255,69,49,246,65,191,1,0,0,0,72,133,210,116,104,72,137,68,36,16,76,137,108,36,8,73,137,221,76,137,203,72,139,85,24,73,139,69,24,72,131,250,15,118,107,74,139,20,242,72,131,248,15,119,81,72,133,192,73,15,68,199,72,57,208,117,120,73,139,69,16,72,139,76,36,8,76,141,75,1,77,137,224,74,139,52,240,72,139,69,16,74,139,60,240,232,180,252,255,255,133,192,116,83,73,131,198,1,76,59,117,0,114,173,72,139,68,36,16,73,137,4,36,233,70,253,255,255,15,31,132,0,0,0,0,0,74,139,4,240,235,176,102,46,15,31,132,0,0,0,0,0,72,133,210,117,148,186,1,0,0,0,72,131,248,15,119,224,72,133,192,117,145,235,148,72,139,68,36,56,76,139,100,36,16,235,188,72,139,68,36,16,73,137,4,36,49,192,233,74,253,255,255,102,102,46,15,31,132,0,0,0,0,0,102,144,72,129,236,24,48,0,0,69,49,201,72,141,76,36,16,76,141,68,36,8,72,199,68,36,8,0,0,0,0,232,30,252,255,255,72,129,196,24,48,0,0,195,83,86,87,65,82,80,82,65,83,81,49,219,72,139,12,36,72,59,25,115,101,76,139,65,16,73,137,217,73,193,225,4,75,139,4,8,72,139,113,24,72,139,121,8,72,141,60,254,72,139,12,223,72,139,84,36,16,76,139,92,36,8,232,250,1,0,0,133,192,116,46,72,139,12,36,76,139,65,16,73,137,217,73,193,225,4,72,139,68,36,24,75,137,68,8,8,72,139,113,24,72,139,68,36,32,72,137,4,222,72,137,200,233,188,1,0,0,72,255,195,235,146,72,139,12,36,76,139,1,76,139,73,8,77,57,200,15,130,83,1,0,0,77,133,201,117,9,73,199,193,4,0,0,0,235,3,73,209,225,76,137,200,72,193,224,5,72,131,192,7,15,130,171,0,0,0,72,131,224,248,117,5,184,8,0,0,0,76,137,250,72,1,194,15,130,148,0,0,0,73,59,86,248,119,16,73,139,78,240,74,141,4,57,73,137,215,233,140,0,0,0,80,87,86,65,80,65,81,65,82,65,83,72,137,198,72,129,254,0,0,1,0,115,5,190,0,0,1,0,72,129,198,255,15,0,0,114,75,72,129,230,0,240,255,255,184,9,0,0,0,49,255,186,3,0,0,0,65,186,34,64,0,0,73,199,192,255,255,255,255,69,49,201,15,5,72,133,192,120,33,73,137,70,240,73,137,118,248,65,91,65,90,65,89,65,88,94,95,90,69,49,255,49,201,73,137,215,73,139,70,240,235,28,184,60,0,0,0,191,111,0,0,0,15,5,15,11,184,60,0,0,0,191,111,0,0,0,15,5,15,11,73,137,195,77,133,219,15,132,186,0,0,0,76,137,206,72,193,230,4,76,1,222,72,139,12,36,72,139,81,16,72,139,121,24,69,49,210,77,57,194,115,62,76,137,208,72,193,224,4,72,139,12,2,73,137,12,3,72,139,76,2,8,73,137,76,3,8,74,139,12,215,74,137,12,214,72,139,12,36,72,139,65,8,72,141,4,199,74,139,12,208,74,141,4,206,74,137,12,208,73,255,194,235,189,72,139,12,36,76,137,73,8,76,137,89,16,72,137,113,24,72,139,12,36,76,139,1,76,139,73,16,76,137,192,72,193,224,4,72,139,84,36,16,73,137,20,1,72,139,84,36,24,73,137,84,1,8,72,139,113,24,72,139,84,36,32,74,137,20,198,76,139,73,8,74,141,4,206,72,139,84,36,8,74,137,20,192,73,255,192,76,137,1,72,137,200,235,2,49,192,72,131,196,40,95,94,91,233,35,1,0,0,76,57,217,116,122,72,131,249,1,117,53,73,131,251,9,15,133,11,1,0,0,73,137,192,102,72,15,110,194,242,72,15,44,192,73,57,192,15,133,245,0,0,0,242,72,15,42,200,102,15,46,193,15,148,192,15,155,194,32,208,15,182,192,195,72,131,249,9,15,133,214,0,0,0,73,131,251,1,15,133,204,0,0,0,73,137,208,102,72,15,110,192,242,72,15,44,192,73,57,192,15,133,182,0,0,0,242,72,15,42,200,102,15,46,193,15,148,192,15,155,194,32,208,15,182,192,195,72,131,249,7,15,132,145,0,0,0,72,131,249,1,116,26,72,131,249,6,116,20,72,131,249,9,116,24,72,131,249,2,116,44,72,131,249,12,116,71,235,119,72,57,208,15,148,192,15,182,192,195,102,72,15,110,192,102,72,15,110,202,102,15,46,193,15,148,192,15,155,194,32,208,15,182,192,195,72,57,208,116,72,76,139,0,76,59,2,117,70,72,141,112,8,72,141,122,8,76,137,193,243,166,15,148,192,15,182,192,195,72,57,208,116,39,76,139,0,76,59,2,117,37,72,139,112,16,72,139,122,16,69,49,201,77,57,193,115,15,78,139,20,206,78,59,20,207,117,11,73,255,193,235,236,184,1,0,0,0,195,49,192,195,65,85,65,84,85,83,72,139,95,232,76,139,103,216,76,139,95,208,72,133,219,15,132,81,2,0,0,72,137,242,72,57,222,15,135,69,2,0,0,72,137,216,72,41,240,72,61,0,0,0,1,15,135,51,2,0,0,73,129,252,0,0,0,1,15,135,38,2,0,0,65,246,196,7,15,133,28,2,0,0,49,246,77,133,219,15,132,194,0,0,0,72,137,253,77,137,217,76,137,216,185,64,66,15,0,235,10,72,131,233,1,15,132,153,1,0,0,72,199,64,16,0,0,0,0,72,139,0,72,133,192,117,230,72,141,66,7,72,131,224,248,76,141,80,8,76,57,211,114,15,69,49,237,235,37,73,131,253,1,15,132,130,0,0,0,72,141,69,7,73,141,28,44,65,189,1,0,0,0,72,131,224,248,76,141,80,8,76,57,211,114,103,72,139,56,186,64,66,15,0,76,137,216,235,9,15,31,0,72,131,234,1,116,37,72,139,72,8,72,141,112,24,72,133,201,116,16,72,57,247,114,11,73,137,248,73,41,240,73,57,200,114,25,72,139,0,72,133,192,117,213,73,141,82,8,76,137,208,72,57,211,114,148,73,137,210,235,180,72,199,64,16,1,0,0,0,235,229,72,199,198,252,255,255,255,91,72,137,240,93,65,92,65,93,195,65,188,65,66,15,0,76,137,219,49,192,235,24,102,102,46,15,31,132,0,0,0,0,0,144,72,139,27,72,133,219,15,132,137,0,0,0,72,131,123,16,1,117,237,72,139,67,8,72,199,67,16,2,0,0,0,76,141,83,24,72,61,0,0,0,16,119,171,72,131,248,7,118,83,72,131,232,8,72,131,224,248,72,141,108,3,32,102,144,73,139,58,76,137,216,186,64,66,15,0,235,9,15,31,0,72,131,234,1,116,37,72,139,72,8,72,141,112,24,72,133,201,116,16,72,57,247,114,11,73,137,248,73,41,240,73,57,200,114,61,72,139,0,72,133,192,117,213,73,131,194,8,73,57,234,117,188,72,139,27,184,1,0,0,0,72,133,219,15,133,119,255,255,255,72,133,192,116,64,73,131,236,1,15,133,73,255,255,255,72,199,198,251,255,255,255,233,45,255,255,255,72,131,120,16,0,117,196,73,131,194,8,72,199,64,16,1,0,0,0,73,57,234,15,133,116,255,255,255,235,182,72,199,198,253,255,255,255,233,3,255,255,255,49,246,65,184,3,0,0,0,73,131,121,16,0,117,54,73,131,121,8,23,118,47,65,129,121,24,83,79,67,75,73,141,81,24,117,33,72,131,122,16,0,117,26,72,139,122,8,76,137,192,15,5,72,133,192,117,12,72,199,66,16,1,0,0,0,72,131,198,1,77,139,9,77,133,201,117,187,233,177,254,255,255,72,199,198,254,255,255,255,233,165,254,255,255,83,65,84,65,85,73,137,196,77,139,44,36,76,137,232,72,193,224,4,72,131,192,39,72,131,224,248,72,131,192,7,15,130,171,0,0,0,72,131,224,248,117,5,184,8,0,0,0,76,137,250,72,1,194,15,130,148,0,0,0,73,59,86,248,119,16,73,139,78,240,74,141,4,57,73,137,215,233,140,0,0,0,80,87,86,65,80,65,81,65,82,65,83,72,137,198,72,129,254,0,0,1,0,115,5,190,0,0,1,0,72,129,198,255,15,0,0,114,75,72,129,230,0,240,255,255,184,9,0,0,0,49,255,186,3,0,0,0,65,186,34,64,0,0,73,199,192,255,255,255,255,69,49,201,15,5,72,133,192,120,33,73,137,70,240,73,137,118,248,65,91,65,90,65,89,65,88,94,95,90,69,49,255,49,201,73,137,215,73,139,70,240,235,28,184,60,0,0,0,191,111,0,0,0,15,5,15,11,184,60,0,0,0,191,111,0,0,0,15,5,15,11,72,137,195,72,199,3,0,0,0,0,76,137,107,8,72,141,67,32,72,137,67,16,74,141,4,232,72,137,67,24,69,49,210,69,49,219,77,57,234,15,131,57,1,0,0,67,15,182,68,20,8,185,1,0,0,0,60,128,114,35,185,2,0,0,0,136,194,128,226,224,128,250,192,116,20,185,3,0,0,0,136,194,128,226,240,128,250,224,116,5,185,4,0,0,0,81,184,16,0,0,0,72,131,192,7,15,130,171,0,0,0,72,131,224,248,117,5,184,8,0,0,0,76,137,250,72,1,194,15,130,148,0,0,0,73,59,86,248,119,16,73,139,78,240,74,141,4,57,73,137,215,233,140,0,0,0,80,87,86,65,80,65,81,65,82,65,83,72,137,198,72,129,254,0,0,1,0,115,5,190,0,0,1,0,72,129,198,255,15,0,0,114,75,72,129,230,0,240,255,255,184,9,0,0,0,49,255,186,3,0,0,0,65,186,34,64,0,0,73,199,192,255,255,255,255,69,49,201,15,5,72,133,192,120,33,73,137,70,240,73,137,118,248,65,91,65,90,65,89,65,88,94,95,90,69,49,255,49,201,73,137,215,73,139,70,240,235,28]];BT.al[d,[184,60,0,0,0,191,111,0,0,0,15,5,15,11,184,60,0,0,0,191,111,0,0,0,15,5,15,11,89,72,137,8,49,210,72,57,202,115,18,67,138,116,20,8,64,136,116,16,8,73,255,194,72,255,194,235,233,198,68,8,8,0,72,139,115,16,74,137,4,222,72,139,115,24,74,199,4,222,2,0,0,0,73,255,195,233,190,254,255,255,76,137,27,72,137,216,65,93,65,92,91,144,233,17,2,0,0,69,82,40,107,105,110,100,61,39,117,115,101,114,39,44,32,109,101,115,115,97,103,101,61,39,117,115,101,114,32,101,114,114,111,114,39,44,32,112,97,121,108,111,97,100,61,44,32,99,97,117,115,101,61,44,32,115,117,112,112,114,101,115,115,101,100,61,91,44,32,93,41,110,110,39,10,72,131,236,80,72,137,4,36,137,124,36,8,184,1,0,0,0,139,124,36,8,72,141,53,152,255,255,255,186,46,0,0,0,15,5,72,139,4,36,72,139,72,16,72,139,80,8,72,131,249,2,117,74,184,1,0,0,0,139,124,36,8,72,141,53,185,255,255,255,186,1,0,0,0,15,5,76,139,20,36,77,139,82,8,73,139,18,73,141,114,8,184,1,0,0,0,139,124,36,8,15,5,184,1,0,0,0,139,124,36,8,72,141,53,136,255,255,255,186,1,0,0,0,15,5,235,101,72,141,116,36,79,49,201,73,137,208,69,49,201,77,133,192,121,9,65,185,1,0,0,0,73,247,216,77,133,192,117,10,72,255,206,198,6,48,255,193,235,33,76,137,192,49,210,73,199,194,10,0,0,0,73,247,242,128,194,48,72,255,206,136,22,255,193,73,137,192,77,133,192,117,223,69,133,201,116,8,72,255,206,198,6,45,255,193,137,202,184,1,0,0,0,139,124,36,8,15,5,184,1,0,0,0,139,124,36,8,72,141,53,238,254,255,255,186,8,0,0,0,15,5,72,139,4,36,72,139,64,24,72,133,192,116,11,139,124,36,8,232,239,254,255,255,235,23,184,1,0,0,0,139,124,36,8,72,141,53,217,254,255,255,186,2,0,0,0,15,5,184,1,0,0,0,139,124,36,8,72,141,53,176,254,255,255,186,14,0,0,0,15,5,72,139,4,36,72,139,64,32,139,124,36,8,232,28,0,0,0,184,1,0,0,0,139,124,36,8,72,141,53,152,254,255,255,186,2,0,0,0,15,5,72,131,196,80,195,72,133,192,117,3,49,192,195,72,131,236,32,72,137,4,36,137,124,36,8,72,139,64,8,232,227,255,255,255,137,68,36,16,133,192,116,23,184,1,0,0,0,139,124,36,8,72,141,53,85,254,255,255,186,2,0,0,0,15,5,72,139,4,36,72,139,0,139,124,36,8,232,70,254,255,255,139,68,36,16,255,192,72,131,196,32,195,72,131,236,16,137,60,36,232,47,254,255,255,184,1,0,0,0,139,60,36,72,141,53,31,254,255,255,186,1,0,0,0,15,5,72,131,196,16,76,139,93,8,73,131,251,1,118,5,73,255,203,235,3,69,49,219,76,137,216,72,131,248,4,115,5,184,4,0,0,0,73,137,192,72,141,4,197,32,0,0,0,72,131,192,7,15,130,171,0,0,0,72,131,224,248,117,5,184,8,0,0,0,76,137,250,72,1,194,15,130,148,0,0,0,73,59,86,248,119,16,73,139,78,240,74,141,4,57,73,137,215,233,140,0,0,0,80,87,86,65,80,65,81,65,82,65,83,72,137,198,72,129,254,0,0,1,0,115,5,190,0,0,1,0,72,129,198,255,15,0,0,114,75,72,129,230,0,240,255,255,184,9,0,0,0,49,255,186,3,0,0,0,65,186,34,64,0,0,73,199,192,255,255,255,255,69,49,201,15,5,72,133,192,120,33,73,137,70,240,73,137,118,248,65,91,65,90,65,89,65,88,94,95,90,69,49,255,49,201,73,137,215,73,139,70,240,235,28,184,60,0,0,0,191,111,0,0,0,15,5,15,11,184,60,0,0,0,191,111,0,0,0,15,5,15,11,72,133,192,15,132,55,1,0,0,72,137,195,76,137,27,76,137,67,8,76,141,75,32,76,137,75,16,72,199,67,24,2,0,0,0,69,49,210,77,57,218,15,131,12,1,0,0,74,139,116,213,24,49,201,128,60,14,0,116,5,72,255,193,235,245,73,137,200,72,141,65,9,72,131,192,7,15,130,171,0,0,0,72,131,224,248,117,5,184,8,0,0,0,76,137,250,72,1,194,15,130,148,0,0,0,73,59,86,248,119,16,73,139,78,240,74,141,4,57,73,137,215,233,140,0,0,0,80,87,86,65,80,65,81,65,82,65,83,72,137,198,72,129,254,0,0,1,0,115,5,190,0,0,1,0,72,129,198,255,15,0,0,114,75,72,129,230,0,240,255,255,184,9,0,0,0,49,255,186,3,0,0,0,65,186,34,64,0,0,73,199,192,255,255,255,255,69,49,201,15,5,72,133,192,120,33,73,137,70,240,73,137,118,248,65,91,65,90,65,89,65,88,94,95,90,69,49,255,49,201,73,137,215,73,139,70,240,235,28,184,60,0,0,0,191,111,0,0,0,15,5,15,11,184,60,0,0,0,191,111,0,0,0,15,5,15,11,72,133,192,116,48,72,137,194,76,137,2,49,201,76,57,193,115,12,138,4,14,136,68,10,8,72,255,193,235,239,66,198,68,2,8,0,75,137,20,209,73,255,194,233,235,254,255,255,72,137,216,235,2,49,192,83,72,131,236,24,199,4,36,10,0,0,0,72,137,198,72,139,14,76,141,70,8,77,141,12,8,77,57,200,15,131,204,1,0,0,65,15,182,0,60,32,116,10,60,9,114,11,60,13,118,2,235,5,73,255,192,235,224,77,57,200,15,131,172,1,0,0,77,57,200,15,131,163,1,0,0,65,15,182,65,255,60,32,116,10,60,9,114,11,60,13,118,2,235,5,73,255,201,235,223,69,49,210,65,15,182,0,60,43,116,10,60,45,117,18,65,186,1,0,0,0,73,255,192,77,57,200,15,131,106,1,0,0,217,238,49,219,69,49,219,49,255,77,57,200,115,66,65,15,182,0,60,48,114,40,60,57,119,36,131,203,1,131,232,48,133,192,116,3,131,203,2,137,68,36,4,218,12,36,218,68,36,4,133,255,116,3,65,255,195,73,255,192,235,203,60,46,117,14,133,255,117,10,191,1,0,0,0,73,255,192,235,185,247,195,1,0,0,0,15,132,12,1,0,0,49,246,49,201,77,57,200,15,131,129,0,0,0,65,15,182,0,60,101,116,8,60,69,15,133,239,0,0,0,73,255,192,77,57,200,15,131,227,0,0,0,65,15,182,0,60,43,116,9,60,45,117,17,185,1,0,0,0,73,255,192,77,57,200,15,131,198,0,0,0,65,15,182,0,60,48,15,130,186,0,0,0,60,57,15,135,178,0,0,0,77,57,200,115,41,65,15,182,0,60,48,15,130,161,0,0,0,60,57,15,135,153,0,0,0,131,232,48,129,254,16,39,0,0,115,5,107,246,10,1,198,73,255,192,235,210,133,201,116,2,247,222,68,41,222,247,195,2,0,0,0,116,38,137,240,153,49,208,41,208,61,136,19,0,0,119,101,133,246,116,20,127,11,247,222,218,52,36,255,206,117,249,235,7,218,12,36,255,206,117,249,69,133,210,116,2,217,224,221,92,36,8,72,139,68,36,8,72,137,193,72,193,233,52,129,225,255,7,0,0,129,249,255,7,0,0,116,48,133,201,117,29,72,137,193,72,186,255,255,255,255,255,255,255,127,72,33,209,72,133,201,117,23,247,195,2,0,0,0,117,15,186,1,0,0,0,235,12,221,216,49,192,49,210,235,4,49,192,49,210,72,131,196,24,91,144,73,137,192,79,141,76,224,8,69,49,219,77,57,227,115,36,72,139,83,16,74,139,20,218,79,137,12,216,72,139,10,72,141,114,8,76,137,207,243,164,198,7,0,76,141,79,1,73,255,195,235,215,75,199,4,224,0,0,0,0,184,57,0,0,0,15,5,72,133,192,15,136,136,1,0,0,116,101,72,131,236,16,72,137,68,36,8,72,139,124,36,8,72,141,52,36,49,210,69,49,210,184,61,0,0,0,15,5,72,131,248,252,116,229,72,133,192,120,51,139,4,36,137,193,131,225,127,133,201,117,10,193,232,8,37,255,0,0,0,235,6,141,129,128,0,0,0,72,131,196,16,186,1,0,0,0,65,186,1,0,0,0,65,92,91,233,55,1,0,0,72,131,196,16,233,33,1,0,0,77,139,40,77,139,126,232,73,139,87,8,77,141,124,215,24,76,137,239,138,7,132,192,116,30,60,47,116,5,72,255,199,235,241,76,137,239,76,137,198,76,137,250,184,59,0,0,0,15,5,233,222,0,0,0,76,137,251,72,139,3,72,133,192,116,26,129,56,80,65,84,72,117,6,128,120,4,61,116,6,72,131,195,8,235,228,72,141,88,5,235,7,72,141,29,205,0,0,0,49,237,65,128,124,45,0,0,116,18,72,255,197,72,129,253,0,8,0,0,15,135,152,0,0,0,235,230,72,129,236,0,16,0,0,73,137,225,49,201,138,4,11,60,58,116,22,132,192,116,26,72,129,249,252,15,0,0,119,92,65,136,4,9,72,255,193,235,227,65,186,1,0,0,0,235,3,69,49,210,72,141,68,41,2,72,61,0,16,0,0,119,44,72,133,201,116,8,65,198,4,9,47,72,255,193,73,141,60,9,76,137,238,72,137,233,243,164,198,7,0,76,137,207,76,137,198,76,137,250,184,59,0,0,0,15,5,138,3,132,192,116,35,72,255,195,60,58,116,144,235,241,138,4,11,60,58,116,9,132,192,116,15,72,255,193,235,240,72,141,92,11,1,233,116,255,255,255,184,60,0,0,0,191,127,0,0,0,15,5,49,192,49,210,65,186,7,0,0,0,65,92,91,235,14,47,98,105,110,58,47,117,115,114,47,98,105,110,0,80,82,81,76,139,1,76,139,73,16,69,49,210,77,57,194,115,97,79,141,28,18,72,139,84,36,8,75,139,12,217,72,129,250,0,1,0,0,124,38,72,129,249,0,1,0,0,124,61,72,139,1,72,59,2,117,53,86,87,72,141,113,8,72,141,122,8,72,137,193,243,166,95,94,117,34,235,5,72,57,209,117,27,79,141,28,18,72,139,68,36,16,75,137,68,217,8,72,139,4,36,72,131,196,24,233,123,1,0,0,73,255,194,235,154,72,139,12,36,76,139,1,76,139,73,8,76,139,89,16,77,57,200,15,130,36,1,0,0,77,133,201,117,9,73,199,193,4,0,0,0,235,9,73,209,225,15,130,65,1,0,0,76,137,200,72,193,224,4,15,130,52,1,0,0,72,131,192,7,15,130,171,0,0,0,72,131,224,248,117,5,184,8,0,0,0,76,137,250,72,1,194,15,130,148,0,0,0,73,59,86,248,119,16,73,139,78,240,74,141,4,57,73,137,215,233,140,0,0,0,80,87,86,65,80,65,81,65,82,65,83,72,137,198,72,129,254,0,0,1,0,115,5,190,0,0,1,0,72,129,198,255,15,0,0,114,75,72,129,230,0,240,255,255,184,9,0,0,0,49,255,186,3,0,0,0,65,186,34,64,0,0,73,199,192,255,255,255,255,69,49,201,15,5,72,133,192,120,33,73,137,70,240,73,137,118,248,65,91,65,90,65,89,65,88,94,95,90,69,49,255,49,201,73,137,215,73,139,70,240,235,28,184,60,0,0,0,191,111,0,0,0,15,5,15,11,184,60,0,0,0,191,111,0,0,0,15,5,15,11,73,137,195,72,139,12,36,72,139,81,16,69,49,210,77,57,194,115,30,76,137,208,72,193,224,4,72,139,12,2,73,137,12,3,72,139,76,2,8,73,137,76,3,8,73,255,194,235,221,72,139,12,36,76,137,73,8,76,137,89,16,72,139,12,36,76,139,1,76,139,73,16,77,137,194,73,193,226,4,72,139,68,36,8,75,137,4,17,72,139,68,36,16,75,137,68,17,8,73,255,192,76,137,1,72,137,200,72,131,196,24,235,6,72,131,196,24,49,192,73,137,192,90,89,88,83,65,84,65,85,73,137,196,77,139,44,36,76,137,195,72,133,219,15,132,166,1,0,0,73,247,195,1,0,0,0,116,15,72,133,219,120,4,49,201,235,6,76,137,233,72,255,201,73,247,195,2,0,0,0,116,17,72,133,219,120,5,76,137,234,235,7,72,199,194,255,255,255,255,72,133,219,120,46,72,133,201,121,9,76,1,233,121,12,49,201,235,8,76,57,233,126,3,76,137,233,72,133,210,121,9,76,1,234,121,83,49,210,235,79,76,57,234,126,74,76,137,234,235,69,72,133,201,121,14,76,1,233,121,20,72,199,193,255,255,255,255,235,11,76,57,233,124,6,76,137,233,72,255,201,73,247,195,2,0,0,0,117,30,72,133,210,121,14,76,1,234,121,20,72,199,194,255,255,255,255,235,11,76,57,234,124,6,76,137,234,72,255,202,73,137,201,73,137,210,76,137,232,72,186,255,255,255,255,255,255,255,15,72,57,208,15,135,224,0,0,0,72,193,224,4,72,131,192,32,15,130,210,0,0,0,76,137,249,76,137,250,72,1,194,15,130,195,0,0,0,72,190,0,0,0,0,0,1,0,0,72,57,242,15,135,176,0,0,0,73,137,215,77,141,28,14,73,199,3,0,0,0,0,77,137,107,8,73,141,67,32,73,137,67,16,74,141,52,232,73,137,115,24,73,139,76,36,16,77,139,68,36,24,49,255,72,133,219,120,45,77,57,209,125,96,74,139,4,201,73,139,83,16,72,137,4,250,73,131,248,15,119,6,76,137,4,254,235,8,75,139,4,200,72,137,4,254,72,255,199,73,1,217,235,211,77,57,209,126,51,73,131,249,0,124,45,77,57,233,125,40,74,139,4,201,73,139,83,16,72,137,4,250,73,131,248,15,119,6,76,137,4,254,235,8,75,139,4,200,72,137,4,254,72,255,199,73,1,217,235,200,73,137,59,65,138,68,36,15,36,128,65,8,67,15,76,137,216,65,93,65,92,91,235,7,49,192,65,93,65,92,91,144,83,86,87,82,65,83,81,49,219,72,139,12,36,72,59,25,115,85,76,139,65,16,73,137,217,73,193,225,4,75,139,4,8,72,139,113,24,72,139,121,8,72,141,60,254,72,139,12,223,72,139,84,36,16,76,139,92,36,8,232,59,0,0,0,133,192,116,30,72,139,12,36,76,139,65,16,73,137,217,73,193,225,4,75,139,68,8,8,72,139,113,24,76,139,20,222,235,13,72,255,195,235,162,49,192,65,186,1,0,0,0,72,131,196,24,95,94,91,233,35,1,0,0,76,57,217,116,122,72,131,249,1,117,53,73,131,251,9,15,133,11,1,0,0,73,137,192,102,72,15,110,194,242,72,15,44,192,73,57,192,15,133,245,0,0,0,242,72,15,42,200,102,15,46,193,15,148,192,15,155,194,32,208,15,182,192,195,72,131,249,9,15,133,214,0,0,0,73,131,251,1,15,133,204,0,0,0,73,137,208,102,72,15,110,192,242,72,15,44,192,73,57,192,15,133,182,0,0,0,242,72,15,42,200,102,15,46,193,15,148,192,15,155,194,32,208,15,182,192,195,72,131,249,7,15,132,145,0,0,0,72,131,249,1,116,26,72,131,249,6,116,20,72,131,249,9,116,24,72,131,249,2,116,44,72,131,249,12,116,71,235,119,72,57,208,15,148,192,15,182,192,195,102,72,15,110,192,102,72,15,110,202,102,15,46,193,15,148,192,15,155,194,32,208,15,182,192,195,72,57,208,116,72,76,139,0,76,59,2,117,70,72,141,112,8,72,141,122,8,76,137,193,243,166,15,148,192,15,182,192,195,72,57,208,116,39,76,139,0,76,59,2,117,37,72,139,112,16,72,139,122,16,69,49,201,77,57,193,115,15,78,139,20,206,78,59,20,207,117,11,73,255,193,235,236,184,1,0,0,0,195,49,192,195,73,137,192,90,89,88,83,65,84,65,85,73,137,196,77,139,44,36,76,137,195,72,133,219,15,132,107,1,0,0,72,133,219,120,46,72,133,201,121,9,76,1,233,121,12,49,201,235,8,76,57,233,126,3,76,137,233,72,133,210,121,9,76,1,234,121,74,49,210,235,70,76,57,234,126,65,76,137,234,235,60,72,133,201,121,14,76,1,233,121,20,72,199,193,255,255,255,255,235,11,76,57,233,124,6,76,137,233,72,255,201,72,133,210,121,14,76,1,234,121,20,72,199,194,255,255,255,255,235,11,76,57,234,124,6,76,137,234,72,255,202,73,137,201,73,137,210,76,137,232,72,186,255,255,255,255,255,255,255,15,72,57,208,15,135,224,0,0,0,72,193,224,4,72,131,192,32,15,130,210,0,0,0,76,137,249,76,137,250,72,1,194,15,130,195,0,0,0,72,190,0,0,0,0,0,1,0,0,72,57,242,15,135,176,0,0,0,73,137,215,77,141,28,14,73,199,3,0,0,0,0,77,137,107,8,73,141,67,32,73,137,67,16,74,141,52,232,73,137,115,24,73,139,76,36,16,77,139,68,36,24,49,255,72,133,219,120,45,77,57,209,125,96,74,139,4,201,73,139,83,16,72,137,4,250,73,131,248,15,119,6,76,137,4,254,235,8,75,139,4,200,72,137,4,254,72,255,199,73,1,217,235,211,77,57,209,126,51,73,131,249,0,124,45,77,57,233,125,40,74,139,4,201,73,139,83,16,72,137,4,250,73,131,248,15,119,6,76,137,4,254,235,8,75,139,4,200,72,137,4,254,72,255,199,73,1,217,235,200,73,137,59,65,138,68,36,15,36,128,65,8,67,15,76,137,216,65,93,65,92,91,235,7,49,192,65,93,65,92,91,144,83,86,87,82,65,83,81,49,219,72,139,12,36,72,59,25,115,62,76,139,65,16,73,137,217,73,193,225,4,75,139,4,8,72,139,113,24,72,139,121,8,72,141,60,254,72,139,12,223,72,139,84,36,16,76,139,92,36,8,232,30,0,0,0,133,192,117,5,72,255,195,235,192,184,1,0,0,0,235,2,49,192,72,131,196,24,95,94,91,233]];BT.al[d,[35,1,0,0,76,57,217,116,122,72,131,249,1,117,53,73,131,251,9,15,133,11,1,0,0,73,137,192,102,72,15,110,194,242,72,15,44,192,73,57,192,15,133,245,0,0,0,242,72,15,42,200,102,15,46,193,15,148,192,15,155,194,32,208,15,182,192,195,72,131,249,9,15,133,214,0,0,0,73,131,251,1,15,133,204,0,0,0,73,137,208,102,72,15,110,192,242,72,15,44,192,73,57,192,15,133,182,0,0,0,242,72,15,42,200,102,15,46,193,15,148,192,15,155,194,32,208,15,182,192,195,72,131,249,7,15,132,145,0,0,0,72,131,249,1,116,26,72,131,249,6,116,20,72,131,249,9,116,24,72,131,249,2,116,44,72,131,249,12,116,71,235,119,72,57,208,15,148,192,15,182,192,195,102,72,15,110,192,102,72,15,110,202,102,15,46,193,15,148,192,15,155,194,32,208,15,182,192,195,72,57,208,116,72,76,139,0,76,59,2,117,70,72,141,112,8,72,141,122,8,76,137,193,243,166,15,148,192,15,182,192,195,72,57,208,116,39,76,139,0,76,59,2,117,37,72,139,112,16,72,139,122,16,69,49,201,77,57,193,115,15,78,139,20,206,78,59,20,207,117,11,73,255,193,235,236,184,1,0,0,0,195,49,192,195,72,141,120,8,49,246,49,210,184,2,0,0,0,15,5,72,133,192,15,136,90,1,0,0,73,137,196,184,8,0,0,0,76,137,231,49,246,186,2,0,0,0,15,5,72,133,192,15,136,44,1,0,0,73,137,197,184,8,0,0,0,76,137,231,49,246,49,210,15,5,72,133,192,15,136,18,1,0,0,76,137,232,72,131,192,9,15,130,5,1,0,0,72,131,192,7,15,130,171,0,0,0,72,131,224,248,117,5,184,8,0,0,0,76,137,250,72,1,194,15,130,148,0,0,0,73,59,86,248,119,16,73,139,78,240,74,141,4,57,73,137,215,233,140,0,0,0,80,87,86,65,80,65,81,65,82,65,83,72,137,198,72,129,254,0,0,1,0,115,5,190,0,0,1,0,72,129,198,255,15,0,0,114,75,72,129,230,0,240,255,255,184,9,0,0,0,49,255,186,3,0,0,0,65,186,34,64,0,0,73,199,192,255,255,255,255,69,49,201,15,5,72,133,192,120,33,73,137,70,240,73,137,118,248,65,91,65,90,65,89,65,88,94,95,90,69,49,255,49,201,73,137,215,73,139,70,240,235,28,184,60,0,0,0,191,111,0,0,0,15,5,15,11,184,60,0,0,0,191,111,0,0,0,15,5,15,11,72,137,195,76,137,43,76,141,67,8,69,49,210,77,57,234,115,28,49,192,76,137,231,75,141,52,16,76,137,234,76,41,210,15,5,72,131,248,0,126,25,73,1,194,235,223,67,198,4,40,0,184,3,0,0,0,76,137,231,15,5,72,137,216,235,19,184,3,0,0,0,76,137,231,15,5,184,255,255,255,255,235,2,49,192,83,65,84,72,137,195,76,139,99,16,72,139,11,69,49,192,73,57,200,15,131,231,0,0,0,79,139,12,196,73,131,249,127,15,134,209,0,0,0,73,129,249,255,0,0,0,15,135,40,1,0,0,65,187,128,0,0,0,190,191,0,0,0,73,129,249,194,0,0,0,15,130,16,1,0,0,73,129,249,223,0,0,0,118,23,73,129,249,239,0,0,0,118,22,73,129,249,244,0,0,0,118,50,233,240,0,0,0,65,186,1,0,0,0,235,72,73,129,249,224,0,0,0,117,6,65,187,160,0,0,0,73,129,249,237,0,0,0,117,5,190,159,0,0,0,65,186,2,0,0,0,235,35,73,129,249,240,0,0,0,117,6,65,187,144,0,0,0,73,129,249,244,0,0,0,117,5,190,143,0,0,0,65,186,3,0,0,0,76,137,194,76,1,210,72,57,202,15,131,145,0,0,0,73,255,192,79,139,12,196,77,57,217,15,130,129,0,0,0,73,57,241,119,124,65,187,128,0,0,0,190,191,0,0,0,73,255,202,117,219,73,255,192,233,24,255,255,255,73,255,192,233,16,255,255,255,72,139,3,72,131,192,9,114,89,72,131,192,7,114,83,72,131,224,248,76,137,249,76,137,250,72,1,194,114,68,72,184,0,0,0,0,0,1,0,0,72,57,194,119,53,73,137,215,73,141,4,14,72,139,11,72,137,8,77,49,192,73,57,200,115,14,79,139,12,196,70,136,76,0,8,73,255,192,235,237,198,68,8,8,0,186,1,0,0,0,235,20,49,210,49,192,235,14,184,60,0,0,0,191,111,0,0,0,15,5,15,11,65,92,91,76,139,1,76,139,10,77,137,194,77,1,202,15,130,46,1,0,0,76,137,208,72,193,224,3,15,130,33,1,0,0,72,131,192,24,15,130,23,1,0,0,81,82,72,131,192,7,15,130,171,0,0,0,72,131,224,248,117,5,184,8,0,0,0,76,137,250,72,1,194,15,130,148,0,0,0,73,59,86,248,119,16,73,139,78,240,74,141,4,57,73,137,215,233,140,0,0,0,80,87,86,65,80,65,81,65,82,65,83,72,137,198,72,129,254,0,0,1,0,115,5,190,0,0,1,0,72,129,198,255,15,0,0,114,75,72,129,230,0,240,255,255,184,9,0,0,0,49,255,186,3,0,0,0,65,186,34,64,0,0,73,199,192,255,255,255,255,69,49,201,15,5,72,133,192,120,33,73,137,70,240,73,137,118,248,65,91,65,90,65,89,65,88,94,95,90,69,49,255,49,201,73,137,215,73,139,70,240,235,28,184,60,0,0,0,191,111,0,0,0,15,5,15,11,184,60,0,0,0,191,111,0,0,0,15,5,15,11,90,89,73,137,196,77,137,20,36,77,137,84,36,8,77,141,108,36,24,77,137,108,36,16,72,139,113,16,49,255,76,57,199,115,14,72,139,4,254,73,137,68,253,0,72,255,199,235,237,72,139,114,16,49,192,76,57,200,115,17,76,139,28,198,77,137,92,253,0,72,255,199,72,255,192,235,234,76,137,224,235,2,49,192,73,137,200,73,137,209,77,139,16,77,139,25,76,137,208,76,1,216,15,130,34,1,0,0,72,131,192,9,15,130,24,1,0,0,65,80,65,81,65,82,65,83,72,131,192,7,15,130,171,0,0,0,72,131,224,248,117,5,184,8,0,0,0,76,137,250,72,1,194,15,130,148,0,0,0,73,59,86,248,119,16,73,139,78,240,74,141,4,57,73,137,215,233,140,0,0,0,80,87,86,65,80,65,81,65,82,65,83,72,137,198,72,129,254,0,0,1,0,115,5,190,0,0,1,0,72,129,198,255,15,0,0,114,75,72,129,230,0,240,255,255,184,9,0,0,0,49,255,186,3,0,0,0,65,186,34,64,0,0,73,199,192,255,255,255,255,69,49,201,15,5,72,133,192,120,33,73,137,70,240,73,137,118,248,65,91,65,90,65,89,65,88,94,95,90,69,49,255,49,201,73,137,215,73,139,70,240,235,28,184,60,0,0,0,191,111,0,0,0,15,5,15,11,184,60,0,0,0,191,111,0,0,0,15,5,15,11,65,91,65,90,65,89,65,88,72,137,193,76,137,210,76,1,218,72,137,17,49,210,76,57,210,115,14,65,138,68,16,8,136,68,17,8,72,255,194,235,237,78,141,68,17,8,49,210,76,57,218,115,14,65,138,68,17,8,65,136,4,16,72,255,194,235,237,67,198,4,24,0,72,137,200,235,2,49,192,76,139,65,16,73,137,4,208,76,139,65,24,73,131,248,15,15,135,32,1,0,0,77,57,208,15,132,27,1,0,0,87,65,81,65,83,81,82,80,65,82,72,139,65,8,72,193,224,3,72,131,192,7,15,130,171,0,0,0,72,131,224,248,117,5,184,8,0,0,0,76,137,250,72,1,194,15,130,148,0,0,0,73,59,86,248,119,16,73,139,78,240,74,141,4,57,73,137,215,233,140,0,0,0,80,87,86,65,80,65,81,65,82,65,83,72,137,198,72,129,254,0,0,1,0,115,5,190,0,0,1,0,72,129,198,255,15,0,0,114,75,72,129,230,0,240,255,255,184,9,0,0,0,49,255,186,3,0,0,0,65,186,34,64,0,0,73,199,192,255,255,255,255,69,49,201,15,5,72,133,192,120,33,73,137,70,240,73,137,118,248,65,91,65,90,65,89,65,88,94,95,90,69,49,255,49,201,73,137,215,73,139,70,240,235,28,184,60,0,0,0,191,111,0,0,0,15,5,15,11,184,60,0,0,0,191,111,0,0,0,15,5,15,11,73,137,192,65,90,88,90,89,77,133,192,116,39,76,139,89,8,76,139,73,24,49,255,76,57,223,115,9,77,137,12,248,72,255,199,235,242,76,137,65,24,77,137,20,208,65,91,65,89,95,235,18,184,60,0,0,0,191,111,0,0,0,15,5,15,11,77,137,20,208,81,86,65,80,65,81,65,82,65,83,72,133,192,15,132,252,0,0,0,72,139,8,72,141,112,8,72,133,201,15,132,229,0,0,0,68,15,182,6,72,255,198,72,255,201,65,129,248,128,0,0,0,114,228,65,129,248,194,0,0,0,15,130,204,0,0,0,65,129,248,224,0,0,0,114,23,65,129,248,240,0,0,0,114,34,65,129,248,245,0,0,0,114,75,233,172,0,0,0,65,185,1,0,0,0,65,186,128,0,0,0,65,187,191,0,0,0,235,98,65,185,2,0,0,0,65,186,128,0,0,0,65,187,191,0,0,0,65,129,248,224,0,0,0,117,6,65,186,160,0,0,0,65,129,248,237,0,0,0,117,56,65,187,159,0,0,0,235,48,65,185,3,0,0,0,65,186,128,0,0,0,65,187,191,0,0,0,65,129,248,240,0,0,0,117,6,65,186,144,0,0,0,65,129,248,244,0,0,0,117,6,65,187,143,0,0,0,72,133,201,116,49,68,15,182,6,69,57,208,114,40,69,57,216,119,35,72,255,198,72,255,201,65,255,201,65,186,128,0,0,0,65,187,191,0,0,0,117,214,233,18,255,255,255,186,1,0,0,0,235,2,49,210,65,91,65,90,65,89,65,88,94,89,73,137,192,77,139,8,74,141,4,205,32,0,0,0,72,131,192,7,15,130,171,0,0,0,72,131,224,248,117,5,184,8,0,0,0,76,137,250,72,1,194,15,130,148,0,0,0,73,59,86,248,119,16,73,139,78,240,74,141,4,57,73,137,215,233,140,0,0,0,80,87,86,65,80,65,81,65,82,65,83,72,137,198,72,129,254,0,0,1,0,115,5,190,0,0,1,0,72,129,198,255,15,0,0,114,75,72,129,230,0,240,255,255,184,9,0,0,0,49,255,186,3,0,0,0,65,186,34,64,0,0,73,199,192,255,255,255,255,69,49,201,15,5,72,133,192,120,33,73,137,70,240,73,137,118,248,65,91,65,90,65,89,65,88,94,95,90,69,49,255,49,201,73,137,215,73,139,70,240,235,28,184,60,0,0,0,191,111,0,0,0,15,5,15,11,184,60,0,0,0,191,111,0,0,0,15,5,15,11,72,133,192,116,53,76,137,8,76,137,72,8,76,141,80,32,76,137,80,16,72,199,64,24,1,0,0,0,73,137,195,49,201,76,57,201,115,15,65,15,182,84,8,8,73,137,20,202,72,255,193,235,236,76,137,216,235,2,49,192,73,137,192,77,139,8,77,139,80,16,74,141,4,205,24,0,0,0,72,131,192,7,15,130,171,0,0,0,72,131,224,248,117,5,184,8,0,0,0,76,137,250,72,1,194,15,130,148,0,0,0,73,59,86,248,119,16,73,139,78,240,74,141,4,57,73,137,215,233,140,0,0,0,80,87,86,65,80,65,81,65,82,65,83,72,137,198,72,129,254,0,0,1,0,115,5,190,0,0,1,0,72,129,198,255,15,0,0,114,75,72,129,230,0,240,255,255,184,9,0,0,0,49,255,186,3,0,0,0,65,186,34,64,0,0,73,199,192,255,255,255,255,69,49,201,15,5,72,133,192,120,33,73,137,70,240,73,137,118,248,65,91,65,90,65,89,65,88,94,95,90,69,49,255,49,201,73,137,215,73,139,70,240,235,28,184,60,0,0,0,191,111,0,0,0,15,5,15,11,184,60,0,0,0,191,111,0,0,0,15,5,15,11,73,137,195,77,137,11,77,137,75,8,73,141,67,24,73,137,67,16,49,201,76,57,201,115,24,72,137,202,72,193,226,4,73,139,4,18,73,139,83,16,72,137,4,202,72,255,193,235,227,76,137,216,80,72,107,192,32,15,128,241,0,0,0,72,131,192,32,15,130,231,0,0,0,72,131,192,7,15,130,171,0,0,0,72,131,224,248,117,5,184,8,0,0,0,76,137,250,72,1,194,15,130,148,0,0,0,73,59,86,248,119,16,73,139,78,240,74,141,4,57,73,137,215,233,140,0,0,0,80,87,86,65,80,65,81,65,82,65,83,72,137,198,72,129,254,0,0,1,0,115,5,190,0,0,1,0,72,129,198,255,15,0,0,114,75,72,129,230,0,240,255,255,184,9,0,0,0,49,255,186,3,0,0,0,65,186,34,64,0,0,73,199,192,255,255,255,255,69,49,201,15,5,72,133,192,120,33,73,137,70,240,73,137,118,248,65,91,65,90,65,89,65,88,94,95,90,69,49,255,49,201,73,137,215,73,139,70,240,235,28,184,60,0,0,0,191,111,0,0,0,15,5,15,11,184,60,0,0,0,191,111,0,0,0,15,5,15,11,89,72,199,0,0,0,0,0,72,137,72,8,72,141,80,32,72,137,80,16,73,137,200,73,193,224,4,73,1,208,76,137,64,24,235,3,89,49,192,72,133,192,120,5,72,133,210,121,69,73,137,200,77,139,8,69,49,210,69,49,219,77,57,203,115,28,67,15,182,116,24,8,129,230,192,0,0,0,129,254,128,0,0,0,116,3,73,255,194,73,255,195,235,223,72,133,192,121,7,76,1,208,121,2,49,192,72,133,210,121,7,76,1,210,121,2,49,210,73,137,200,72,57,208,15,131,150,0,0,0,73,137,193,73,137,210,77,139,24,49,192,49,210,72,190,128,128,128,128,128,128,128,128,76,137,223,72,41,199,72,131,255,8,114,32,76,137,207,72,41,215,72,131,255,8,114,20,73,139,76,0,8,72,133,241,117,10,72,131,192,8,72,131,194,8,235,212,76,137,222,76,137,223,76,57,216,115,46,65,15,182,76,0,8,129,225,192,0,0,0,129,249,128,0,0,0,116,21,76,57,202,117,3,72,137,198,76,57,210,117,5,72,137,199,235,8,72,255,194,72,255,192,235,205,73,137,241,73,137,250,77,57,209,118,3,77,137,209,77,137,211,77,41,203,73,141,67,8,235,11,69,49,201,69,49,219,184,8,0,0,0,83,65,84,65,85,65,80,73,137,196,77,133,228,15,136,221,0,0,0,76,137,224,72,131,192,7,15,130,208,0,0,0,72,131,224,248,76,137,249,73,1,199,15,130,192,0,0,0,72,184,0,0,0,0,0,1,0,0,73,57,199,15,135,173,0,0,0,77,141,44,14,77,49,192,77,57,224,115,62,184,62,1,0,0,75,141,124,5,0,76,137,230,76,41,198,72,199,192,0,0,16,0,72,57,198,72,15,71,240,49,210,184,62,1,0,0,15,5,72,133,192,121,8,72,131,248,252,116,201,235,109,72,133,192,116,104,73,1,192,235,189,76,137,224,72,193,224,3,114,90,72,131,192,32,114,84,76,137,249,73,1,199,114,76,72,184,0,0,0,0,0,1,0,0,73,57,199,119,61,73,141,28,14,76,137,35,76,137,99,8,72,141,67,32,72,137,67,16,72,199,67,24,0,0,0,0,77,49,192,77,57,224,115,16,75,15,182,68,5,0,74,137,68,195,32,73,255,192,235,235,72,137,216,186,1,0,0,0,235,4,49,192,49,210,65,88,65,93,65,92,91,80,72,131,192,24,72,131,192,7,15,130,171,0,0,0,72,131,224,248,117,5,184,8,0,0,0,76,137,250,72,1,194,15,130,148,0,0,0,73,59,86,248,119,16,73,139,78,240,74,141,4,57,73,137,215,233,140,0,0,0,80,87,86,65,80,65,81,65,82,65,83,72,137,198,72,129,254,0,0,1,0,115,5,190,0,0,1,0,72,129,198,255,15,0,0,114,75,72,129,230,0,240,255,255,184,9,0,0,0,49,255,186,3,0,0,0,65,186,34,64,0,0,73,199,192,255,255,255,255,69,49,201,15,5,72,133,192,120,33,73,137,70,240,73,137,118,248,65,91,65,90,65,89,65,88,94,95,90,69,49,255,49,201,73,137,215,73,139,70,240,235,28,184,60,0,0,0,191,111,0,0,0,15,5,15,11,184,60,0,0,0,191,111,0,0,0,15,5,15,11,82,81,72,139,76,36,16,73,139,86,208,72,137,16,72,137,72,8,72,199,64,16,0,0,0,0,73,137,70,208,72,131,192,24,89,90,72,131,196,8,73,137,213,72,141,121,8,190,65,2,0,0,186,182,1,0,0,184,2,0,0,0,15,5,72,133,192,15,136,190,0,0,0,73,137,196,77,139,69,0,77,139,77,16,72,129,236,16,1,0,0,72,199,132,36,0,1,0,0,0,0,0,0,76,139,148,36,0,1,0,0,77,57,194,115,104,77,137,197,77,41,213,73,129,253,0,1,0,0,118,6,65,189,0,1,0,0,75,141,20,209,49,201,76,57,233,115,12,72,139,4,202,136,4,12,72,255,193,235,239,69,49,210,77,57,234,115,31,184,1,0,0,0,76,137,231,74,141,52,20,76,137,234,76,41,210,15,5,72,131,248,0,126,48,73,1,194,235,220,72,139,132,36,0,1,0,0,76,1,232,72,137,132,36,0,1,0,0,235,139,72,129,196,16,1,0,0,184,3,0,0,0,76,137,231,15,5,76,137,192,235,23,72,129,196,16,1,0,0,184,3,0,0,0,76,137,231,15,5,49,192,235,2,49,192,72,137,198,72,139,14,72,141,118,8,69,49,192,73,137,201,77,57,200,15,131,178,0,0,0,66,15,182,4,6,60,32,116,10,60,9,114,11,60,13,118,2,235,5,73,255,192,235,223,77,57,193,15,134,145,0,0,0,66,15,182,68,14,255,60,32]];BT.al[d,[116,10,60,9,114,11,60,13,118,2,235,5,73,255,201,235,222,69,49,210,66,15,182,4,6,60,43,116,15,60,45,117,19,65,186,1,0,0,0,73,255,192,235,3,73,255,192,77,57,200,115,85,69,49,219,77,57,200,115,59,66,15,182,4,6,131,232,48,131,248,9,119,64,72,185,204,204,204,204,204,204,204,12,73,57,203,119,49,117,17,69,133,210,116,7,131,248,8,119,37,235,5,131,248,7,119,30,77,107,219,10,73,1,195,73,255,192,235,192,76,137,216,69,133,210,116,3,72,247,216,186,1,0,0,0,235,4,49,192,49,210,144,83,65,84,65,85,72,133,192,15,132,180,0,0,0,129,56,83,79,67,75,15,133,168,0,0,0,72,131,120,16,0,15,133,157,0,0,0,72,129,254,0,0,0,1,15,135,144,0,0,0,72,139,88,8,73,137,244,74,141,4,229,32,0,0,0,73,141,12,7,76,57,249,114,120,72,186,0,0,0,0,0,1,0,0,72,57,209,119,105,79,141,44,62,73,137,207,77,133,228,116,33,72,137,223,73,141,117,32,76,137,226,69,49,210,69,49,192,69,49,201,184,45,0,0,0,15,5,72,133,192,120,62,235,2,49,192,73,137,69,0,77,137,101,8,73,141,77,32,73,137,77,16,73,199,69,24,0,0,0,0,73,137,196,77,133,228,116,16,73,255,204,67,15,182,68,37,32,75,137,68,229,32,235,235,76,137,232,186,1,0,0,0,235,4,49,192,49,210,65,93,65,92,91,81,82,65,80,65,81,65,83,72,131,236,48,243,15,127,4,36,243,15,127,76,36,16,243,15,127,84,36,32,72,139,8,72,141,80,8,73,137,200,69,49,201,73,187,192,192,192,192,192,192,192,192,102,73,15,110,203,102,15,108,201,73,187,128,128,128,128,128,128,128,128,102,73,15,110,211,102,15,108,210,73,137,203,77,41,203,73,131,251,16,114,33,243,66,15,111,4,10,102,15,219,193,102,15,116,194,102,68,15,215,216,243,69,15,184,219,77,41,216,73,131,193,16,235,211,73,57,201,115,29,70,15,182,28,10,65,129,227,192,0,0,0,65,129,251,128,0,0,0,117,3,73,255,200,73,255,193,235,222,76,137,192,243,15,111,4,36,243,15,111,76,36,16,243,15,111,84,36,32,72,131,196,48,65,91,65,89,65,88,90,89,65,186,3,0,0,0,83,65,84,65,85,72,133,192,15,132,171,0,0,0,129,56,83,79,67,75,15,133,159,0,0,0,72,131,120,16,0,15,133,148,0,0,0,72,133,246,15,132,139,0,0,0,76,139,96,8,76,139,46,73,131,250,2,116,66,73,131,250,12,117,120,76,139,70,16,76,137,249,76,1,233,114,108,72,184,0,0,0,0,0,1,0,0,72,57,193,119,93,79,141,12,62,73,137,207,72,49,219,76,57,235,115,13,65,138,4,216,65,136,4,25,72,255,195,235,238,76,137,206,235,4,72,141,118,8,76,137,235,72,133,219,116,38,76,137,231,72,137,218,65,186,0,64,0,0,69,49,192,69,49,201,184,44,0,0,0,15,5,72,133,192,126,18,72,41,195,72,1,198,235,213,76,137,232,186,1,0,0,0,235,4,49,192,49,210,65,93,65,92,91,72,137,194,72,139,10,72,141,82,8,69,49,192,73,137,201,77,57,200,15,131,162,0,0,0,66,15,182,4,2,60,32,116,10,60,9,114,11,60,13,118,2,235,5,73,255,192,235,223,77,57,193,15,134,129,0,0,0,66,15,182,68,10,255,60,32,116,10,60,9,114,11,60,13,118,2,235,5,73,255,201,235,222,69,49,210,66,15,182,4,2,60,43,116,10,60,45,117,14,65,186,1,0,0,0,73,255,192,77,57,200,115,74,69,49,219,77,57,200,115,59,66,15,182,4,2,131,232,48,131,248,9,119,53,72,185,204,204,204,204,204,204,204,12,73,57,203,119,38,117,17,69,133,210,116,7,131,248,8,119,26,235,5,131,248,7,119,19,77,107,219,10,73,1,195,73,255,192,235,192,184,1,0,0,0,235,2,49,192,83,65,84,72,137,195,76,139,99,16,72,139,11,77,49,192,73,57,200,115,18,79,139,12,196,73,129,249,255,0,0,0,119,123,73,255,192,235,233,72,137,200,72,61,255,255,255,127,119,113,72,193,224,3,72,131,192,32,114,103,72,131,192,7,114,97,72,131,224,248,76,137,249,76,137,250,72,1,194,114,82,72,184,0,0,0,0,0,1,0,0,72,57,194,119,67,73,137,215,73,141,4,14,72,139,11,72,137,8,72,137,72,8,72,141,80,32,72,137,80,16,72,199,64,24,0,0,0,0,77,49,192,73,57,200,115,13,79,139,12,196,78,137,12,194,73,255,192,235,238,186,1,0,0,0,235,20,49,210,49,192,235,14,184,60,0,0,0,191,111,0,0,0,15,5,15,11,65,92,91,65,131,250,1,116,85,65,131,250,9,15,133,135,0,0,0,102,72,15,110,192,102,15,46,192,122,124,102,15,87,201,102,15,46,193,114,114,242,72,15,44,200,72,133,201,120,104,242,72,15,42,201,242,15,92,193,73,187,0,0,0,0,101,205,205,65,102,73,15,110,211,242,15,89,194,242,76,15,44,192,73,129,248,0,202,154,59,115,62,235,11,72,133,192,120,55,72,137,193,69,49,192,72,131,236,16,72,137,12,36,76,137,68,36,8,184,35,0,0,0,72,137,231,49,246,15,5,72,131,196,16,72,133,192,120,15,49,192,186,1,0,0,0,65,186,7,0,0,0,235,10,49,192,49,210,65,186,7,0,0,0,144,65,15,182,3,73,255,195,60,64,114,108,60,71,114,41,60,103,114,53,60,119,114,64,60,128,114,68,60,255,116,91,60,254,116,91,60,253,116,100,60,252,116,69,45,192,0,0,0,72,152,255,116,197,0,235,91,131,232,64,193,224,4,255,116,5,24,255,116,5,16,235,36,247,216,131,192,70,72,152,255,116,197,0,106,1,235,21,131,232,103,80,106,1,235,13,247,216,131,192,118,72,152,255,116,197,0,106,3,255,201,235,35,65,15,182,3,73,255,195,80,235,25,65,82,235,21,73,99,3,73,131,195,4,255,116,5,0,235,8,73,99,3,73,131,195,4,80,255,201,15,133,101,255,255,255,65,83,255,226,72,133,192,116,24,72,139,16,72,133,210,116,16,72,141,112,8,184,1,0,0,0,191,1,0,0,0,15,5,77,137,248,69,49,201,79,141,84,8,8,73,187,0,0,0,0,0,1,0,0,77,57,218,115,83,75,141,52,22,49,192,49,255,186,1,0,0,0,15,5,72,133,192,126,12,15,182,6,60,10,116,10,73,255,193,235,204,77,133,201,116,42,77,133,201,116,16,79,141,84,6,8,67,128,124,10,255,13,117,3,73,255,201,75,141,4,6,76,137,8,79,141,84,8,15,73,131,226,248,77,137,215,235,18,49,192,235,14,184,60,0,0,0,191,111,0,0,0,15,5,15,11,65,80,65,81,65,83,73,137,192,49,210,65,186,1,0,0,0,72,133,201,120,34,184,1,0,0,0,72,133,201,116,110,246,193,1,116,6,73,15,175,192,112,87,72,209,233,116,94,77,15,175,192,112,76,235,232,77,133,192,116,76,73,137,203,73,247,219,242,73,15,42,192,73,185,0,0,0,0,0,0,240,63,102,73,15,110,201,65,246,195,1,116,4,242,15,89,200,73,209,235,116,6,242,15,89,192,235,235,102,73,15,110,193,242,15,94,193,102,72,15,126,192,65,186,9,0,0,0,235,12,186,2,0,0,0,235,5,186,1,0,0,0,65,91,65,89,65,88,65,80,65,81,65,83,102,72,15,110,192,69,49,192,72,133,201,121,28,65,184,1,0,0,0,72,247,217,102,15,239,210,102,15,46,194,122,9,117,7,186,1,0,0,0,235,85,73,185,0,0,0,0,0,0,240,63,102,73,15,110,201,72,133,201,116,24,72,247,193,1,0,0,0,116,4,242,15,89,200,72,209,233,116,6,242,15,89,192,235,232,69,133,192,116,23,73,185,0,0,0,0,0,0,240,63,102,73,15,110,193,242,15,94,193,102,15,40,200,102,72,15,126,200,49,210,65,186,9,0,0,0,65,91,65,89,65,88,184,1,0,0,0,191,2,0,0,0,72,141,53,21,0,0,0,186,100,0,0,0,15,5,184,60,0,0,0,191,66,0,0,0,15,5,15,11,69,82,40,107,105,110,100,61,39,105,109,109,117,116,97,98,108,101,39,44,32,109,101,115,115,97,103,101,61,39,99,97,110,110,111,116,32,109,117,116,97,116,101,32,102,114,111,122,101,110,32,99,111,110,116,97,105,110,101,114,39,44,32,112,97,121,108,111,97,100,61,110,110,44,32,99,97,117,115,101,61,110,110,44,32,115,117,112,112,114,101,115,115,101,100,61,91,93,41,10,69,82,40,107,105,110,100,61,39,101,110,99,111,100,105,110,103,39,44,32,109,101,115,115,97,103,101,61,39,101,109,98,101,100,100,101,100,32,78,85,76,32,105,115,32,110,111,116,32,118,97,108,105,100,32,105,110,32,116,101,114,109,105,110,97,116,101,100,32,104,111,115,116,32,116,101,120,116,39,44,32,112,97,121,108,111,97,100,61,110,110,44,32,99,97,117,115,101,61,110,110,44,32,115,117,112,112,114,101,115,115,101,100,61,91,93,41,10,72,131,236,40,72,141,116,36,39,198,6,10,185,1,0,0,0,73,137,192,69,49,201,77,133,192,121,9,65,185,1,0,0,0,73,247,216,77,133,192,117,10,72,255,206,198,6,48,255,193,235,32,76,137,192,49,210,65,186,10,0,0,0,73,247,242,128,194,48,72,255,206,136,22,255,193,73,137,192,77,133,192,117,224,69,133,201,116,8,72,255,206,198,6,45,255,193,137,202,184,1,0,0,0,191,1,0,0,0,15,5,72,131,196,40,49,192,83,65,84,65,85,65,80,65,81,72,137,195,72,133,219,116,87,76,139,35,77,133,228,116,69,76,139,107,16,72,139,83,24,72,131,250,1,117,65,73,199,192,1,0,0,0,77,57,224,115,43,79,139,76,197,0,76,137,193,72,133,201,116,20,73,139,68,205,248,76,57,200,126,10,73,137,68,205,0,72,255,201,235,231,77,137,76,205,0,73,255,192,235,208,72,137,216,186,1,0,0,0,235,4,49,192,49,210,65,89,65,88,65,93,65,92,91,65,91,65,15,182,11,73,255,195,133,201,116,57,128,249,1,116,36,128,249,2,116,40,73,15,190,19,73,255,195,72,139,68,213,0,128,249,4,117,30,73,15,190,19,73,255,195,76,139,84,213,0,235,16,65,15,182,3,73,255,195,235,7,65,139,3,73,131,195,4,73,15,190,11,72,137,68,205,0,73,15,190,75,1,65,15,182,83,2,128,250,11,117,3,76,137,210,72,137,84,205,0,73,131,195,3,65,255,227,76,139,1,77,133,192,116,87,72,131,250,255,117,4,73,141,80,255,76,57,194,115,72,76,139,73,16,69,49,219,73,139,4,209,73,199,194,1,0,0,0,77,133,219,116,4,77,139,20,211,73,141,112,255,72,57,242,115,28,73,139,116,209,8,73,137,52,209,77,133,219,116,9,73,139,116,211,8,73,137,52,211,72,255,194,235,219,73,255,200,76,137,1,235,14,184,60,0,0,0,191,66,0,0,0,15,5,15,11,65,85,77,139,110,232,83,65,84,72,133,192,116,77,76,139,0,76,141,72,8,73,139,77,8,73,141,116,205,24,72,139,62,72,133,255,116,53,49,201,76,57,193,115,14,138,20,15,65,58,20,9,117,31,72,255,193,235,237,128,60,15,61,117,20,72,141,92,15,1,69,49,228,66,128,60,35,0,116,16,73,255,196,235,244,72,131,198,8,235,195,49,219,69,49,228,72,133,219,69,82,40,107,105,110,100,61,39,114,97,110,103,101,39,44,32,109,101,115,115,97,103,101,61,39,105,110,116,101,103,101,114,32,101,120,112,111,110,101,110,116,105,97,116,105,111,110,32,111,118,101,114,102,108,111,119,39,44,32,112,97,121,108,111,97,100,61,110,110,44,32,99,97,117,115,101,61,110,110,44,32,115,117,112,112,114,101,115,115,101,100,61,91,93,41,10,69,82,40,107,105,110,100,61,39,115,116,97,116,101,39,44,32,109,101,115,115,97,103,101,61,39,112,99,32,114,101,113,117,105,114,101,115,32,110,111,110,45,101,109,112,116,121,32,97,114,103,118,32,108,105,115,116,39,44,32,112,97,121,108,111,97,100,61,110,110,44,32,99,97,117,115,101,61,110,110,44,32,115,117,112,112,114,101,115,115,101,100,61,91,93,41,10,69,82,40,107,105,110,100,61,39,101,110,99,111,100,105,110,103,39,44,32,109,101,115,115,97,103,101,61,39,116,101,120,116,32,102,105,108,101,32,105,115,32,110,111,116,32,118,97,108,105,100,32,85,84,70,45,56,39,44,32,112,97,121,108,111,97,100,61,110,110,44,32,99,97,117,115,101,61,110,110,44,32,115,117,112,112,114,101,115,115,101,100,61,91,93,41,10,69,82,40,107,105,110,100,61,39,116,121,112,101,39,44,32,109,101,115,115,97,103,101,61,39,112,99,32,97,114,103,118,32,101,110,116,114,105,101,115,32,109,117,115,116,32,98,101,32,115,116,114,105,110,103,115,39,44,32,112,97,121,108,111,97,100,61,110,110,44,32,99,97,117,115,101,61,110,110,44,32,115,117,112,112,114,101,115,115,101,100,61,91,93,41,10,69,82,40,107,105,110,100,61,39,116,121,112,101,39,44,32,109,101,115,115,97,103,101,61,39,115,108,101,101,112,32,100,117,114,97,116,105,111,110,32,109,117,115,116,32,98,101,32,110,117,109,101,114,105,99,39,44,32,112,97,121,108,111,97,100,61,110,110,44,32,99,97,117,115,101,61,110,110,44,32,115,117,112,112,114,101,115,115,101,100,61,91,93,41,10,69,82,40,107,105,110,100,61,39,115,116,97,116,101,39,44,32,109,101,115,115,97,103,101,61,39,99,97,110,110,111,116,32,111,112,101,110,32,102,105,108,101,32,102,111,114,32,114,101,97,100,105,110,103,39,44,32,112,97,121,108,111,97,100,61,110,110,44,32,99,97,117,115,101,61,110,110,44,32,115,117,112,112,114,101,115,115,101,100,61,91,93,41,10,76,139,1,76,139,73,16,69,49,219,49,246,76,57,198,115,67,73,57,20,241,116,5,72,255,198,235,240,77,141,80,255,76,57,214,115,28,73,139,68,241,8,73,137,4,241,77,133,219,116,9,73,139,68,243,8,73,137,4,243,72,255,198,235,219,73,255,200,76,137,1,184,1,0,0,0,65,186,6,0,0,0,235,10,49,192,65,186,6,0,0,0,235,0,69,82,40,107,105,110,100,61,39,115,116,97,116,101,39,44,32,109,101,115,115,97,103,101,61,39,122,101,114,111,32,116,111,32,110,101,103,97,116,105,118,101,32,101,120,112,111,110,101,110,116,39,44,32,112,97,121,108,111,97,100,61,110,110,44,32,99,97,117,115,101,61,110,110,44,32,115,117,112,112,114,101,115,115,101,100,61,91,93,41,10,76,139,1,76,139,73,16,69,49,210,77,57,194,115,73,75,141,12,18,77,139,28,201,72,129,250,0,1,0,0,124,35,73,129,251,0,1,0,0,124,42,73,139,11,72,59,10,117,34,86,87,73,141,115,8,72,141,122,8,243,166,95,94,117,18,235,5,73,57,211,117,11,75,141,12,18,73,139,68,201,8,235,7,73,255,194,235,178,49,192,76,139,1,76,139,73,16,69,49,210,77,57,194,115,73,75,141,12,18,77,139,28,201,72,129,250,0,1,0,0,124,35,73,129,251,0,1,0,0,124,42,73,139,11,72,59,10,117,34,86,87,73,141,115,8,72,141,122,8,243,166,95,94,117,18,235,5,73,57,211,117,11,184,1,0,0,0,144,144,144,144,235,7,73,255,194,235,178,49,192,69,82,40,107,105,110,100,61,39,114,97,110,103,101,39,44,32,109,101,115,115,97,103,101,61,39,110,101,103,97,116,105,118,101,32,115,108,101,101,112,32,100,117,114,97,116,105,111,110,39,44,32,112,97,121,108,111,97,100,61,110,110,44,32,99,97,117,115,101,61,110,110,44,32,115,117,112,112,114,101,115,115,101,100,61,91,93,41,10,69,82,40,107,105,110,100,61,39,116,121,112,101,39,44,32,109,101,115,115,97,103,101,61,39,102,116,32,114,101,113,117,105,114,101,115,32,112,97,116,104,32,115,116,114,105,110,103,39,44,32,112,97,121,108,111,97,100,61,110,110,44,32,99,97,117,115,101,61,110,110,44,32,115,117,112,112,114,101,115,115,101,100,61,91,93,41,10,83,72,133,192,116,77,129,56,83,79,67,75,117,69,72,131,120,16,0,117,62,72,139,120,8,72,131,236,32,199,68,36,16,16,0,0,0,72,141,52,36,72,141,84,36,16,184,51,0,0,0,15,5,72,133,192,120,21,15,183,68,36,2,102,193,192,8,72,131,196,32,186,1,0,0,0,91,235,9,72,131,196,32,49,192,49,210,91,69,82,40,107,105,110,100,61,39,116,121,112,101,39,44,32,109,101,115,115,97,103,101,61,39,101,118,32,114,101,113,117,105,114,101,115,32,115,116,114,105,110,103,39,44,32,112,97,121,108,111,97,100,61,110,110,44,32,99,97,117,115,101,61,110,110,44,32,115,117,112,112,114,101,115,115,101,100,61,91,93,41,10,69,82,40,107,105,110,100,61,39,105,111,39,44,32,109,101,115,115,97,103,101,61,39,102,105,108,101,32,114,101,97,100,32,102,97,105,108,101,100,39,44,32,112,97,121,108,111,97,100,61,110,110,44,32,99,97,117,115,101,61,110,110,44,32,115,117,112,112,114,101,115,115,101,100,61,91,93,41,10,72,137,193,65,90,90,72,137,17,76,139,65,16,76,139,73,24,76,141,92,36,8,72,133,210,116,27,72,255,202,73,139,3,73,137,4,209,73,139,67,8,73,137,4,208,73,131,195,16,72,133,210,117,229,72,137,200]];BT.al[d,[65,186,3,0,0,0,72,139,17,65,91,72,209,226,72,141,36,212,65,255,227,72,137,193,73,137,192,73,193,232,52,65,129,224,255,7,0,0,65,129,248,255,7,0,0,116,45,65,129,248,62,4,0,0,114,19,119,34,72,133,201,121,29,73,137,201,73,193,225,12,77,133,201,117,17,102,72,15,110,193,242,72,15,44,192,186,1,0,0,0,235,4,49,192,49,210,144,72,133,192,116,55,72,139,8,76,139,64,16,69,49,201,73,57,201,115,55,75,139,20,200,72,133,210,116,31,76,139,18,76,141,90,8,49,246,76,57,214,115,12,65,128,60,51,0,116,10,72,255,198,235,239,73,255,193,235,211,49,192,49,210,65,186,8,0,0,0,76,139,1,76,139,10,76,139,81,16,76,139,90,16,49,192,76,57,192,115,25,76,57,200,115,38,73,139,52,194,73,139,60,195,72,57,254,114,16,119,23,72,255,192,235,226,76,57,200,114,4,49,192,235,14,72,199,192,255,255,255,255,235,5,184,1,0,0,0,72,139,76,36,16,76,139,1,76,139,73,24,76,139,89,16,72,139,80,16,72,139,112,24,72,49,255,76,57,199,125,17,73,139,4,251,72,137,4,250,76,137,12,254,72,255,199,235,234,72,137,81,16,72,137,113,24,65,90,88,89,65,91,65,89,65,88,95,94,72,137,193,65,90,90,72,137,17,76,137,81,24,76,139,65,16,76,141,76,36,8,72,133,210,116,19,72,255,202,73,139,1,73,137,4,208,73,131,193,8,72,133,210,117,237,72,137,200,65,186,3,0,0,0,72,139,17,65,91,72,141,36,212,65,255,227,83,72,137,195,72,133,219,116,49,129,59,83,79,67,75,117,41,72,131,123,16,0,117,34,72,129,254,255,255,0,0,119,25,72,139,123,8,184,50,0,0,0,15,5,72,133,192,120,9,49,192,186,1,0,0,0,235,4,49,192,49,210,91,83,69,49,210,184,41,0,0,0,191,2,0,0,0,190,1,0,0,0,49,210,15,5,72,131,248,232,117,68,69,133,210,117,63,80,83,81,82,86,87,65,80,65,81,65,82,65,83,65,84,65,85,65,86,65,87,76,137,247,72,137,230,83,72,133,192,116,47,129,56,83,79,67,75,117,39,72,131,120,16,0,117,22,72,137,195,72,139,120,8,184,3,0,0,0,15,5,72,199,67,16,1,0,0,0,49,192,186,1,0,0,0,91,235,5,49,192,49,210,91,73,137,194,73,139,18,73,141,114,8,184,1,0,0,0,191,1,0,0,0,15,5,72,131,236,8,198,4,36,10,184,1,0,0,0,191,1,0,0,0,72,137,230,186,1,0,0,0,15,5,72,131,196,8,49,192,65,92,89,76,139,1,76,137,2,76,139,65,8,76,137,66,8,76,139,65,16,76,137,66,16,76,139,65,24,76,137,66,24,76,139,65,32,76,137,66,32,76,139,65,40,76,137,66,40,72,131,122,24,0,15,133,65,89,72,133,192,116,41,73,137,192,77,137,8,73,141,120,8,69,49,210,77,57,234,115,18,75,139,52,212,72,139,14,72,131,198,8,243,164,73,255,194,235,233,76,137,192,235,2,49,192,65,93,65,92,91,81,72,139,76,36,16,72,137,8,89,72,199,64,8,0,0,0,0,72,199,64,16,0,0,0,0,72,199,64,24,0,0,0,0,72,199,64,32,0,0,0,0,72,199,64,40,0,0,0,0,194,8,0,65,90,90,65,88,72,137,193,72,137,17,72,199,65,24,1,0,0,0,76,139,73,16,69,49,219,72,133,210,116,17,67,15,182,4,24,75,137,4,217,73,255,195,73,57,211,114,239,72,137,200,195,83,65,84,65,85,72,137,195,76,139,99,16,76,139,43,69,49,201,69,49,210,77,57,234,115,15,75,139,4,212,72,139,8,73,1,201,73,255,194,235,236,76,137,200,72,131,192,8,65,81,72,137,193,72,139,17,69,49,192,69,49,201,73,57,209,115,26,66,15,182,68,9,8,131,232,48,131,248,9,119,17,77,107,192,10,73,1,192,73,255,193,235,225,76,137,192,235,2,49,192,83,72,137,195,72,141,120,8,190,0,16,0,0,184,79,0,0,0,15,5,72,133,192,126,18,72,141,72,255,72,137,11,72,137,216,186,1,0,0,0,91,235,5,49,192,49,210,91,76,139,1,76,59,2,117,38,76,139,73,16,76,139,82,16,69,49,219,77,57,195,115,15,75,139,4,217,75,59,4,218,117,12,73,255,195,235,236,184,1,0,0,0,235,2,49,192,72,199,0,35,82,82,69,72,199,64,8,0,0,0,0,72,199,64,16,0,0,0,0,72,199,64,24,0,0,0,0,72,199,64,32,0,0,0,0,72,199,64,40,0,0,0,0,72,199,0,39,82,82,69,72,199,64,8,0,0,0,0,72,199,64,16,0,0,0,0,72,199,64,24,0,0,0,0,72,199,64,32,0,0,0,0,72,199,64,40,0,0,0,0,83,65,84,72,137,195,76,139,35,74,141,4,229,8,0,0,0,69,49,192,76,139,75,16,77,57,224,115,17,75,139,20,193,72,139,18,72,141,68,16,1,73,255,192,235,234,81,65,80,49,210,72,133,192,116,31,72,139,8,76,141,64,8,72,133,201,116,14,65,128,56,0,116,13,73,255,192,72,255,201,235,237,186,1,0,0,0,65,88,89,72,133,192,116,27,72,139,8,76,141,64,8,69,49,201,73,57,201,115,27,67,128,60,8,0,116,5,73,255,193,235,239,49,192,49,210,65,186,7,0,0,0,76,139,1,76,59,2,117,32,69,49,201,77,57,193,115,17,66,138,68,9,8,66,58,68,10,8,117,12,73,255,193,235,234,184,1,0,0,0,235,2,49,192,186,3,0,0,0,65,186,34,64,0,0,73,199,192,255,255,255,255,69,49,201,15,5,72,133,192,120,27,76,141,112,48,69,49,255,77,137,118,240,72,186,90,72,137,193,76,139,65,16,76,139,25,73,255,203,75,139,4,216,73,57,211,118,14,75,139,116,216,248,75,137,52,216,73,255,203,235,237,73,137,4,208,0,0,0,0,65,95,65,94,65,93,65,92,65,91,65,90,65,89,65,88,95,94,90,89,91,88,65,186,1,0,0,0,235,163,72,133,192,15,136,0,0,0,0,65,95,65,94,65,93,65,92,65,91,65,90,65,89,65,88,95,94,90,89,91,88,184,43,0,0,0,49,246,49,210,15,5,76,139,65,16,76,139,89,24,77,133,219,116,17,73,131,251,15,118,6,77,139,20,195,235,8,77,137,218,235,3,69,49,210,73,139,4,192,76,139,1,72,133,210,121,3,76,1,194,72,133,210,120,13,76,57,194,115,8,65,187,1,0,0,0,235,3,69,49,219,77,133,219,89,72,133,192,116,26,72,199,0,0,0,0,0,72,137,72,8,72,141,80,32,72,137,80,16,72,199,64,24,0,0,0,0,89,72,133,192,116,27,72,199,0,0,0,0,0,72,137,72,8,72,141,80,32,72,137,80,16,76,141,4,202,76,137,64,24,76,137,192,49,210,65,186,10,0,0,0,73,247,242,128,194,48,72,255,206,136,22,72,255,193,73,137,192,77,133,192,117,0,0,0,0,73,137,192,76,137,223,72,193,231,3,76,1,199,73,139,73,16,73,139,113,24,73,139,17,69,49,210,72,139,17,76,139,65,16,76,139,73,24,88,65,90,73,137,4,208,77,137,20,209,72,255,194,72,137,17,72,137,200,76,139,1,72,133,192,121,3,76,1,192,72,133,192,120,12,76,57,192,115,7,186,1,0,0,0,235,2,49,210,73,137,86,248,235,14,184,60,0,0,0,191,111,0,0,0,15,5,15,11,73,199,70,208,0,0,0,0,72,184,76,137,32,72,141,120,8,72,137,222,76,137,225,243,164,65,186,2,0,0,0,65,92,91,186,1,0,0,0,80,83,81,82,86,87,65,80,65,81,65,82,65,83,65,84,65,85,65,86,65,87,76,137,247,72,137,230,232,76,139,88,24,77,133,219,117,6,76,137,80,24,235,13,77,57,211,116,8,72,199,64,24,0,0,0,0,72,199,66,24,0,0,0,0,72,199,66,32,0,0,0,0,72,199,66,40,0,0,0,0,72,137,208,102,72,15,110,208,242,15,94,202,242,15,88,193,102,72,15,126,192,72,131,196,16,186,1,0,0,0,0,0,0,0,76,137,84,36,8,72,137,108,36,16,72,199,68,36,32,0,0,0,0,73,137,166,72,139,1,72,133,192,116,18,72,255,200,72,137,1,72,139,81,16,72,199,4,194,0,0,0,0,72,137,194,72,193,234,52,129,226,255,7,0,0,129,250,255,7,0,0,15,149,194,15,182,210,65,92,89,76,137,34,76,139,65,32,76,137,66,8,72,137,81,32,72,255,65,40,72,137,200,91,199,0,83,79,67,75,72,137,88,8,72,199,64,16,0,0,0,0,186,1,0,0,0,91,0,0,0,0,74,139,4,209,75,137,4,208,74,139,4,214,74,137,4,215,73,255,194,73,137,66,24,77,139,90,8,73,139,106,16,73,139,18,73,141,98,48,73,137,150,76,137,24,86,87,75,141,116,8,8,72,141,120,8,76,137,217,243,164,95,94,72,139,17,76,139,89,16,88,73,137,4,211,72,255,194,72,137,17,72,137,200,91,199,0,83,79,67,75,72,137,88,8,72,199,64,16,0,0,0,0,91,72,139,72,16,72,139,17,72,137,20,36,72,139,81,8,72,137,84,36,8,80,81,65,82,72,137,200,185,4,0,0,0,72,57,200,72,15,76,193,0,0,0,0,186,97,0,0,0,184,1,0,0,0,15,5,49,192,0,0,0,0,186,91,0,0,0,184,1,0,0,0,15,5,49,192,0,0,0,0,186,95,0,0,0,184,1,0,0,0,15,5,49,192,0,0,0,0,186,89,0,0,0,184,1,0,0,0,15,5,49,192,0,0,0,0,186,96,0,0,0,184,1,0,0,0,15,5,49,192,0,0,0,0,186,83,0,0,0,184,1,0,0,0,15,5,49,192,0,0,0,0,186,88,0,0,0,184,1,0,0,0,15,5,49,192,0,0,0,0,186,118,0,0,0,184,1,0,0,0,15,5,49,192,0,0,0,0,186,79,0,0,0,184,1,0,0,0,15,5,49,192,0,0,0,0,186,94,0,0,0,184,1,0,0,0,15,5,49,192,65,82,80,73,137,201,72,139,17,76,139,89,8,76,57,218,15,130,0,0,0,0,242,72,15,42,4,36,242,72,15,42,76,36,8,0,0,0,0,73,137,195,73,139,73,16,73,139,17,69,49,192,49,192,186,1,0,0,0,65,186,7,0,0,0,65,92,91,76,139,65,16,73,137,4,208,76,139,65,24,77,137,20,208,80,73,137,201,72,139,17,76,139,81,8,76,57,210,15,130,86,87,65,80,65,81,65,83,81,80,65,82,72,139,65,8,72,129,236,0,16,0,0,198,4,36,0,255,200,117,241,72,199,2,33,82,82,69,72,137,66,8,72,199,66,16,72,139,120,8,49,246,49,210,184,43,0,0,0,15,5,72,139,65,24,76,139,89,8,73,193,227,3,76,1,216,0,0,0,0,74,139,4,193,75,137,4,195,73,255,192,77,137,89,8,77,137,65,16,73,137,121,24,76,137,201,73,137,193,72,141,112,31,198,6,0,49,201,69,49,219,102,15,87,210,102,15,46,202,15,149,194,15,182,210,80,81,185,4,0,0,0,72,57,200,72,15,76,193,77,133,192,121,9,65,187,1,0,0,0,73,247,216,69,133,219,116,9,72,255,206,198,6,45,72,255,193,72,209,224,72,133,192,15,149,192,72,15,182,192,73,184,0,0,0,0,0,0,0,128,76,57,192,0,0,0,0,77,139,98,32,77,133,228,15,132,15,148,192,15,155,194,32,208,72,15,182,192,15,149,192,15,154,194,8,208,72,15,182,192,15,146,192,15,155,194,32,208,72,15,182,192,15,150,192,15,155,194,32,208,72,15,182,192,72,139,81,24,72,139,65,8,72,141,20,194,73,137,9,73,141,121,8,243,164,76,137,200,72,137,195,76,137,199,72,141,115,8,232,0,0,0,0,76,137,98,24,72,137,208,72,139,73,16,72,193,224,4,72,1,193,77,137,81,8,77,137,89,16,76,137,201,242,72,15,42,192,102,72,15,126,192,72,131,236,16,184,228,0,0,0,191,72,137,230,15,5,72,133,192,15,136,72,133,192,15,148,192,72,15,182,192,0,0,0,0,72,131,192,32,15,130,0,0,0,0,65,186,4,0,0,0,0,0,0,0,65,187,4,0,0,0,242,15,92,193,102,72,15,126,192,242,15,89,193,102,72,15,126,192,184,9,0,0,0,49,255,72,190,77,137,209,73,137,195,65,88,88,80,72,141,4,197,32,0,0,0,80,72,193,224,4,72,131,192,32,0,0,0,0,77,133,210,15,133,65,90,65,89,72,133,192,15,132,0,0,0,0,77,133,219,15,133,65,90,88,65,88,90,65,91,89,72,139,81,16,72,139,4,194,72,131,196,16,49,192,49,210,72,139,132,36,120,0,0,0,76,139,92,36,112,65,255,211,73,137,192,90,89,77,133,192,0,0,0,0,65,81,65,82,76,139,89,24,73,131,251,15,201,65,93,65,92,49,192,195,72,137,207,72,137,214,186,72,139,69,16,73,137,194,77,137,218,73,131,250,9,77,137,218,73,131,250,1,77,137,218,73,131,250,2,73,137,230,69,49,255,129,56,85,82,82,69,129,56,84,82,82,69,129,56,82,82,82,69,129,56,83,82,82,69,129,56,52,82,82,69,129,56,53,82,82,69,129,56,48,82,82,69,129,56,49,82,82,69,129,56,50,82,82,69,129,56,51,82,82,69,129,56,42,82,82,69,129,56,43,82,82,69,0,0,0,0,65,82,72,137,202,72,137,193,201,65,95,65,94,195,15,182,68,1,8,72,153,72,247,249,72,137,68,36,32,72,131,121,24,15,76,137,84,36,32,250,244,235,253,72,15,175,193,72,131,57,0,128,72,15,128,246,65,15,128,15,34,216,72,41,200,72,137,196,255,208]];_tpldata_=d;_tplindex_=[47,52,3,0,59,135,3,0,157,115,180,0,51,138,13,0,49,140,5,0,54,138,10,0,167,128,69,0,14,100,66,1,155,98,115,1,103,140,2,0,99,136,3,0,74,72,4,0,229,3,3,0,94,140,3,0,229,3,3,0,54,140,5,0,39,1,3,0,59,140,5,0,102,80,60,2,162,72,5,0,161,9,3,0,167,12,3,0,206,138,10,0,141,135,25,0,21,128,76,0,71,135,9,0,20,139,9,0,29,139,9,0,155,118,9,0,210,84,255,1,251,137,14,0,67,6,3,0,81,108,3,0,39,97,116,1,162,82,48,2,209,139,6,0,231,129,4,0,74,140,4,0,98,7,3,0,206,133,35,0,209,73,3,0,219,108,3,0,255,75,3,0,145,134,30,0,110,139,8,0,146,137,15,0,64,138,13,0,20,139,9,0,28,42,186,9,43,130,56,0,72,120,117,0,82,42,225,4,87,42,147,4,47,118,4,0,162,138,11,0,161,137,15,0,35,135,27,0,102,80,60,2,29,139,9,0,255,131,47,0,46,132,47,0,220,130,40,0,215,139,6,0,106,136,18,0,111,122,97,0,221,139,6,0,124,136,18,0,13,125,91,0,227,139,6,0,141,135,25,0,142,136,18,0,242,123,95,0,233,139,6,0,160,136,18,0,28,126,89,0,239,139,6,0,208,122,97,0,245,139,6,0,178,136,18,0,146,123,96,0,90,138,12,0,251,139,6,0,196,136,18,0,37,127,83,0,1,140,6,0,214,136,18,0,117,126,88,0,7,140,6,0,232,136,18,0,210,119,118,0,13,140,6,0,102,138,12,0,250,136,18,0,120,127,79,0,19,140,6,0,12,137,18,0,81,124,94,0,25,140,6,0,49,123,97,0,214,51,82,8,99,130,56,0,173,138,11,0,114,138,12,0,166,135,25,0,89,135,26,0,81,138,9,0,31,140,6,0,239,135,22,0,96,119,14,0,210,130,53,0,40,60,34,8,242,108,251,0,189,120,117,0,126,138,12,0,184,138,11,0,174,139,7,0,74,68,244,3,171,90,204,1,59,131,50,0,155,130,55,0,159,131,48,0,183,132,42,0,12,122,99,0,205,134,29,0,38,139,9,0,165,88,13,0,82,137,16,0,97,128,70,0,93,132,46,0,209,86,241,1,216,138,10,0,226,138,10,0,48,137,17,0,62,135,27,0,118,139,8,0,11,133,41,0,81,116,162,0,198,103,27,1,179,129,62,0,93,133,39,0,191,135,25,0,158,75,120,2,241,129,58,0,205,126,88,0,0,0,14,21,14,21,14,21,175,134,30,0,116,129,63,0,176,137,15,0,234,134,29,0,132,133,37,0,206,135,9,0,30,114,194,0,142,112,203,0,47,136,20,0,190,118,138,0,42,118,148,0,206,138,10,0,237,109,240,0,9,138,14,0,49,129,67,0,199,127,78,0,87,136,19,0,7,131,52,0,77,138,13,0,72,119,138,0,47,139,9,0,67,136,20,0,126,139,8,0,56,139,9,0,134,139,8,0,236,138,10,0,50,121,109,0,181,139,7,0,243,116,159,0,198,139,4,0,191,139,4,0,188,139,7,0,195,139,7,0,83,114,4,0,241,133,33,0,202,139,7,0,37,140,6,0,145,134,30,0,206,133,35,0,110,139,8,0,65,139,9,0,18,134,33,0,98,137,16,0,140,102,58,1,54,138,10,0,169,133,37,0,109,131,50,0,224,114,189,0,190,111,208,0,225,104,13,1,157,115,180,0,155,98,115,1,89,113,197,0,22,78,80,2,21,94,145,1,51,138,13,0,162,82,48,2,139,132,44,0,39,97,116,1,221,110,225,0,80,101,60,1,246,107,252,0,5,136,21,0,225,132,42,0,207,131,48,0,167,128,69,0,210,84,255,1,14,100,66,1,247,106,255,0,246,138,10,0,207,107,34,0,138,138,12,0,191,137,15,0,119,92,158,1,62,72,96,3,104,125,90,0,166,95,129,1,21,128,76,0,194,125,90,0,142,139,8,0,238,105,9,1,194,88,233,1,114,137,16,0,74,139,9,0,0,139,10,0,32,100,9,0,150,139,8,0,83,139,9,0,251,137,14,0,65,137,17,0,206,137,15,0,195,138,11,0,26,136,21,0,139,73,14,0,30,137,18,0,92,139,9,0,10,139,10,0,83,134,31,0,216,135,23,0,155,118,9,0,221,137,15,0,114,134,31,0,158,139,8,0,130,137,16,0,236,128,69,0,52,133,41,0,159,121,109,0,175,124,94,0,140,102,8,0,115,135,26,0,71,135,9,0,166,139,8,0,101,139,9,0,7,135,28,0,236,137,15,0,23,138,14,0,81,81,15,0,51,134,32,0,37,138,14,0,150,138,12,0,146,117,152,0,27,76,3,0,64,140,5,0,140,102,8,0,104,125,90,0,238,105,9,1,78,140,4,0,247,106,255,0,194,88,233,1,241,129,58,0,139,132,44,0,205,126,88,0,30,114,194,0,142,112,203,0,116,129,63,0,248,5,1,0,218,8,1,0,42,2,1,0,227,6,1,0,190,118,138,0,207,51,2,0,171,51,2,0,42,118,148,0,167,1,1,0,82,140,4,0,194,125,90,0,225,104,13,1,115,135,26,0,190,111,208,0,207,131,48,0,244,90,7,0,175,124,94,0,159,121,109,0,100,10,3,0,119,82,4,0,12,114,4,0,104,139,6,0,43,140,6,0,101,139,9,0,146,117,152,0,242,108,251,0,97,140,3,0,222,0,2,0,69,140,5,0,189,120,117,0,100,140,3,0,109,131,50,0,81,116,162,0,45,82,4,0,166,139,8,0,97,113,4,0,167,73,3,0,63,54,4,0,10,52,4,0,64,6,3,0,224,114,189,0,161,9,3,0,198,103,27,1,158,75,120,2,221,110,225,0,50,4,3,0,171,90,204,1,21,94,145,1,169,133,37,0,140,102,58,1,98,137,16,0,7,135,28,0,225,132,42,0,80,101,60,1,72,120,117,0,43,130,56,0,82,42,225,4,28,42,186,9,136,42,3,0,16,1,3,0,86,140,4,0,90,140,4,0];_tplready_=1;rv 0;}
+~ac b i@i {
+    ae[];_index_:=_tplindex_;_data_:=_tpldata_;j@i:=i 4 *;p@i:=_index_[j] _index_[j 1 +] 256 * +;n@i:=_index_[j 2 +] _index_[j 3 +] 256 * +;
+    n=n p +;wl ?p<n{v@i:=_data_[p];BT.ab[b,v];p=p 1 +;}rv b;
+}
+
+##! OPT114 runtime template-cache descriptor. All simple lazily emitted
+##! helpers share the same skip, return, cache and call relocation protocol.
+~al b i@i {
+    a:=_xashared_;e@i:=a[i];
+    if ?e==0{q:=jp[b];e=ln[b];am[b,i];BT.ab[b,195];RX.bw[a,i,e];pt[b,q,ln[b]];}
+    q:=ca[b];pt[b,q,e];rv b;
+}
+~am b i@i {
+    ?i==0{rv ya[b];}
+    ?i==1{rv yb[b];}
+    ?i==8{rv yk[b];}
+    ?i==11{rv qh[b];}
+    ?i==13{rv yf[b];}
+    ?i==14{rv yg[b];}
+    ?i==17{rv yp[b];}
+    ?i==22{rv yq[b];}
+    ?i==23{rv qa[b,2];}
+    a:=[0,0,75,74,73,38,36,78,0,77,39,0,35,0,0,37,76,0,82,80,79,81,0];q@i:=a[i];rv ac[b,q 256 +];
+}

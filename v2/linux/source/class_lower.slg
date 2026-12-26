@@ -1,0 +1,350 @@
+##! C52 compact class-surface lowering.
+##! Unicode scalar/byte position bridge for class-header parsing.
+##! V2 compiler source indices are scalar indices; bc on a text object is byte indexed.
++:_CLUTF_:=0;
+~bu s@s {_CLUTF_=0;?ln[by[s]]!=ln[s]{_CLUTF_=1;}rv 0;}
+~bv s@s i@i {?_CLUTF_==1{_piece_:=s[i:i 1 +];rv bc[_piece_,0];}rv bc[s,i];}
+##! Lowers the V1 class subset onto existing functions/lists/globals before N2 parsing.
+>'@std/list':LI
+
+~aa a@s b@s {rv sx[a,b];}
+~ab c@i { ?[c==32]/[c==9]/[c==10]/[c==13]{rv 1;}rv 0;}
+~ac s@s i@i {n@i:=ln[s];wl ?i<n{?ab[bv[s,i]]==1{i=i 1 +;cl;}bl;}rv i;}
+~ad c@i {?c>=65{?c<=90{rv 1;}}rv 0;}
+~ae c@i {?c>=97{?c<=122{rv 1;}}rv 0;}
+~af c@i {?ad[c]==1{rv 1;}?ae[c]==1{rv 1;}?c>=48{?c<=57{rv 1;}}?c==95{rv 1;}rv 0;}
+
+##! Pairwise text join.
+~ag a {n@i:=ln[a];?n==0{rv '';}wl ?n>1{b:=[''];LI.pp[b];i@i:=0;wl ?i<n{if ?i 1 +<n{LI.ap[b,aa[a[i],a[i 1 +]]];}ee{LI.ap[b,a[i]];}i=i 2 +;}a=b;n=ln[a];}rv a[0];}
+~ah a s@s i@i j@i {?j>i{LI.ap[a,s[i:j]];}rv 0;}
+
+##! Parse a class identity. Public source remains exactly two uppercase letters.
+##! Module-linked source may carry an opaque $T...$ provider identity produced by ML;
+##! it is consumed here before the public N2 parser ever sees class syntax.
+~ai s@s i@i {n@i:=ln[s];?i>=n{rv nn;}if ?ba[s]==1{if ?bv[s,i]==36{?i 2 +>=n{rv nn;}?bv[s,i 1 +]!=84{rv nn;}j:=i 2 +;b:=j;wl ?j<n{c:=bv[s,j];if ?c==36{?j==b{rv nn;}rv [s[i:j 1 +],j 1 +];}?af[c]==0{rv nn;}j=j 1 +;}rv nn;}}?i 1 +>=n{rv nn;}?ad[bv[s,i]]==0{rv nn;}?ad[bv[s,i 1 +]]==0{rv nn;}rv [s[i:i 2 +],i 2 +];}
+
+##! Parse one C59 legacy dense constructor atom. C52 constructors currently have at most
+##! one parameter, so this deliberately consumes exactly one scalar/source atom.
+~av s@s i@i {
+ n@i:=ln[s];i=ac[s,i];?i>=n{rv nn;}c:=bv[s,i];
+ ## decimal integer, preserving optional $ boundary marker
+ ?c>=48{?c<=57{j:=i 1 +;wl ?j<n{c=bv[s,j];if ?c>=48{?c<=57{j=j 1 +;cl;}}bl;}?j<n{?bv[s,j]==36{j=j 1 +;}}rv [s[i:j],j];}}
+ ## quoted text/character atom, escape-aware
+ ?c==39{j:=i 1 +;wl ?j<n{c=bv[s,j];?c==92{j=j 2 +;cl;}j=j 1 +;?c==39{rv [s[i:j],j];}}er'C59 unclosed dense constructor string';}
+ ## local / extended identifier atom
+ q:=aj[s,i];?q!=nn{rv q;}rv nn;
+}
+
+##! Parse one local/field atom: lowercase or _alphanumeric_.
+~aj s@s i@i {
+ n@i:=ln[s];?i>=n{rv nn;}c:=bv[s,i];?ae[c]==1{rv [s[i:i 1 +],i 1 +];}?c!=95{rv nn;}j:=i 1 +;b:=j;
+ wl ?j<n{c=bv[s,j];?c==95{?j==b{rv nn;}rv [s[i:j 1 +],j 1 +];}?af[c]==0{rv nn;}j=j 1 +;}rv nn;
+}
+
+##! Parse canonical two-lowercase method/function name.
+~at s@s i@i {n@i:=ln[s];?i 1 +>=n{rv nn;}?ae[bv[s,i]]==0{rv nn;}?ae[bv[s,i 1 +]]==0{rv nn;}rv [s[i:i 2 +],i 2 +];}
+
+##! Find first real program token after linked imports/comments/whitespace.
+~au s@s {i@i:=0;n@i:=ln[s];wl ?i<n{c:=bv[s,i];?ab[c]==1{i=i 1 +;cl;}if ?c==35{if ?i 1 +<n{if ?bv[s,i 1 +]==35{i=i 2 +;wl ?i<n{?bv[s,i]==10{i=i 1 +;bl;}i=i 1 +;}cl;}}}ei ?c==62{i=i 1 +;wl ?i<n{?bv[s,i]==10{i=i 1 +;bl;}i=i 1 +;}cl;}rv i;}rv i;}
+
+
+##! Match closing ] for [ at i; strings are opaque.
+~aw s@s i@i {n@i:=ln[s];?i>=n{er'C52 expected argument list';}?bv[s,i]!=91{er'C52 expected argument list';}d@i:=1;j:=i 1 +;wl ?j<n{c:=bv[s,j];?c==39{j=j 1 +;wl ?j<n{c=bv[s,j];?c==92{j=j 2 +;cl;}j=j 1 +;?c==39{bl;}}cl;}if ?c==91{d=d 1 +;}ei ?c==93{d=d 1 -;?d==0{rv j;}}j=j 1 +;}er'C52 unclosed argument list';}
+
+
+##! Find inherited member in metadata map slot z, child first then parents.
+~ax c m n@s z@i {?in[n,m[z]]{rv mg[m[z],n];}p:=m[7];?p==nn{rv nn;}?![in[p,c]]{rv nn;}rv ax[c,mg[c,p],n,z];}
+
+##! Recursive inherited-member presence test; unlike ax it is safe when value is integer zero.
+~az c m n@s z@i {?in[n,m[z]]{rv 1;}p:=m[7];?p==nn{rv 0;}?![in[p,c]]{rv 0;}rv az[c,mg[c,p],n,z];}
+
+##! Whether an argument spelling has a top-level comma.
+~ay s@s {i@i:=0;n@i:=ln[s];d@i:=0;wl ?i<n{c:=bv[s,i];?c==39{i=i 1 +;wl ?i<n{c=bv[s,i];?c==92{i=i 2 +;cl;}i=i 1 +;?c==39{bl;}}cl;}if ?c==91{d=d 1 +;}ei ?c==93{?d>0{d=d 1 -;}}ei ?c==44{?d==0{rv 1;}}i=i 1 +;}rv 0;}
+
+##! Find matching } for { at i; strings/comments are opaque.
+~ak s@s i@i {
+ n@i:=ln[s];?i>=n{er'C52 expected block';}?bv[s,i]!=123{er'C52 expected block';}d@i:=1;j:=i 1 +;
+ wl ?j<n{c:=bv[s,j];
+  ?c==39{j=j 1 +;wl ?j<n{c=bv[s,j];?c==92{j=j 2 +;cl;}j=j 1 +;?c==39{bl;}}cl;}
+  ?c==35{?j 1 +<n{?bv[s,j 1 +]==35{j=j 2 +;wl ?j<n{?bv[s,j]==10{bl;}j=j 1 +;}cl;}}}
+  if ?c==123{d=d 1 +;}ei ?c==125{d=d 1 -;?d==0{rv j;}}j=j 1 +;
+ }er'C52 unclosed class/method block';
+}
+
+##! Trim surrounding ordinary whitespace.
+~al s@s {i@i:=0;n@i:=ln[s];wl ?i<n{?ab[bv[s,i]]==1{i=i 1 +;cl;}bl;}j:=n;wl ?j>i{?ab[bv[s,j 1 -]]==1{j=j 1 -;cl;}bl;}rv s[i:j];}
+
+##! One decimal digit for compact field offsets (C52 supports <=10 instance fields).
+~am x@i {d:='0123456789';?x<0{er'C52 invalid field index';}?x>=10{er'C52 supports at most ten instance fields';}rv d[x:x 1 +];}
+
+##! Scan existing two-lowercase function definitions into a used-name map.
+~an s@s {
+ m:=[:];i@i:=0;n@i:=ln[s];
+ wl ?i<n{c:=bv[s,i];
+  ?c==39{i=i 1 +;wl ?i<n{c=bv[s,i];?c==92{i=i 2 +;cl;}i=i 1 +;?c==39{bl;}}cl;}
+  ?c==35{?i 1 +<n{?bv[s,i 1 +]==35{i=i 2 +;wl ?i<n{?bv[s,i]==10{bl;}i=i 1 +;}cl;}}}
+  ?c==126{?i 2 +<n{?ae[bv[s,i 1 +]]==1{?ae[bv[s,i 2 +]]==1{mu[m,s[i 1 +:i 3 +],1];}}}}
+  i=i 1 +;
+ }rv m;
+}
+
+##! C63 linked-source predicate and unbounded internal helper ordinal. Public class
+##! lowering keeps the ordinary two-lowercase helper pool; linked module lowering uses
+##! $C...$ identities that are consumed only by the parser's compiler-only px[] entry.
+~ba s@s {p:='##! C51 native module-linked source.';n@i:=ln[p];?ln[s]<n{rv 0;}?s[0:n]==p{rv 1;}rv 0;}
+~bb x@i {a:='ABCDEFGHIJKLMNOPQRSTUVWXYZ';r:='';x=x 1 +;wl ?x>0{v:=x 1 -;d:=v 26 %;r=aa[a[d:d 1 +],r];x=v 26 //;}rv r;}
+
+##! Reverse aa..zz allocator for generated helpers; returns [name,next-counter].
+~ao u x@i {
+ if ?in['$INTERNAL$',u]{n:=aa[aa['$C',bb[x]],'$'];x=x 1 +;rv [n,x];}
+ a:='abcdefghijklmnopqrstuvwxyz';
+ wl ?x<676{v:=675 x -;q:=v 26 //;r:=v 26 %;n:=aa[a[q:q 1 +],a[r:r 1 +]];x=x 1 +;
+  ?![in[n,u]]{mu[u,n,1];rv [n,x];}}
+ er'C52 generated function symbol pool exhausted';
+}
+
+##! Find end of a class field initializer. At class-body depth zero, the next . or ~
+##! after whitespace starts another member. Returns the exclusive expression end.
+~ap s@s i@i e@i {
+ j:=i 1 //;b:=j;n:=e 1 //;d@i:=0;
+ wl ?j<n{c:=bc[s,j];
+  ?c==39{j=j 1 +;wl ?j<n{c=bc[s,j];?c==92{j=j 2 +;cl;}j=j 1 +;?c==39{bl;}}b=j;cl;}
+  if ?c==91{d=d 1 +;}ei ?c==93{?d>0{d=d 1 -;}}
+  if ?d==0{if ?ab[c]==1{k:=ac[s,j];?k>=n{rv j;}z:=bc[s,k];if ?[z==46]/[z==126]{rv j;}ei ?z==45{_nx_:=k 1 +;?_nx_<n{_nx_=ac[s,_nx_];?_nx_<n{_nc_:=bc[s,_nx_];if ?[_nc_==46]/[_nc_==126]{rv j;}}}}}}
+  j=j 1 +;b=j;
+ }rv b;
+}
+
+##! Replace .field / ..static-field in a method body.
+~aq s@s f g r@s {
+ a:=[];i:=0;b:=0;n@i:=ln[s];
+ wl ?i<n{c:=bc[s,i];
+  ?c==39{i=i 1 +;wl ?i<n{c=bc[s,i];?c==92{i=i 2 +;cl;}i=i 1 +;?c==39{bl;}}cl;}
+  if ?c==46{
+   if ?i 1 +<n{if ?bc[s,i 1 +]==46{q:=aj[s,i 2 +];if ?q!=nn{v:=q[0];?in[v,g]{ah[a,s,b,i];LI.ap[a,mg[g,v]];i=q[1];b=i;cl;}}}}
+   q:=aj[s,i 1 +];if ?q!=nn{v:=q[0];?in[v,f]{ah[a,s,b,i];t:=aa[aa[r,'['],am[mg[f,v]]];t=aa[t,']'];LI.ap[a,t];i=q[1];b=i;cl;}}
+  }
+  i=i 1 +;
+ }
+ ah[a,s,b,n];rv ag[a];
+}
+
+##! A v106 private candidate: statically lower inherited super method calls.
+##! Receiver identity is preserved: the parent's generated method sees the child
+##! instance list, whose inherited field offsets are unchanged.
+~bg s@s c p {
+ a:=[];i:=0;b:=0;n@i:=ln[s];
+ wl ?i<n {
+  if ?i 5 +<n{if ?s[i:i 3 +]=='^^.'{
+   _mn_:=s[i 3 +:i 5 +];_mh_:=ax[c,p,_mn_,3];?_mh_==nn{er'C52 super method not found';}
+   _j_:=ac[s,i 5 +];?_j_>=n{er'C52 super method missing brackets';}?bv[s,_j_]!=91{er'C52 super method requires brackets';}
+   _end_:=aw[s,_j_];_args_:=al[s[_j_ 1 +:_end_]];
+   _call_:=aa[_mh_,'[o'];?ln[_args_]>0{_call_=aa[aa[_call_,','],_args_];}_call_=aa[_call_,']'];
+   ah[a,s,b,i];LI.ap[a,_call_];i=_end_ 1 +;b=i;cl;
+  }}
+  i=i 1 +;
+ }
+ ah[a,s,b,n];rv ag[a];
+}
+
+
+##! V118 private dynamic field-held method dispatch. Generated class instances carry
+##! a per-class integer marker in their final list element. The method dispatcher
+##! resolves overrides from class metadata; it never assumes a field's class.
+##! Initial supported call surface: o[0]..o[9] .twoletter[] (no arguments).
+~qz s@s _cm_ _cs_ u x@i {
+ a:=[];b:=0;i:=0;n@i:=ln[s];_hm_:=[:];_refs_:=[];
+ wl ?i<n{
+  c:=bc[s,i];?c==39{i=i 1 +;wl ?i<n{c=bc[s,i];?c==92{i=i 2 +;cl;}i=i 1 +;?c==39{bl;}}cl;}
+  if ?i 3 +<n{if ?c==111{if ?bc[s,i 1 +]==91{_di_:=bc[s,i 2 +];if ?_di_>=48{if ?_di_<=57{if ?bc[s,i 3 +]==93{_dot_:=i 4 +;if ?_dot_ 3 +<n{if ?bc[s,_dot_]==46{
+   _mnq_:=at[s,_dot_ 1 +];if ?_mnq_!=nn{_mn_:=_mnq_[0];_br_:=_mnq_[1];if ?bc[s,_br_]==91{_end_:=aw[s,_br_];_args_:=al[s[_br_ 1 +:_end_]];?ln[_args_]>0{er'C52 dynamic field method arguments not yet supported';}
+   if ?![in[_mn_,_hm_]]{z:=ao[u,x];x=z[1];mu[_hm_,_mn_,z[0]];LI.ap[_refs_,[_mn_,z[0]]];}
+   _dh_:=mg[_hm_,_mn_];ah[a,s,b,i];LI.ap[a,aa[aa[aa[_dh_,'['],s[i:i 4 +]],']']];i=_end_ 1 +;b=i;cl;
+   }}}
+  }}}}}}}
+  i=i 1 +;
+ }
+ ah[a,s,b,n];_base_:=ag[a];_defs_:=[];_ri_:=0;
+ wl ?_ri_<ln[_refs_]{_r_:=_refs_[_ri_];_mn_:=_r_[0];_dh_:=_r_[1];_str_:=aa[aa['~',_dh_],' o{_tag_:=o[ln[o]1-];_tag_=_tag_0+;'];_ci_:=0;wl ?_ci_<ln[_cs_]{_cn_:=_cs_[_ci_];m:=mg[_cm_,_cn_];_mh_:=ax[_cm_,m,_mn_,3];if ?_mh_!=nn{_tt_:=m[10];_tts_:=@s|_tt_|;_str_=aa[_str_,'?_tag_=='];_str_=aa[_str_,_tts_];_str_=aa[_str_,'{rv '];_str_=aa[_str_,_mh_];_str_=aa[_str_,'[o]}'];}_ci_=_ci_ 1 +;}_str_=aa[_str_,'er\'C52 unknown class identity\';}\n'];LI.ap[_defs_,_str_];_ri_=_ri_ 1 +;}
+ if ?ln[_defs_]>0{_pi_:=au[_base_];_base_=aa[aa[aa[_base_[0:_pi_],ag[_defs_]],'\n'],_base_[_pi_:ln[_base_]]];}
+ rv _base_;
+}
+
+##! Parse one non-inheritance class declaration at #. Returns
+##! [class-_meta_,end,generated-source,next-_fn_-counter].
+##! _meta_=[ctor,instance-fields,static-fields,instance-methods,static-methods].
+~ar s@s i@i u x@i _cm_ {
+ n@i:=ln[s];q:=ai[s,ac[s,i 1 +]];?q==nn{rv nn;}_cn_@s:=q[0];?in[_cn_,_cm_]{er'C52 duplicate class';}j:=ac[s,q[1]];_par_:=nn;_pm_:=nn;
+ if ?j<n{if ?bv[s,j]==60{q=ai[s,ac[s,j 1 +]];?q==nn{er'C52 inheritance missing parent';}_par_=q[0];?![in[_par_,_cm_]]{er'C52 unknown parent class';}_pm_=mg[_cm_,_par_];j=ac[s,q[1]];}}
+ h:=j;wl ?h<n{?bv[s,h]==123{bl;}h=h 1 +;}?h>=n{er'C52 class missing body';}
+ _rawps_:=al[s[j:h]];_ps_:='';_hasp_:=0;_def_:=nn;
+ if ?ln[_rawps_]>0{
+  _pq_:=aj[_rawps_,0];?_pq_==nn{er'C52 unsupported constructor parameter surface';}
+  _pn_:=_pq_[0];_pk_:=ac[_rawps_,_pq_[1]];_hasp_=1;_ps_=_pn_;_d1_:=nn;_d2_:=nn;
+  if ?_pk_<ln[_rawps_]{if ?bv[_rawps_,_pk_]==61{
+   _dq_:=av[_rawps_,_pk_ 1 +];?_dq_==nn{er'C52 invalid first constructor default';}
+   _d1_=_dq_[0];_pk_=ac[_rawps_,_dq_[1]];
+  }}
+  if ?_pk_<ln[_rawps_]{
+   _pq2_:=aj[_rawps_,_pk_];?_pq2_==nn{er'C52 invalid second constructor parameter';}
+   _p2_:=_pq2_[0];_pk2_:=ac[_rawps_,_pq2_[1]];_ps_=aa[aa[_ps_,' '],_p2_];_hasp_=2;
+   if ?_pk2_<ln[_rawps_]{
+    ?bv[_rawps_,_pk2_]!=61{er'C52 invalid second constructor default';}
+    _dq2_:=av[_rawps_,_pk2_ 1 +];?_dq2_==nn{er'C52 invalid second constructor default';}
+    _d2_=_dq2_[0];?_dq2_[1]!=ln[_rawps_]{er'C52 supports at most two constructor parameters';}
+   }
+   _def_=[_d1_,_d2_];
+  }ee{_def_=_d1_;}
+ }
+ _ce_:=ak[s,h];k:=h 1 +;_fm_:=[:];_sf_:=[:];_im_:=[:];_sm_:=[:];_fr_:=[];_mr_:=[];_fi_:=0;_fin_:=nn;?_pm_!=nn{_fp_:=_pm_;wl ?_fp_!=nn{_fi_=_fi_ ln[_fp_[1]] + 1 +;_fpar_:=_fp_[7];if ?_fpar_==nn{_fp_=nn;}ee{_fp_=mg[_cm_,_fpar_];}}}_hasup_:=0;_sup_:='';_seenfield_:=0;
+ ## ctor helper
+ z:=ao[u,x];_ct_@s:=z[0];x@i=z[1];_tag_:=100000 x +;_tagtext_:=@s|_tag_|;
+ wl ?1{k=ac[s,k];?k>=_ce_{bl;}c:=bv[s,k];if ?c==35{if ?k 1 +<_ce_{if ?bv[s,k 1 +]==35{k=k 2 +;wl ?k<_ce_{if ?bv[s,k]==10{bl;}k=k 1 +;}cl;}}}_pr_:=0;if ?c==45{_pr_=1;k=ac[s,k 1 +];?k>=_ce_{er'C52 private member missing';}c=bv[s,k];}
+  if ?c==94{?k 1 +>=_ce_{er'C52 malformed super constructor';}?bv[s,k 1 +]!=94{er'C52 unsupported class body item';}?_par_==nn{er'C52 class has no parent but uses super constructor';}?_hasup_==1{er'C52 class invokes parent constructor more than once';}?_seenfield_==1{er'C52 explicit super constructor must be first child construction statement';}j:=ac[s,k 2 +];?j>=_ce_{er'C52 malformed super constructor';}?bv[s,j]!=91{er'C52 super constructor requires argument list';}e:=aw[s,j];_sup_=al[s[j 1 +:e]];?_sup_!=''{?ay[_sup_]==1{er'C52 too many parent constructor arguments';}}_hasup_=1;k=e 1 +;cl;}
+  ei ?c==46{
+   _st_:=0;k=k 1 +;?k<_ce_{?bv[s,k]==46{_st_=1;k=k 1 +;}}
+   q=aj[s,k];?q==nn{er'C52 class field missing name';}v:=q[0];k=ac[s,q[1]];?k 1 +>=_ce_{er'C52 class field missing :=';}?bv[s,k]!=58{er'C52 class field requires :=';}?bv[s,k 1 +]!=61{er'C52 class field requires :=';}k=ac[s,k 2 +];e:=ap[s,k,_ce_];_zv_:=al[s[k:e]];?ln[_zv_]==0{er'C52 empty class field initializer';}
+   _seenfield_=1;
+   if ?_st_==1{_cs_:=_cn_;?bv[_cn_,0]==36{_cs_=_cn_[1:ln[_cn_] 1 -];}_gname_:=aa[aa[aa['_S',_cs_],v],'_'];?in[v,_sf_]{er'C52 duplicate static field';}mu[_sf_,v,_gname_];LI.ap[_fr_,[v,_zv_,_gname_]];}
+   ee{?in[v,_fm_]{er'C52 duplicate instance field';}?_pm_!=nn{?az[_cm_,_pm_,v,1]==1{er'C52 inherited field redeclaration';}}mu[_fm_,v,_fi_];_fi_=_fi_ 1 +;LI.ap[_fr_,[v,_zv_,'']];}
+   k=e;cl;
+  }
+  ei ?c==126{
+   ##! V99: recognize destructor/finalizer class member ~-{body}.
+   k=ac[s,k 1 +];
+   if ?k<_ce_{if ?bv[s,k]==45{
+      ?_fin_!=nn{er'C52 duplicate finalizer';}
+      k=ac[s,k 1 +];?k>=_ce_{er'C52 finalizer missing body';}?bv[s,k]!=123{er'C52 finalizer requires body';}
+      _me_:=ak[s,k];_mb_:=s[k 1 +:_me_];z:=ao[u,x];_mh_@s:=z[0];x@i=z[1];
+      _fin_=_mh_;LI.ap[_mr_,[0,'--','',_mb_,_mh_]];k=_me_ 1 +;cl;
+   }}
+   _st_:=0;?_st_==0{}
+   ?k<_ce_{?bv[s,k]==126{_st_=1;k=k 1 +;}}
+   ?k 1 +>=_ce_{er'C52 method name missing';}?ae[bv[s,k]]==0{er'C52 method name requires lowercase';}?ae[bv[s,k 1 +]]==0{er'C52 method name requires lowercase';}_mn_:=s[k:k 2 +];k=k 2 +;_ph_:=k;wl ?k<_ce_{?bv[s,k]==123{bl;}k=k 1 +;}?k>=_ce_{er'C52 method missing body';}_mp_:=al[s[_ph_:k]];_me_:=ak[s,k];_mb_:=s[k 1 +:_me_];z=ao[u,x];_mh_@s:=z[0];x@i=z[1];
+   if ?_st_==1{?in[_mn_,_sm_]{er'C52 duplicate static method';}mu[_sm_,_mn_,aa[_mh_[0:0],_mh_]];}ee{?in[_mn_,_im_]{er'C52 duplicate instance method';}?_pr_==0{mu[_im_,_mn_,aa[_mh_[0:0],_mh_]];}}
+   LI.ap[_mr_,[_st_,_mn_,_mp_,_mb_,_mh_]];k=_me_ 1 +;cl;
+  }
+  ee{er'C52 unsupported class body item';}
+ }
+ ## Resolve parent constructor argument contract.
+ _pa_:='';if ?_pm_!=nn{_php_:=_pm_[5];_pdf_:=_pm_[6];if ?_hasup_==1{if ?_php_==0{?ln[_sup_]>0{er'C52 too many parent constructor arguments';}_pa_='';}ee{if ?ln[_sup_]==0{?_pdf_==nn{er'C52 missing required parent constructor argument';}_pa_=_pdf_;}ei ?_sup_=='xx'{?_pdf_==nn{er'C52 default sentinel used for required parent constructor argument';}_pa_=_pdf_;}ee{_pa_=_sup_;}}}ee{if ?_php_==0{_pa_='';}ei ?_pdf_!=nn{_pa_=_pdf_;}ee{er'C52 parent requires constructor arguments';}}}
+ ## Generate static globals, constructor, and methods.
+ _out_:=[];_ii_:=0;_fn_:=ln[_fr_];wl ?_ii_<_fn_{z:=_fr_[_ii_];?ln[z[2]]>0{LI.ap[_out_,aa[aa[aa['+:',z[2]],':='],z[1]]];LI.ap[_out_,'\n'];}_ii_=_ii_ 1 +;}
+ _bld_:=aa[aa['~',_ct_],_ps_];if ?_pm_==nn{_bld_=aa[_bld_,'{o:=['];_ii_=0;_first_:=1;wl ?_ii_<_fn_{z=_fr_[_ii_];?ln[z[2]]==0{?_first_==0{_bld_=aa[_bld_,','];}_bld_=aa[_bld_,z[1]];_first_=0;}_ii_=_ii_ 1 +;}?_first_==0{_bld_=aa[_bld_,','];}_bld_=aa[_bld_,_tagtext_];_bld_=aa[_bld_,'];'];}ee{_bld_=aa[aa[aa[aa[_bld_,'{o:='],_pm_[0]],'['],_pa_];_bld_=aa[_bld_,'];'];_ii_=0;wl ?_ii_<_fn_{z=_fr_[_ii_];?ln[z[2]]==0{_bld_=aa[aa[aa[_bld_,'LI.ap[o,'],z[1]],'];'];}_ii_=_ii_ 1 +;}_bld_=aa[aa[aa[_bld_,'LI.ap[o,'],_tagtext_],'];'];}if ?_fin_!=nn{_bld_=aa[aa[aa[_bld_,'LI.ap[_SLUGFINREG_,['],_tagtext_],',o]];'];}_bld_=aa[_bld_,'rv o}\n'];LI.ap[_out_,_bld_];
+ _ii_=0;_mm_:=ln[_mr_];wl ?_ii_<_mm_{z=_mr_[_ii_];_mst_:=z[0];_mps_:=z[2];_mbd_:=aq[z[3],_fm_,_sf_,'o'];?_pm_!=nn{_mbd_=bg[_mbd_,_cm_,_pm_];}_mhn_:=z[4];
+  if ?_mst_==1{_bld_=aa[aa['~',_mhn_],_mps_];}ee{_bld_=aa[aa[aa['~',_mhn_],' o'],_mps_];}
+  _bld_=aa[aa[aa[_bld_,'{'],_mbd_],'}\n'];LI.ap[_out_,_bld_];_ii_=_ii_ 1 +;}
+ _meta_:=[_ct_,_fm_,_sf_,_im_,_sm_,_hasp_,_def_,_par_,_fi_,_fin_,_tag_];mu[_cm_,_cn_,_meta_];rv [_cn_,_meta_,_ce_ 1 +,ag[_out_],x];
+}
+
+##! Rewrite constructors/static members and statically-known local instance method calls.
+~as s@s _cm_ {
+ a:=[''];LI.pp[a];i:=0;b:=0;n@i:=ln[s];_ty_:=[:];d@i:=0;
+ wl ?i<n{c:=bv[s,i];
+  ?c==39{i=i 1 +;wl ?i<n{c=bv[s,i];?c==92{i=i 2 +;cl;}i=i 1 +;?c==39{bl;}}cl;}
+  ?c==35{?i 1 +<n{?bv[s,i 1 +]==35{i=i 2 +;wl ?i<n{?bv[s,i]==10{bl;}i=i 1 +;}cl;}}}
+  if ?c==123{d=d 1 +;i=i 1 +;cl;}ei ?c==125{?d>0{d=d 1 -;}i=i 1 +;cl;}
+  ## Track root/local object type from v:=CLASS[...].
+  if ?ae[c]==1{v:=s[i:i 1 +];j:=ac[s,i 1 +];if ?j 1 +<n{if ?bv[s,j]==58{if ?bv[s,j 1 +]==61{k:=ac[s,j 2 +];_cq_:=ai[s,k];if ?_cq_!=nn{_cn_:=_cq_[0];?in[_cn_,_cm_]{_kk_:=ac[s,_cq_[1]];?_kk_<n{?bv[s,_kk_]==91{mu[_ty_,v,aa[_cn_[0:0],_cn_]];}}}}}}}
+   ## Instance field read: local object v.x is its registered instance-field index.
+   ## A two-letter method name is not consumed as a one-letter field.
+   if ?in[v,_ty_]{_fj_:=ac[s,i 1 +];if ?_fj_<n{if ?bv[s,_fj_]==46{
+     _fq_:=aj[s,_fj_ 1 +];if ?_fq_!=nn{
+      _fn_:=_fq_[0];_fe_:=_fq_[1];_bad_:=0;
+      ?_fe_<n{?af[bv[s,_fe_]]==1{_bad_=1;}}
+      if ?_bad_==0{_cn_:=mg[_ty_,v];_fm_:=mg[_cm_,_cn_];_fields_:=_fm_[1];
+       if ?in[_fn_,_fields_]{_idx_:=mg[_fields_,_fn_];
+        ah[a,s,b,i];LI.ap[a,aa[aa[aa[v,'['],am[_idx_]],']']];i=_fe_;b=i;cl;
+       }
+      }
+     }
+   }}}
+   ## instance method receiver: v._mm_[...]
+   if ?in[v,_ty_]{j=ac[s,i 1 +];if ?j<n{if ?bv[s,j]==46{_mq_:=s[j 1 +:j 3 +];if ?j 3 +<=n{_cn_:=mg[_ty_,v];m:=mg[_cm_,_cn_];_mh2_:=ax[_cm_,m,_mq_,3];?_mh2_!=nn{k:=ac[s,j 3 +];?k<n{?bv[s,k]==91{ah[a,s,b,i];h:=_mh2_;LI.ap[a,aa[aa[h,'['],v]];k=k 1 +;z:=ac[s,k];?z<n{?bv[s,z]!=93{LI.ap[a,','];}}i=k;b=i;cl;}}}}}}}
+  }
+  ## class constructor/static field/static method.
+  q:=ai[s,i];if ?q!=nn{_cn_:=q[0];if ?in[_cn_,_cm_]{m:=mg[_cm_,_cn_];j:=ac[s,q[1]];
+   if ?j<n{if ?bv[s,j]==91{if ?m[5]==2{_ds_:=m[6];_je_:=aw[s,j];_arg_:=al[s[j 1 +:_je_]];if ?ln[_arg_]==0{?_ds_[0]==nn{er'C52 missing required first constructor argument';}?_ds_[1]==nn{er'C52 missing required second constructor argument';}ah[a,s,b,i];LI.ap[a,aa[aa[aa[aa[aa[m[0],'['],_ds_[0]],','],_ds_[1]],']']];i=_je_ 1 +;b=i;cl;}ei ?ay[_arg_]==0{?_ds_[1]!=nn{ah[a,s,b,i];LI.ap[a,aa[aa[aa[aa[aa[m[0],'['],_arg_],','],_ds_[1]],']']];i=_je_ 1 +;b=i;cl;}}}if ?m[5]==1{_df_:=m[6];if ?_df_!=nn{_je_:=aw[s,j];_arg_:=al[s[j 1 +:_je_]];if ?ln[_arg_]==0{ah[a,s,b,i];LI.ap[a,aa[aa[aa[m[0],'['],_df_],']']];i=_je_ 1 +;b=i;cl;}ei ?_arg_=='xx'{ah[a,s,b,i];LI.ap[a,aa[aa[aa[m[0],'['],_df_],']']];i=_je_ 1 +;b=i;cl;}}}ah[a,s,b,i];LI.ap[a,m[0]];i=q[1];b=i;cl;}ei ?bv[s,j]==46{
+    _mq2_:=at[s,j 1 +];if ?_mq2_!=nn{_fnm_:=_mq2_[0];_mh2_:=ax[_cm_,m,_fnm_,4];?_mh2_!=nn{k:=ac[s,_mq2_[1]];?k<n{?bv[s,k]==91{ah[a,s,b,i];LI.ap[a,_mh2_];i=_mq2_[1];b=i;cl;}}}}
+    _fq_:=aj[s,j 1 +];?_fq_!=nn{_fnm_:=_fq_[0];_fh2_:=ax[_cm_,m,_fnm_,2];?_fh2_!=nn{ah[a,s,b,i];LI.ap[a,_fh2_];i=_fq_[1];b=i;cl;}}
+   }}
+   ## Dense/omitted construction is only legal when the class name itself starts at
+   ## a token boundary. Generated globals such as _SZZx_ contain a canonical class
+   ## pair internally and must never be reinterpreted as constructor syntax.
+   _tok_:=1;?i>0{?af[bv[s,i 1 -]]==1{_tok_=0;}}
+   if ?_tok_==1{
+    ## V1 dense constructor: CLASS<one-atom>. C52 class headers currently admit
+    ## zero or one ctor parameter, so this mapping is exact rather than greedy.
+    _dq_:=av[s,q[1]];if ?_dq_!=nn{?m[5]==0{er'C59 dense argument supplied to zero-parameter constructor';}ah[a,s,b,i];LI.ap[a,aa[aa[aa[m[0],'['],_dq_[0]],']']];i=_dq_[1];b=i;cl;}
+    ## Omitted constructor argument. Zero-parameter construction becomes helper[],
+    ## while a single defaulted parameter is materialized at the call site.
+    if ?m[5]==0{ah[a,s,b,i];LI.ap[a,aa[m[0],'[]']];i=q[1];b=i;cl;}ee{_df_:=m[6];?_df_==nn{er'C52 missing required constructor argument';}ah[a,s,b,i];LI.ap[a,aa[aa[aa[m[0],'['],_df_],']']];i=q[1];b=i;cl;}
+   }
+  }}
+  i=i 1 +;
+ }
+ ah[a,s,b,n];rv ag[a];
+}
+
+##! V131 private closed-world elimination of unused generated class helpers.
+##! Preserve any $C...$ identity appearing outside its own definition. Linked native
+##! programs have no external dynamic symbol lookup for these compiler-private IDs.
+~bh s@s {
+ i@i:=0;n@i:=ln[s];
+ wl ?i<n{
+  ?bv[s,i]==126{
+   j:=i 1 +;
+   if ?j 1 +<n{if ?s[j:j 2 +]=='$C'{
+    k:=j 2 +;wl ?k<n{?bv[s,k]==36{bl;}k=k 1 +;}
+    if ?k<n{
+     _name_:=s[j:k 1 +];_size_:=ln[_name_];_count_:=0;t@i:=0;
+     wl ?t<n{_end_:=t _size_ +;?_end_>n{bl;}_seg_:=s[t:_end_];?_seg_==_name_{_count_=_count_ 1 +;}t=t 1 +;}
+     if ?_count_==1{
+      h:=k 1 +;wl ?h<n{?bv[s,h]==123{bl;}h=h 1 +;}
+      ?h<n{e:=ak[s,h];s=aa[s[0:i],s[e 1 +:n]];n=ln[s];cl;}
+     }
+    }
+   }}
+  }
+  i=i 1 +;
+ }
+ rv s;
+}
+
+##! Diagnostic finalizer source transform. Keep root function definitions outside
+##! a top-level tr/fn block so uncaught errors still invoke shutdown cleanup.
+~bi s@s _runner_@s {
+ _defs_:=[];_stmts_:=[];_p_:=au[s];_head_:=s[0:_p_];_i_:=_p_;_b_:=_i_;_n_:=ln[s];_depth_:=0;
+ wl ?_i_<_n_{_c_:=bv[s,_i_];
+  if ?_c_==39{_i_=_i_ 1 +;wl ?_i_<_n_{_cc_:=bv[s,_i_];if ?_cc_==92{_i_=_i_ 2 +;cl;}_i_=_i_ 1 +;?_cc_==39{bl;}}cl;}
+  if ?_c_==35{if ?_i_ 1 +<_n_{if ?bv[s,_i_ 1 +]==35{_i_=_i_ 2 +;wl ?_i_<_n_{_c_:=bv[s,_i_];?_c_==10{bl;}_i_=_i_ 1 +;}cl;}}}
+  if ?_c_==43{if ?_depth_==0{if ?_i_ 1 +<_n_{if ?bv[s,_i_ 1 +]==58{_k_:=_i_ 2 +;wl ?_k_<_n_{if ?bv[s,_k_]==59{bl;}_k_=_k_ 1 +;}if ?_k_<_n_{ah[_stmts_,s,_b_,_i_];LI.ap[_defs_,s[_i_:_k_ 1 +]];LI.ap[_defs_,'\n'];_i_=_k_ 1 +;_b_=_i_;cl;}}}}}
+  if ?_c_==126{?_depth_==0{_k_:=_i_ 1 +;wl ?_k_<_n_{_cc_:=bv[s,_k_];?_cc_==123{bl;}_k_=_k_ 1 +;}?_k_<_n_{_end_:=ak[s,_k_];ah[_stmts_,s,_b_,_i_];LI.ap[_defs_,s[_i_:_end_ 1 +]];LI.ap[_defs_,'\n'];_i_=_end_ 1 +;_b_=_i_;cl;}}}
+  if ?_c_==123{_depth_=_depth_ 1 +;}ei ?_c_==125{?_depth_>0{_depth_=_depth_ 1 -;}}
+  _i_=_i_ 1 +;
+ }
+ ah[_stmts_,s,_b_,_n_];_body_:=ag[_stmts_];_prefix_:=aa[aa[_head_,ag[_defs_]],'\n'];
+ rv aa[aa[aa[aa[aa[_prefix_,'tr{'],_body_],'}cae{co!?e;_SLUGFINERR_=1;}fn{'],_runner_],'[];?_SLUGFINERR_>0{co!!;}}\n'];
+}
+
+##! Lower every non-inheritance class declaration, then rewrite its use surface.
+~lo s@s {
+ bu[s];u:=an[s];?ba[s]==1{mu[u,'$INTERNAL$',1];}x:=0;_cm_:=[:];_classes_:=[''];LI.pp[_classes_];a:=[''];LI.pp[a];g:=[''];LI.pp[g];i:=0;b:=0;n@i:=ln[s];d@i:=0;
+ wl ?i<n{c:=bv[s,i];
+  ?c==39{i=i 1 +;wl ?i<n{c=bv[s,i];?c==92{i=i 2 +;cl;}i=i 1 +;?c==39{bl;}}cl;}
+  ?c==35{?i 1 +<n{?bv[s,i 1 +]==35{i=i 2 +;wl ?i<n{?bv[s,i]==10{bl;}i=i 1 +;}cl;}}}
+  if ?c==123{d=d 1 +;i=i 1 +;cl;}ei ?c==125{?d>0{d=d 1 -;}i=i 1 +;cl;}
+  if ?d==0{
+   ## V1 private-class prefix -# carries visibility, not a different runtime layout.
+   ## Module linking has already enforced provider identity; erase '-' while lowering.
+   if ?c==45{j:=ac[s,i 1 +];if ?j<n{if ?bv[s,j]==35{q:=ar[s,j,u,x,_cm_];if ?q!=nn{_cn_:=q[0];LI.ap[_classes_,_cn_];x=q[4];ah[a,s,b,i];LI.ap[g,q[3]];i=q[2];b=i;cl;}}}}
+   if ?c==35{q:=ar[s,i,u,x,_cm_];if ?q!=nn{_cn_:=q[0];LI.ap[_classes_,_cn_];x=q[4];ah[a,s,b,i];LI.ap[g,q[3]];i=q[2];b=i;cl;}}
+  }
+  i=i 1 +;
+ }
+ ah[a,s,b,n];_base_:=ag[a];
+ ##! Private finalizer experiment: collect constructed objects and finalize in reverse construction order on normal completion.
+ _runner_:='';_fincnt_:=0;_i_:=0;_fnbody_:='';wl ?_i_<ln[_classes_]{_cn_:=_classes_[_i_];m:=mg[_cm_,_cn_];_classfin_:=m[9];if ?_classfin_!=nn{_fincnt_=_fincnt_ 1 +;_tagval_:=m[10];_tagstr_:=@s|_tagval_|;_fnbody_=aa[aa[aa[aa[_fnbody_,'if ?t=='],_tagstr_],'{tr{'],aa[m[9],'[o];}cae{co!e;_SLUGFINERR_=1;}}']];}_i_=_i_ 1 +;}
+ ?_fincnt_>0{z:=ao[u,x];_runner_=z[0];x=z[1];_rsrc_:=aa[aa[aa['+:_SLUGFINREG_:=[];\n+:_SLUGFINERR_:=0;\n~',_runner_],' {i:=ln[_SLUGFINREG_];wl ?i>0{i=i 1 -;r:=_SLUGFINREG_[i];t:=r[0];o:=r[1];'],aa[_fnbody_,'}rv nn}\n']];LI.ap[g,_rsrc_];}
+ ?ln[g]>0{_pi_:=au[_base_];_head_:=_base_[0:_pi_];_tail_:=_base_[_pi_:ln[_base_]];_base_=aa[aa[aa[_head_,ag[g]],'\n'],_tail_];}_base_=qz[_base_,_cm_,_classes_,u,x];_res_:=as[_base_,_cm_];?_fincnt_>0{_res_=bi[_res_,_runner_];}rv bh[_res_];
+}

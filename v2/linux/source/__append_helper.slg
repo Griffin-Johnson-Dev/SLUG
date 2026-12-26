@@ -1,0 +1,4 @@
+>'@std/list':LI
+~nn {c:=[:];n:=['a','b','c','d','e','f','g','h','i','j','k','l','m','n','o','p','q','r','s','t','u','v','w','x','y','z'];rv [c,n];}
+~bc q s {n:=q[1];LI.ap[n,s];rv q;}
+q:=nn[];n:=q[1];co[n[0]];bc[q,'_extra_'];co[n[0]];co[ln[n]];

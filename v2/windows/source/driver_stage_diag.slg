@@ -1,0 +1,11 @@
+##! C56 native multi-file compiler driver with scalar-to-text and multi-return ABI.
+>'module_link.slg':ML
+>'n2_parser.slg':PA
+>'class_lower.slg':LO
+>'n2_codegen_x86_64.slg':CG
+>'elf64.slg':EL
+>'@std/fs':FS
+>'@std/sys':SY
+
+a:=SY.av[];?ln[a]!=2{er'usage: n2_module_compile <input.slg> <output.elf>';}
+co['ML>'];s:=ML.zu[a[0]];co['ML<'];s=LO.lo[s];co['LO<'];r:=PA.px[s];co['PA<'];c:=CG.cg[r];co['CG<'];e:=EL.ex[c];co['EL<'];z:=SY.av[];FS.fw[z[1],e];co['C58 MODULE DRIVER EMIT PASS'];

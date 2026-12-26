@@ -1,0 +1,18 @@
+>'bootstrap_null.slg':BN
+##! PRIVATE CANDIDATE: Windows PE32+ driver with native compiler module linking.
+##! Does not modify authoritative Linux V2.0.0 source or existing compact Windows driver.
+>'module_link.slg':ML
+>'n2_parser.slg':PA
+>'class_lower.slg':LO
+>'n2_codegen_windows_x86_64.slg':WG
+>'pe64_windows.slg':PE
+>'@std/fs':FS
+>'@std/sys':SY
+
+a:=av[];?ln[a]!=2{er'usage: n2_windows_module_compile <input.slg> <output.exe>';}
+co['read'];s:=ML.zu[a[0]];
+co['lower'];s=LO.lo[s];
+co['parse'];r:=PA.px[s];s=BN.nv[];
+co['codegen'];q:=WG.cg[r];r=BN.nv[];
+co['pe'];e:=PE.pg[q[0],q[1]];q=BN.nv[];
+co['write'];FS.fw[a[1],e];co[ln[e]];

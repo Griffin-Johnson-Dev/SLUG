@@ -1,0 +1,4 @@
+>'module_link.slg':ML
+>'@std/fs':FS
+>'@std/sys':SY
+a:=SY.av[];?ln[a]!=2{er'usage';}s:=ML.zu[a[0]];FS.fw[a[1],by[s]];co[1];

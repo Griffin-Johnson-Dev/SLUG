@@ -1,0 +1,19 @@
+##! SLUG V2 target descriptors. Internal development contract; not frozen CLI syntax yet.
+##! Descriptor = [architecture, ABI, executable-format, environment].
+##! architecture: 1=x86-64
+##! ABI: 0=freestanding, 1=SysV/Linux, 2=Win64, 3=UEFI x64
+##! format: 0=raw, 1=ELF64, 2=PE32+
+##! environment: 0=freestanding, 1=Linux, 2=Windows, 3=UEFI, 4=SLUG OS
+
+~tg s {
+    ?s=='linux-x86_64'{rv [1,1,1,1];}
+    ?s=='windows-x86_64'{rv [1,2,2,2];}
+    ?s=='uefi-x86_64'{rv [1,3,2,3];}
+    ?s=='freestanding-x86_64'{rv [1,0,0,0];}
+    ?s=='slugos-x86_64'{rv [1,0,0,4];}
+    er'V2 unknown target';
+}
+~ta t {v:=t[0];rv v;}
+~tb t {v:=t[1];rv v;}
+~tf t {v:=t[2];rv v;}
+~te t {v:=t[3];rv v;}

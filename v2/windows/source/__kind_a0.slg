@@ -1,0 +1,2 @@
+>'n2_parser.slg':PA
+q:=PA.pg['co[42];',0,0,0,0];a:=q[0];co[ty[a[0]]];

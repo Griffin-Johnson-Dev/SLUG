@@ -1,0 +1,5 @@
+>'n2_parser.slg':PA
+>'scope_resolve.slg':SR
+>'@std/fs':FS
+>'@std/sys':SY
+a:=SY.av[];s:=FS.ft[a[0]];p:=PA.pa[s];m:=SR.km[p[0]];d:=SR.dm[p[0],m];co[in['ab',d]];co[mg[d,'ab']];

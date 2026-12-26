@@ -1,0 +1,3 @@
+>'bytebuf.slg':BT
+b:=[];BT.le[b,42,4];co[ln[b]];
+   

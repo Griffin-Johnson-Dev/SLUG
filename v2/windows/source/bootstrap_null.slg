@@ -1,0 +1,2 @@
+##! Bootstrap-only typed null return: preserve runtime null kind in C78-generated code.
+~nv {rv nn;}

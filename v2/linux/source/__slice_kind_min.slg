@@ -1,0 +1,3 @@
+>'@std/list':LI
+~ah a s@s i@i j@i {?j>i{LI.ap[a,s[i:j]];}rv 0;}
+a:=[];s:='1234567890123456';i:=0;j:=ln[s];ah[a,s,i,j];co[ln[a[0]]];

@@ -1,0 +1,209 @@
+##! SLUG V2 compact target-independent IR, milestone N2A.
+##! Nodes intentionally use small positional lists instead of maps to keep compiler memory low.
+##! Statement opcodes: 1=set/define, 2=update, 3=print-text, 4=if, 5=while,
+##! 6=volatile memory store, 7=foreign/target ABI call, 8=target halt/takeover, 9=x86 CR3 load, 10=freestanding stack switch, 11=x86 byte port output, 12=return, 13=call-discard, 14=break, 15=continue,
+##! 16=list append (R2 substrate), 17=list indexed store, 18=string-keyed map indexed store, 19=immutable define, 20=foreach snapshot loop, 21=counted repeat, 22=numeric range, 23=list pop-discard, 24=static user error, 25=general-expression list append, 26=general-expression/chained list indexed store, 27=general-expression list pop-discard, 28=host file write, 29=general-expression dynamic map update, 30=general console print, 31=global store/init, 32=try/catch/finally, 33=raise/rethrow, 34=multi-target assignment.
+##! Expr token opcodes: 1=imm, 2=local, 3=add, 4=sub, 5=mul, 6=call,
+##! 7=volatile memory load, 8=local address, 9=unsigned narrow, 10=signed narrow,
+##! 11=address of embedded NUL-terminated UTF-8 static bytes,
+##! 12=address of embedded NUL-terminated UTF-16LE ASCII text, 13=target entry argument,
+##! 14=signed quotient, 15=signed remainder, 16=arena allocation,
+##! 17=list literal, 18=length-headed object length, 19=list index, 20=immutable static UTF-8 string, 21=byte index, 22=immutable string concat, 23=string structural equality, 24=list shallow structural equality, 25=string-keyed map literal, 26=string-keyed map lookup, 27=arena-backed UTF-8 byte slice, 28=general expression-base/index list access, 29=decimal text-to-integer cast, 30=general-expression list literal, 31=general-expression length, 32=bootstrap null sentinel, 33=map membership, 34=text-to-byte-list, 35=host argv, 36=host text-file read, 37=general-expression UTF-8 byte index, 38=general-expression dynamic map lookup, 39=typed string concatenation operator, 40=global load, 41=scalar-to-text cast, 42=single-target nested definition expression, 43=value-producing list indexed assignment, 44=signed static integer literal, 45=type query (resolved to static text before codegen), 46=bool immediate, 47=int-cast feasibility for text, 48=conversion-feasibility query (resolved before codegen), 49=runtime text-to-int cast, 50=host console line input (nullable text; resolver appends prompt type-kind), 51=signed-int64-to-f64 bits, 52=float-cast feasibility for text, 53=f64-to-i64 cast, 54=f64-to-i64 feasibility, 55=true floating division (annotated operand kinds), 56=runtime decimal-text-to-f64 cast. Arithmetic opcodes 3/4/5 also carry resolver operand-kind annotations for C58-WIP14 mixed f64 math.
+##! Compare opcodes: 1=eq, 2=ne, 3=lt, 4=le, 5=gt, 6=ge.
+
+~sd v e {rv [1,v,e];}
+~su v e {rv [2,v,e];}
+~sp s {rv [3,s];}
+~si c t e {rv [4,c,t,e];}
+~sw c b {rv [5,c,b];}
+##! volatile memory store: width is bytes; address/value are simple operands
+~mw w a v {rv [6,w,a,v];}
+~fx n f a d {rv [7,n,f,a,d];}
+~ht {rv [8,0];}
+##! x86-64 privileged page-table root load from a simple address operand
+~rg a {rv [9,a];}
+##! freestanding stack-pointer switch from a simple address operand
+~st a {rv [10,a];}
+##! x86 byte port output: simple port operand + simple value operand
+~po p v {rv [11,p,v];}
+~rr e {rv [12,e];}
+~cd e {rv [13,e];}
+~br {rv [14,0];}
+~ct {rv [15,0];}
+~lp a v {rv [16,a,v];}
+~ls a i v {rv [17,a,i,v];}
+~mu a k v {rv [18,a,k,v];}
+~im v e {rv [19,v,e];}
+##! foreach snapshot loop: iterator, source expression, body, hidden snapshot slot, hidden index slot
+~fe v s b x y k {rv [20,v,s,b,x,y,k];}
+##! counted repeat: count expression, body, hidden index/limit slots
+~fr c b x y {rv [21,c,b,x,y];}
+##! numeric range: iterator, start/stop expressions, body, hidden current/stop slots
+~fg v a z b x y {rv [22,v,a,z,b,x,y];}
+~pp a {rv [23,a];}
+~ue s {rv [24,s];}
+~ga a v {rv [25,a,v];}
+~gs b i v {rv [26,b,i,v];}
+~gp e {rv [27,e];}
+~fw p d {rv [28,p,d];}
+~du a k v {rv [29,a,k,v];}
+~pv e t {rv [30,e,t];}
+~gu g e {rv [31,g,e];}
+##! C54 structured exception region: try-body, catch-name-or-nn, catch-body-or-nn, finally-body-or-nn, hidden-error-slot.
+~tr b n c f h {rv [32,b,n,c,f,h];}
+##! C54 raise/rethrow. Empty expression means bare rethrow before scope resolution.
+~er e {rv [33,e];}
+##! C56 multi-target assignment: mode(1 :=,2 =,3 ::=), targets, declared target type-kinds, RHS RPN.
+~ma m t y e {rv [34,m,t,y,e];}
+##! C56 direct multi-result forwarding return. Payload is one ordinary call token.
+~rf c {rv [35,c];}
+##! C58-WIP8 discard one arbitrary expression for side effects.
+~de e {rv [36,e];}
+##! C59 sliced foreach snapshot: iterator, source/start/stop/step RPN, body,
+##! hidden selected-snapshot/index slots, resolved source kind.
+~fy v s a z d b h {rv [37,v,s,a,z,d,b,h];}
+##! V1 indexed assignment statement: base RPN, index-chain RPN list, value RPN, create(0 =, 1 :=).
+~wi b i v m {rv [38,b,i,v,m];}
+
+##! Private candidate: first-class callable expression IR. 90 constructs a lexical
+##! lambda with parameter names and statement body. 91 invokes a computed callable.
+##! These are IR records, not a completed native closure runtime.
+~lk p b {rv [90,p,b];}
+~lv e a {rv [91,e,a];}
+
+~ei x {rv [1,x];}
+~ev x {rv [2,x];}
+~ea {rv [3,0,0];}
+~es {rv [4,0,0];}
+~em {rv [5,0,0];}
+~di {rv [14,0];}
+~re {rv [15,0];}
+~hp a {rv [16,a];}
+~li a {rv [17,a];}
+~ll a {rv [18,a];}
+~lg a i {rv [19,a,i];}
+~ss s {rv [20,s];}
+~bg a i {rv [21,a,i];}
+~sx a b {rv [22,a,b];}
+~se a b {rv [23,a,b];}
+~qe a b {rv [24,a,b];}
+~mp a {rv [25,a];}
+~mg a k {rv [26,a,k];}
+##! C18 explicit start/stop string byte slice. start/stop are full RPN expressions.
+~sl a b c {rv [27,a,b,c];}
+~gx b i {rv [28,b,i];}
+~ti a {rv [29,a];}
+~gi a {rv [30,a];}
+~gl a {rv [31,a];}
+~nz {rv [32,0];}
+~ii a b {rv [33,a,b];}
+~yb e {rv [34,e];}
+~av {rv [35,0];}
+##! Private Linux getcwd native expression.
+~cw {rv [71,0];}
+##! Private Linux inherited-environment query.
+~ye e {rv [72,e];}
+##! Native child-process run expression.
+~yp e {rv [73,e];}
+##! Compiler-internal typed standard-library error constructor (not public grammar).
+~ce n {rv [78,n];}
+##! Boolean value expression lowered from a V1 comparison condition.
+~be c {rv [79,c];}
+##! Native Linux IPv4 TCP socket construction.
+~ns {rv [80,0];}
+##! Native Linux wall/monotonic clock expressions.
+~tm {rv [74,0];}
+~mt {rv [75,0];}
+##! Native Linux sleep expression.
+~tw e {rv [76,e];}
+~ft e {rv [36,e];}
+~bi a e {rv [37,a,e];}
+~dm a k {rv [38,a,k];}
+~sc {rv [39,0];}
+~go g {rv [40,g];}
+~ts a {rv [41,a,0];}
+##! C57 nested assignment expression: mode(1 :=,3 ::=), target, declared type-kind, RHS RPN.
+~ax m v y e {rv [42,m,v,y,e];}
+##! C57 value-producing list indexed assignment expression: base RPN, index RPN, value RPN.
+~zx b i v {rv [43,b,i,v];}
+##! C58 signed static integer: magnitude<=INT64_MAX, kind 1=negative, 2=INT64_MIN.
+~ni m k {rv [44,m,k];}
+##! C58 canonical runtime type query placeholder. Resolver rewrites to IR.ss when known.
+~yt e {rv [45,e];}
+~bo x {rv [46,x];}
+~vi e {rv [47,e];}
+~cf t e {rv [48,t,e];}
+##! C58 dynamic signed-int64 text cast. Invalid text raises the structured cast error through the C55 unwind substrate.
+~pi e {rv [49,e];}
+##! C58-WIP7 hosted console input. p is [] for no prompt or one prompt RPN expression.
+~io p {rv [50,p];}
+##! C58-WIP10 signed integer expression -> IEEE-754 f64 bits in the ordinary qword carrier.
+~fi e {rv [51,e];}
+##! C59 dynamic descriptor cast: descriptor RPN, value RPN, resolved target/source kinds.
+~dc d v {rv [57,d,v,0,0];}
+##! C60 named-call default sentinel. Must be consumed by call normalization before resolve/codegen.
+~da {rv [58,0];}
+##! C60-D type-resolved static casts. Payload is one full RPN expression plus resolved source kind.
+~ci e {rv [59,e,0];}
+~nf e {rv [60,e,0];}
+~cb e {rv [61,e,0];}
+##! C60-F finite source f64 literal stored as raw IEEE-754 bits.
+~dl x {rv [62,x];}
+##! C60-I runtime type query over a dynamic expression whose payload returns in RAX and kind in R10.
+~dy e {rv [63,e];}
+##! C60-I3 resolved dynamic-local load. Added only by scope/local packing: [64,payload-slot,kind-slot].
+##! C58-WIP13 nonthrowing decimal-text -> f64 feasibility.
+~vf e {rv [52,e];}
+##! C58-WIP13 f64 bits -> signed i64 with runtime range validation.
+~fj e {rv [53,e];}
+##! C58-WIP13 nonthrowing f64 -> signed-i64 feasibility.
+~vg e {rv [54,e];}
+##! C58-WIP13 true floating division; resolver annotates lhs/rhs numeric kinds.
+~td {rv [55,0,0];}
+##! volatile memory load expression token: [7,width,address-operand]
+~mr w a {rv [7,w,a];}
+##! address of compiler local slot
+~la v {rv [8,v];}
+##! explicit fixed-width narrowing casts; widths are bytes
+~uc w a {rv [9,w,a];}
+~ic w a {rv [10,w,a];}
+~eb s {rv [11,s];}
+~wt s {rv [12,s];}
+~eg i {rv [13,i];}
+
+##! condition = [compare-op,left-operand,right-operand]
+##! operand = [1,imm], [2,local-slot], or [3,RPN-expression].
+##! Tag 3 is pay-for-use for complex C17 condition operands; simple conditions keep
+##! the original representation so their machine output remains byte-identical.
+~cn o l r {rv [o,l,r];}
+~oi x {rv [1,x];}
+~ov x {rv [2,x];}
+~oe e {rv [3,e];}
+##! C18 condition operand known to be a string-object expression.
+~os e {rv [4,e];}
+
+##! Ordinary fixed-arity function call expression token.
+##! [6,function-name,arg-operands], where each operand is [1,imm] or [2,local-slot].
+~ec n a {rv [6,n,a];}
+##! function record: [two-letter-name,param-local-slots,body-statements,return-arity]
+~fd n p b r {rv [n,p,b,r];}
+
+##! Linux entropy bytes, length RPN argument.
+~rn e {rv [66,e];}
+##! Stable in-place list sort expression.
+~so e {rv [67,e];}
+
+##! V1-compatible RPN integer exponentiation; native emitter returns runtime kind in R10.
+~pw {rv [89,0,0];}
+
+##! OPT104 shared positional node constructor shapes. Opcode remains typed i64.
+~ab o@i a b {rv [o,a,b];}
+~aa o@i a {rv [o,a];}
+~ac o@i a b c {rv [o,a,b,c];}
+~ad o@i a b c d {rv [o,a,b,c,d];}
+~ah o@i {rv [o,0];}
+~af o@i a b c d e f {rv [o,a,b,c,d,e,f];}
+~ae o@i a b c d e {rv [o,a,b,c,d,e];}
+~ag o@i {rv [o,0,0];}
+~ai o@i a {rv [o,a,0];}
+~aj o@i a b {rv [o,a,b,0,0];}

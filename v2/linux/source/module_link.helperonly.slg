@@ -1,0 +1,421 @@
+##! C51 native relative-module linker for the compact V2 frontend.
+##! Loads a dependency graph, assigns deterministic provider-private two-letter symbols,
+##! rewrites provider/local calls outside strings/comments, and returns one linked source image.
+>'@std/list':LI
+
+##! text concat helper
+~za a b {rv sx[a,b];}
+
+##! lowercase ASCII
+~zb c {?c>=97{?c<=122{rv 1;}}rv 0;}
+
+##! uppercase/digit alias character
+~zc c {?c>=65{?c<=90{rv 1;}}?c>=48{?c<=57{rv 1;}}rv 0;}
+
+##! identifier-boundary character: letters/digits/_/.
+~zd c {?c>=65{?c<=90{rv 1;}}?c>=97{?c<=122{rv 1;}}?c>=48{?c<=57{rv 1;}}?c==95{rv 1;}?c==46{rv 1;}rv 0;}
+
+##! whitespace byte used between callable spelling and [
+~ze c {?c==32{rv 1;}?c==9{rv 1;}?c==10{rv 1;}?c==13{rv 1;}rv 0;}
+
+##! ASCII alphanumeric used inside extended module aliases.
+~zv c {?c>=65{?c<=90{rv 1;}}?c>=97{?c<=122{rv 1;}}?c>=48{?c<=57{rv 1;}}rv 0;}
+
+##! Parse one legal V1 module alias atom -> [alias,end] or nn.
+##! Legal shapes are one lowercase letter, exactly two uppercase letters, or _alphanumeric_.
+~zw s i {
+ n:=ln[s];?i>=n{rv nn;}c:=bc[s,i];
+ ?c>=97{?c<=122{rv [s[i:i 1 +],i 1 +];}}
+ if ?c>=65{if ?c<=90{j:=i 1 +;wl ?j<n{?ze[bc[s,j]]==1{j=j 1 +;cl;}bl;}?j<n{d:=bc[s,j];?d>=65{?d<=90{rv [za[s[i:i 1 +],s[j:j 1 +]],j 1 +];}}}}}
+ ?c!=95{rv nn;}j:=i 1 +;b:=j;
+ wl ?j<n{c=bc[s,j];?c==95{?j==b{rv nn;}rv [s[i:j 1 +],j 1 +];}?zv[c]==0{rv nn;}j=j 1 +;}
+ rv nn;
+}
+
+##! C51 ASCII letter predicate. V1 lexes letters atomically, so whitespace
+##! between letter tokens is semantically transparent outside strings/comments.
+~yg c {
+ ?c>=65{?c<=90{rv 1;}}
+ ?c>=97{?c<=122{rv 1;}}
+ rv 0;
+}
+
+##! C51 match one V1 whitespace-transparent punctuation spelling at raw source index.
+##! Returns the physical end index or 0. Only ordinary whitespace may occur inside.
+~yh s x p {
+ j:=x;k:=0;n:=ln[s];m:=ln[p];
+ wl ?k<m{
+  ?k>0{wl ?j<n{?ze[bc[s,j]]==1{j=j 1 +;cl;}bl;}}
+  ?j>=n{rv 0;}?bc[s,j]!=bc[p,k]{rv 0;}j=j 1 +;k=k 1 +;
+ }
+ rv j;
+}
+
+##! C51 recognize only the structural/comparison compounds that V1 permits to span
+##! whitespace. Repeated executable operators remain exact-only and are never fused.
+~yi s i {
+ a:=['<:.','::=','!==','===','<:',':=','==','!=','<=','>='];j:=0;n:=ln[a];
+ wl ?j<n{p:=a[j];e:=yh[s,i,p];?e>0{rv [p,e];}j=j 1 +;}rv nn;
+}
+
+##! C51 lexically-aware raw-source normalization for the compact native frontend.
+##! Strings/comments are opaque. Outside them, canonicalize only V1-transparent
+##! compounds and erase whitespace between atomic letter tokens.
+~yj s {
+ a:=[];i:=0;n:=ln[s];
+ wl ?i<n{
+  c:=bc[s,i];
+  ## single-quoted string, including escapes
+  ?c==39{b:=i;i=i 1 +;wl ?i<n{c=bc[s,i];?c==92{i=i 2 +;cl;}i=i 1 +;?c==39{bl;}}LI.ap[a,s[b:i]];cl;}
+  ## line comment: preserve through its physical newline, which remains a hard barrier
+  ?c==35{?i 1 +<n{?bc[s,i 1 +]==35{b:=i;i=i 2 +;wl ?i<n{i=i 1 +;?bc[s,i 1 -]==10{bl;}}LI.ap[a,s[b:i]];cl;}}}
+  ## nested block comment: preserve exactly and never normalize through it
+  ?c==35{?i 1 +<n{?bc[s,i 1 +]==42{b:=i;i=i 2 +;d:=1;wl ?i<n{if ?i 1 +<n{if ?bc[s,i]==35{if ?bc[s,i 1 +]==42{d=d 1 +;i=i 2 +;cl;}}ei ?bc[s,i]==42{?bc[s,i 1 +]==35{d=d 1 -;i=i 2 +;?d==0{bl;}cl;}}}i=i 1 +;}LI.ap[a,s[b:i]];cl;}}}
+  q:=yi[s,i];?q!=nn{LI.ap[a,q[0]];i=q[1];cl;}
+  if ?ze[c]==1{
+   b:=i;wl ?i<n{?ze[bc[s,i]]==1{i=i 1 +;cl;}bl;}
+   if ?b>0{if ?i<n{if ?yg[bc[s,b 1 -]]==1{if ?yg[bc[s,i]]==1{cl;}}}}
+   LI.ap[a,s[b:i]];cl;
+  }
+  LI.ap[a,s[i:i 1 +]];i=i 1 +;
+ }
+ rv zo[a];
+}
+
+##! C51 parse two atomic lowercase function-name letters with optional whitespace.
+##! Returns [canonical-name,end] or nn.
+~yk s i {
+ n:=ln[s];?i>=n{rv nn;}?zb[bc[s,i]]==0{rv nn;}a:=s[i:i 1 +];j:=i 1 +;
+ wl ?j<n{?ze[bc[s,j]]==1{j=j 1 +;cl;}bl;}?j>=n{rv nn;}?zb[bc[s,j]]==0{rv nn;}
+ rv [za[a,s[j:j 1 +]],j 1 +];
+}
+
+##! Parse active-namespace directive <:ALIAS or <:. -> [alias-or-dot,end] or nn.
+~zz s i {
+ n:=ln[s];c:=0;a:='';?i>=n{rv nn;}?bc[s,i]!=60{rv nn;}j:=i 1 +;
+ wl ?j<n{c:=bc[s,j];?ze[c]==1{j=j 1 +;cl;}bl;}?j>=n{rv nn;}?bc[s,j]!=58{rv nn;}j=j 1 +;
+ wl ?j<n{c=bc[s,j];?ze[c]==1{j=j 1 +;cl;}bl;}?j>=n{er'C49 active namespace missing target';}
+ if ?bc[s,j]==46{a:='';j=j 1 +;}
+ ee{q:=zw[s,j];?q==nn{er'C49 invalid active namespace alias';}a=q[0];j=q[1];}
+ wl ?j<n{c=bc[s,j];?c==32{j=j 1 +;cl;}?c==9{j=j 1 +;cl;}bl;}
+ ?j<n{?bc[s,j]==10{j=j 1 +;}ee{er'C49 trailing tokens after active namespace';}}
+ rv [a,j];
+}
+
+##! Classify dot path component by bytes: 1='.', 2='..', 0=other.
+~zy v {n:=ln[v];?n==1{?bc[v,0]==46{rv 1;}}?n==2{?bc[v,0]==46{?bc[v,1]==46{rv 2;}}}rv 0;}
+
+##! Lexically normalize provider paths for deterministic identity.
+##! Collapses repeated separators, '.', and cancellable '..' components.
+~zx p {
+ a:=[];n:=ln[p];i:=0;q:=0;c:=0;
+ ?n>0{c=bc[p,0];if ?c==47{q=1;i=1;}ei ?c==92{q=1;i=1;}}
+ wl ?i<n{
+  wl ?i<n{c=bc[p,i];if ?c==47{i=i 1 +;}ei ?c==92{i=i 1 +;}ee{bl;}}
+  ?i>=n{bl;}b:=i;
+  wl ?i<n{c=bc[p,i];?c==47{bl;}?c==92{bl;}i=i 1 +;}
+  v:=p[b:i];
+  w:=zy[v];
+  if ?w==1{c=c;}
+  ei ?w==2{
+   if ?ln[a]>0{t:=a[ln[a] 1 -];if ?zy[t]==2{?q==0{LI.ap[a,v];}}ee{LI.pp[a];}}
+   ee{?q==0{LI.ap[a,v];}}
+  }
+  ee{LI.ap[a,v];}
+ }
+ o:=[];?q==1{LI.ap[o,'/'];}j:=0;k:=ln[a];
+ wl ?j<k{?j>0{LI.ap[o,'/'];}LI.ap[o,a[j]];j=j 1 +;}
+ ?ln[o]==0{?q==1{rv '/';}rv '';}rv zo[o];
+}
+
+##! prefix test
+~zf s p {n:=ln[s];m:=ln[p];?n<m{rv 0;}?s[0:m]==p{rv 1;}rv 0;}
+
+##! directory prefix including final slash/backslash
+~zg p {n:=ln[p];i:=n;wl ?i>0{i=i 1 -;c:=bc[p,i];?c==47{rv p[0:i 1 +];}?c==92{rv p[0:i 1 +];}}rv '';}
+
+##! C59 horizontal-only spacing for dense-call/header scans.
+~xa s i {n:=ln[s];wl ?i<n{c:=bc[s,i];if ?c==32{i=i 1 +;}ei ?c==9{i=i 1 +;}ee{bl;}}rv i;}
+
+##! Skip one compact @type annotation. Returns i unchanged when no annotation starts here.
+~xb s i {n:=ln[s];?i>=n{rv i;}?bc[s,i]!=64{rv i;}j:=i 1 +;?j>=n{rv i;}c:=bc[s,j];_ok_:=0;?c==105{_ok_=1;}?c==117{_ok_=1;}?c==102{_ok_=1;}?c==115{_ok_=1;}?c==98{_ok_=1;}?_ok_==0{rv i;}j=j 1 +;wl ?j<n{c=bc[s,j];?c>=48{?c<=57{j=j 1 +;cl;}}bl;}rv j;}
+
+##! Skip one shortest default atom used by C59 signature scanning.
+~xc s i {n:=ln[s];i=xa[s,i];?i>=n{rv i;}c:=bc[s,i];
+ if ?c==39{j:=i 1 +;wl ?j<n{c=bc[s,j];?c==92{j=j 2 +;cl;}j=j 1 +;?c==39{rv j;}}rv j;}
+ if ?c==64{j:=i 1 +;?j<n{j=j 1 +;}j=xa[s,j];if ?j<n{if ?bc[s,j]==39{rv xc[s,j];}ei ?bc[s,j]==124{j=j 1 +;wl ?j<n{?bc[s,j]==124{rv j 1 +;}j=j 1 +;}rv j;}}rv j;}
+ if ?c>=48{if ?c<=57{j:=i 1 +;wl ?j<n{c=bc[s,j];?c>=48{?c<=57{j=j 1 +;cl;}}bl;}?j<n{?bc[s,j]==36{j=j 1 +;}}rv j;}}
+ ?c==95{j=i 1 +;wl ?j<n{?bc[s,j]==95{rv j 1 +;}j=j 1 +;}rv j;}
+ ?c>=97{?c<=122{rv i 1 +;}}rv i;
+}
+
+##! C59 rough root function signature map: name -> [required,max-fixed].
+##! This is only for dense-call normalization; the real parser still validates headers.
+~xd s {r:=[:];i:=0;n:=ln[s];d:=0;wl ?i<n{c:=bc[s,i];
+ if ?c==39{i=i 1 +;wl ?i<n{c=bc[s,i];?c==92{i=i 2 +;cl;}i=i 1 +;?c==39{bl;}}cl;}
+ if ?c==35{if ?i 1 +<n{if ?bc[s,i 1 +]==35{i=i 2 +;wl ?i<n{?bc[s,i]==10{bl;}i=i 1 +;}cl;}ei ?bc[s,i 1 +]==42{i=i 2 +;_cd_:=1;wl ?i<n{if ?i 1 +<n{if ?bc[s,i]==35{?bc[s,i 1 +]==42{_cd_=_cd_ 1 +;i=i 2 +;cl;}}ei ?bc[s,i]==42{?bc[s,i 1 +]==35{_cd_=_cd_ 1 -;i=i 2 +;?_cd_==0{bl;}cl;}}}i=i 1 +;}cl;}}}
+ if ?c==123{d=d 1 +;i=i 1 +;cl;}ei ?c==125{?d>0{d=d 1 -;}i=i 1 +;cl;}
+ if ?d==0{_p_:=i;if ?c==45{_p_=xa[s,i 1 +];?_p_>=n{i=i 1 +;cl;}}if ?_p_<n{if ?bc[s,_p_]==126{_p_=_p_ 1 +;?_p_<n{?bc[s,_p_]==126{_p_=_p_ 1 +;}}q:=yk[s,_p_];if ?q!=nn{_fn_:=q[0];j:=xa[s,q[1]];if ?j<n{if ?bc[s,j]==64{j=xa[s,xb[s,j]];}ei ?bc[s,j]==91{_rd_:=1;j=j 1 +;wl ?j<n{if ?bc[s,j]==91{_rd_=_rd_ 1 +;}ei ?bc[s,j]==93{_rd_=_rd_ 1 -;j=j 1 +;?_rd_==0{bl;}cl;}j=j 1 +;}j=xa[s,j];}}
+ _rq_:=0;_mx_:=0;_done_:=0;wl ?j<n{j=xa[s,j];?j>=n{bl;}?bc[s,j]==123{_done_=1;bl;}if ?bc[s,j]==91{## variadic capture; dense optional packing is deliberately not inferred here
+    _mx_=7;j=j 1 +;wl ?j<n{?bc[s,j]==93{j=j 1 +;bl;}j=j 1 +;}_done_=1;bl;}
+ _v_:=ya[s,j];?_v_==nn{bl;}j=xa[s,_v_[1]];_mx_=_mx_ 1 +;?j<n{?bc[s,j]==64{j=xa[s,xb[s,j]];}}
+ if ?j<n{if ?bc[s,j]==61{j=xc[s,j 1 +];}ee{_rq_=_rq_ 1 +;}}ee{_rq_=_rq_ 1 +;}
+ }
+ ?_done_==1{mu[r,_fn_,[_rq_,_mx_]];i=j;cl;}
+ }}}}
+ i=i 1 +;}rv r;}
+
+##! Parse one dense atomic argument. Returns [source-slice,end] or nn.
+~xe s i {n:=ln[s];i=xa[s,i];?i>=n{rv nn;}c:=bc[s,i];
+ if ?c==39{j:=xc[s,i];rv [s[i:j],j];}
+ if ?c==64{j:=i 1 +;?j<n{j=j 1 +;}j=xa[s,j];if ?j<n{if ?bc[s,j]==39{j=xc[s,j];rv [s[i:j],j];}}rv nn;}
+ if ?c>=48{if ?c<=57{j:=i 1 +;k:=j;wl ?k<n{d:=bc[s,k];?d>=48{?d<=57{k=k 1 +;cl;}}bl;}if ?k<n{if ?bc[s,k]==36{rv [s[i:k 1 +],k 1 +];}}rv [s[i:j],j];}}
+ if ?c==95{q:=ya[s,i];?q!=nn{rv [s[i:q[1]],q[1]];}rv nn;}
+ if ?c>=97{?c<=122{rv [s[i:i 1 +],i 1 +];}}rv nn;}
+
+##! Rewrite one same-provider dense call using a rough signature map.
+~xf s i g r {q:=yk[s,i];?q==nn{rv nn;}v:=q[0];?in[v,r]==0{rv nn;}j:=xa[s,q[1]];n:=ln[s];?j<n{?bc[s,j]==91{rv nn;}}_sg_:=mg[r,v];_mn_:=_sg_[0];_mx_:=_sg_[1];a:=[];z:=0;wl ?z<_mx_{x:=xe[s,j];?x==nn{bl;}LI.ap[a,x[0]];j=x[1];z=z 1 +;}?ln[a]<_mn_{rv nn;}o:=[];LI.ap[o,mg[g,v]);LI.ap[o,'['];k:=0;wl ?k<ln[a]{?k>0{LI.ap[o,','];}LI.ap[o,a[k]];k=k 1 +;}LI.ap[o,']'];rv [zo[o],j];}
+
+##! Parse an import at a root line (horizontal indentation allowed). -> [uri,alias,end] or nn.
+~zh s i {
+ c:=0;n:=ln[s];?i>=n{rv nn;}b:=i;
+ wl ?b>0{d:=bc[s,b 1 -];?d==10{bl;}?d==32{b=b 1 -;cl;}?d==9{b=b 1 -;cl;}rv nn;}
+ ?bc[s,i]!=62{rv nn;}?i 1 +>=n{rv nn;}?bc[s,i 1 +]!=39{rv nn;}
+ j:=i 2 +;b=j;wl ?j<n{?bc[s,j]==39{bl;}j=j 1 +;}?j>=n{er'C43 unterminated import path';}
+ u:=s[b:j];j=j 1 +;wl ?j<n{c:=bc[s,j];?c==32{j=j 1 +;cl;}?c==9{j=j 1 +;cl;}bl;}
+ if ?j>=n{rv [u,'',j];}
+ ei ?bc[s,j]==10{rv [u,'',j 1 +];}
+ ei ?bc[s,j]==59{rv [u,'',j 1 +];}
+ ?bc[s,j]!=58{er'C43 import missing alias separator';}j=j 1 +;
+ wl ?j<n{c=bc[s,j];?c==32{j=j 1 +;cl;}?c==9{j=j 1 +;cl;}bl;}
+ q:=zw[s,j];?q==nn{er'C45 invalid module alias';}a:=q[0];j=q[1];
+ wl ?j<n{c=bc[s,j];?c==32{j=j 1 +;cl;}?c==9{j=j 1 +;cl;}bl;}
+ ?j<n{?bc[s,j]!=10{er'C45 trailing tokens after module import';}j=j 1 +;}rv [u,a,j];
+}
+
+##! Scan two-letter function definitions outside strings/comments.
+~zi s {
+ o:=[];i:=0;n:=ln[s];d:=0;
+ wl ?i<n{
+  c:=bc[s,i];
+  ?c==35{?i 1 +<n{?bc[s,i 1 +]==35{i=i 2 +;wl ?i<n{?bc[s,i]==10{bl;}i=i 1 +;}cl;}}}
+  ?c==39{i=i 1 +;wl ?i<n{c=bc[s,i];?c==92{i=i 2 +;cl;}i=i 1 +;?c==39{bl;}}cl;}
+  if ?c==123{d=d 1 +;i=i 1 +;cl;}ei ?c==125{?d>0{d=d 1 -;}i=i 1 +;cl;}
+  if ?d==0{if ?c==126{j:=i 1 +;wl ?j<n{?ze[bc[s,j]]==1{j=j 1 +;cl;}bl;}q:=yk[s,j];?q!=nn{LI.ap[o,q[0]];i=q[1];cl;}}}
+  i=i 1 +;
+ }
+ rv o;
+}
+
+##! C53 root-level private function set. Private functions are still internally
+##! renamed, but are excluded from provider exports.
+~yp s {
+ o:=[:];i:=0;n:=ln[s];d:=0;
+ wl ?i<n{
+  c:=bc[s,i];
+  ?c==35{?i 1 +<n{?bc[s,i 1 +]==35{i=i 2 +;wl ?i<n{?bc[s,i]==10{bl;}i=i 1 +;}cl;}}}
+  ?c==39{i=i 1 +;wl ?i<n{c=bc[s,i];?c==92{i=i 2 +;cl;}i=i 1 +;?c==39{bl;}}cl;}
+  if ?c==123{d=d 1 +;i=i 1 +;cl;}ei ?c==125{?d>0{d=d 1 -;}i=i 1 +;cl;}
+  if ?d==0{if ?c==45{j:=i 1 +;wl ?j<n{?ze[bc[s,j]]==1{j=j 1 +;cl;}bl;}if ?j<n{if ?bc[s,j]==126{j=j 1 +;wl ?j<n{?ze[bc[s,j]]==1{j=j 1 +;cl;}bl;}q:=yk[s,j];?q!=nn{mu[o,q[0],1];i=q[1];cl;}}}}}
+  i=i 1 +;
+ }
+ rv o;
+}
+
+
+##! Parse one two-uppercase V1 class atom with whitespace-transparent letters.
+~ys s i {n:=ln[s];?i>=n{rv nn;}c:=bc[s,i];?c<65{rv nn;}?c>90{rv nn;}j:=i 1 +;wl ?j<n{?ze[bc[s,j]]==1{j=j 1 +;cl;}bl;}?j>=n{rv nn;}d:=bc[s,j];?d<65{rv nn;}?d>90{rv nn;}rv [za[s[i:i 1 +],s[j:j 1 +]],j 1 +];}
+
+##! Scan root-level class declarations.
+~yt s {o:=[];i:=0;n:=ln[s];d:=0;wl ?i<n{c:=bc[s,i];?c==39{i=i 1 +;wl ?i<n{c=bc[s,i];?c==92{i=i 2 +;cl;}i=i 1 +;?c==39{bl;}}cl;}?c==35{if ?i 1 +<n{if ?bc[s,i 1 +]==35{i=i 2 +;wl ?i<n{?bc[s,i]==10{bl;}i=i 1 +;}cl;}}if ?d==0{q:=ys[s,i 1 +];?q!=nn{LI.ap[o,q[0]];i=q[1];cl;}}}if ?c==123{d=d 1 +;}ei ?c==125{?d>0{d=d 1 -;}}i=i 1 +;}rv o;}
+
+##! Private uppercase class candidate, reverse ZZ..AA.
+~yx x {a:='ABCDEFGHIJKLMNOPQRSTUVWXYZ';v:=675 x -;q:=v 26 //;r:=v 26 %;rv za[a[q:q 1 +],a[r:r 1 +]];}
+
+##! Assign deterministic provider-private class identities.
+~yu o {x:=0;i:=0;n:=ln[o];wl ?i<n{m:=o[i];f:=m[7];g:=m[8];j:=0;k:=ln[f];wl ?j<k{v:=f[j];?in[v,g]{er'C52 duplicate provider class';}c:='';z:=1;wl ?z==1{?x>=676{er'C52 provider class symbol pool exhausted';}c=yx[x];x=x 1 +;if ?yd[o,c]==1{z=1;}ee{z=0;}}mu[g,v,c];j=j 1 +;}i=i 1 +;}rv 0;}
+
+##! Resolve alias-qualified class name AL.AB -> private class identity.
+~yv s i h y {n:=ln[s];q:=zw[s,i];?q==nn{rv nn;}v:=q[0];j:=q[1];wl ?j<n{?ze[bc[s,j]]==1{j=j 1 +;cl;}bl;}?j>=n{rv nn;}?bc[s,j]!=46{rv nn;}j=j 1 +;wl ?j<n{?ze[bc[s,j]]==1{j=j 1 +;cl;}bl;}q=ys[s,j];?q==nn{rv nn;}c:=q[0];k:=q[1];?in[v,h]==0{rv nn;}t:=mg[h,v];?zf[t,'@std/']==1{rv nn;}m:=mg[y,t];g:=m[8];?in[c,g]==0{rv nn;}rv [mg[g,c],k];}
+
+##! Resolve same-provider/direct/active unqualified class atom.
+~yw s i g d e {q:=ys[s,i];?q==nn{rv nn;}v:=q[0];k:=q[1];r:=nn;if ?e!=nn{?in[v,e]{r=mg[e,v];}}?r==nn{if ?in[v,g]{r=mg[g,v];}ei ?in[v,d]{r=mg[d,v];}}?r==nn{rv nn;}rv [r,k];}
+
+##! Parse one V1 variable/global identifier atom -> [name,end] or nn.
+~ya s i {
+ n:=ln[s];?i>=n{rv nn;}c:=bc[s,i];
+ ?zb[c]==1{rv [s[i:i 1 +],i 1 +];}
+ ?c!=95{rv nn;}j:=i 1 +;b:=j;
+ wl ?j<n{c=bc[s,j];?c==95{?j==b{rv nn;}rv [s[i:j 1 +],j 1 +];}?zv[c]==0{rv nn;}j=j 1 +;}rv nn;
+}
+
+##! Scan exported/global declarations at provider root depth.
+~yb s {
+ o:=[];i:=0;n:=ln[s];d:=0;
+ wl ?i<n{
+  c:=bc[s,i];
+  ?c==35{?i 1 +<n{?bc[s,i 1 +]==35{i=i 2 +;wl ?i<n{?bc[s,i]==10{bl;}i=i 1 +;}cl;}}}
+  ?c==39{i=i 1 +;wl ?i<n{c=bc[s,i];?c==92{i=i 2 +;cl;}i=i 1 +;?c==39{bl;}}cl;}
+  if ?c==123{d=d 1 +;i=i 1 +;cl;}
+  ei ?c==125{?d>0{d=d 1 -;}i=i 1 +;cl;}
+  ?d==0{?c==43{?i 1 +<n{?bc[s,i 1 +]==58{j:=i 2 +;wl ?j<n{?ze[bc[s,j]]==1{j=j 1 +;cl;}bl;}q:=ya[s,j];?q==nn{er'C50 global declaration missing identifier';}LI.ap[o,q[0]];i=q[1];cl;}}}}
+  i=i 1 +;
+ }rv o;
+}
+
+##! Conservative raw-source collision check for generated extended global names.
+~yd o c {
+ l:=ln[c];i:=0;n:=ln[o];wl ?i<n{m:=o[i];s:=m[1];j:=0;k:=ln[s];wl ?j l +<=k{?s[j:j l +]==c{rv 1;}j=j 1 +;}i=i 1 +;}rv 0;
+}
+
+##! Assign deterministic provider-private extended identifiers to globals.
+~yc o {
+ x:=0;i:=0;n:=ln[o];
+ wl ?i<n{m:=o[i];f:=m[5];g:=m[6];j:=0;k:=ln[f];
+  wl ?j<k{v:=f[j];?in[v,g]{er'C50 duplicate provider global';}
+   c:='';z:=1;wl ?z==1{?x>=676{er'C50 provider global symbol pool exhausted';}c=za[za['_G',zl[x]],'_'];x=x 1 +;if ?yd[o,c]==1{z=1;}ee{z=0;}}
+   mu[g,v,c];j=j 1 +;}
+  i=i 1 +;
+ }rv 0;
+}
+
+##! Resolve one provider-qualified global reference at source index i.
+~ye s i h y {
+ n:=ln[s];q:=zw[s,i];?q==nn{rv nn;}v:=q[0];j:=q[1];wl ?j<n{?ze[bc[s,j]]==1{j=j 1 +;cl;}bl;}?j>=n{rv nn;}?bc[s,j]!=46{rv nn;}j=j 1 +;wl ?j<n{?ze[bc[s,j]]==1{j=j 1 +;cl;}bl;}
+ q=ya[s,j];?q==nn{rv nn;}f:=q[0];k:=q[1];?k<n{?zd[bc[s,k]]==1{rv nn;}}
+ ?in[v,h]==0{rv nn;}t:=mg[h,v];?zf[t,'@std/']==1{rv nn;}m:=mg[y,t];g:=m[6];?in[f,g]==0{rv nn;}rv [mg[g,f],k];
+}
+
+##! Resolve one unqualified provider/direct/active global token.
+~yf s i g d e {
+ n:=ln[s];?i>0{?zd[bc[s,i 1 -]]==1{rv nn;}}q:=ya[s,i];?q==nn{rv nn;}v:=q[0];k:=q[1];?k<n{?zd[bc[s,k]]==1{rv nn;}}r:=nn;
+ if ?e!=nn{?in[v,e]{r=mg[e,v];}}
+ ?r==nn{if ?in[v,g]{r=mg[g,v];}ei ?in[v,d]{r=mg[d,v];}}
+ ?r==nn{rv nn;}rv [r,k];
+}
+
+##! Recursively load one module dependency-first.
+##! module = [path,source,imports,defs,rename-map]
+~zj p t y o {
+ p=zx[p];?in[p,t]{q:=mg[t,p];?q==1{er'C43 module import cycle';}rv mg[y,p];}
+ mu[t,p,1];s:=ft[p];?s==0{er'C48 module file read failed';}a:=[];i:=0;n:=ln[s];d:=zg[p];
+ wl ?i<n{
+  q:=zh[s,i];
+  if ?q!=nn{u:=q[0];v:=q[1];if ?zf[u,'@std/']==1{LI.ap[a,[u,v]];}ee{u=zx[za[d,u]];LI.ap[a,[u,v]];zj[u,t,y,o];}i=q[2];}
+  ee{i=i 1 +;}
+ }
+ f:=zi[s];v:=yb[s];c:=yt[s];_pv_:=yp[s];m:=[p,s,a,f,[:],v,[:],c,[:],_pv_,[:] ];mu[y,p,m];LI.ap[o,m];mu[t,p,2];rv m;
+}
+
+##! Populate reserved callable spellings. Provider originals are always rewritten private.
+~zk o {
+ r:=[:];a:=[];
+ LI.ap[a,'if'];LI.ap[a,'ei'];LI.ap[a,'ee'];LI.ap[a,'wl'];LI.ap[a,'fl'];LI.ap[a,'rv'];LI.ap[a,'co'];LI.ap[a,'er'];LI.ap[a,'bl'];LI.ap[a,'cl'];LI.ap[a,'hl'];LI.ap[a,'nn'];LI.ap[a,'ty'];LI.ap[a,'cv'];LI.ap[a,'ci'];LI.ap[a,'tr'];
+ LI.ap[a,'ap'];LI.ap[a,'pp'];LI.ap[a,'rm'];LI.ap[a,'ip'];LI.ap[a,'in'];LI.ap[a,'ln'];LI.ap[a,'or'];LI.ap[a,'at'];LI.ap[a,'by'];LI.ap[a,'hp'];LI.ap[a,'sx'];LI.ap[a,'bc'];LI.ap[a,'se'];LI.ap[a,'qe'];
+ LI.ap[a,'bs'];LI.ap[a,'ws'];LI.ap[a,'la'];LI.ap[a,'e0'];LI.ap[a,'e1'];LI.ap[a,'r1'];LI.ap[a,'r2'];LI.ap[a,'r4'];LI.ap[a,'r8'];LI.ap[a,'u1'];LI.ap[a,'u2'];LI.ap[a,'u4'];LI.ap[a,'u8'];
+ LI.ap[a,'av'];LI.ap[a,'ft'];LI.ap[a,'fw'];LI.ap[a,'i1'];LI.ap[a,'i2'];LI.ap[a,'i4'];LI.ap[a,'i8'];LI.ap[a,'c3'];LI.ap[a,'ss'];LI.ap[a,'po'];LI.ap[a,'fx'];LI.ap[a,'ht'];LI.ap[a,'mg'];LI.ap[a,'mu'];
+ i:=0;n:=ln[a];wl ?i<n{mu[r,a[i],1];i=i 1 +;}rv r;
+}
+
+##! Return candidate aa..zz for ordinal x.
+~zl x {a:='abcdefghijklmnopqrstuvwxyz';q:=x 26 //;r:=x 26 %;rv za[a[q:q 1 +],a[r:r 1 +]];}
+
+##! Assign every provider function a deterministic private spelling.
+~zm o {
+ r:=zk[o];x:=0;i:=0;n:=ln[o];
+ wl ?i<n{m:=o[i];f:=m[3];g:=m[4];j:=0;k:=ln[f];
+  wl ?j<k{c:=zl[x];x=x 1 +;wl ?in[c,r]{?x>=676{er'C43 provider symbol pool exhausted';}c=zl[x];x=x 1 +;}mu[g,f[j],c];mu[r,c,1];j=j 1 +;}
+  i=i 1 +;
+ }
+ rv 0;
+}
+
+##! C53 public provider-function export maps. Internal rename maps retain private
+##! functions so same-provider calls stay collision-safe.
+~yr o {i:=0;n:=ln[o];wl ?i<n{m:=o[i];f:=m[3];g:=m[4];p:=m[9];e:=m[10];j:=0;k:=ln[f];wl ?j<k{v:=f[j];?in[v,p]==0{mu[e,v,mg[g,v]];}j=j 1 +;}i=i 1 +;}rv 0;}
+
+##! Canonicalize supported standard-module aliases while preserving explicit namespaces.
+~zn u f {
+ ?u=='@std/list'{?f=='ap'{rv 'LI.ap';}?f=='pp'{rv 'LI.pp';}er'C44 unsupported @std/list function';}
+ ?u=='@std/fs'{?f=='ft'{rv 'FS.ft';}?f=='fw'{rv 'FS.fw';}er'C44 unsupported @std/fs function';}
+ ?u=='@std/sys'{?f=='av'{rv 'SY.av';}er'C44 unsupported @std/sys function';}
+ er'C44 unsupported standard module';
+}
+
+##! Pairwise text join to avoid quadratic arena growth.
+~zo a {
+ n:=ln[a];?n==0{rv '';}wl ?n>1{b:=[];i:=0;wl ?i<n{if ?i 1 +<n{LI.ap[b,za[a[i],a[i 1 +]]];}ee{LI.ap[b,a[i]];}i=i 2 +;}a=b;n=ln[a];}rv a[0];
+}
+
+##! Append a nonempty source slice to chunk vector.
+~zp a s i j {?j>i{LI.ap[a,s[i:j]];}rv 0;}
+
+##! Resolve one provider-qualified call at source index i. -> [replacement,end] or nn.
+~zq s i h y {
+ n:=ln[s];q:=zw[s,i];?q==nn{rv nn;}v:=q[0];j:=q[1];
+ wl ?j<n{?ze[bc[s,j]]==1{j=j 1 +;cl;}bl;}?j>=n{rv nn;}?bc[s,j]!=46{rv nn;}j=j 1 +;
+ wl ?j<n{?ze[bc[s,j]]==1{j=j 1 +;cl;}bl;}q=yk[s,j];?q==nn{rv nn;}f:=q[0];e:=q[1];
+ k:=e;wl ?k<n{?ze[bc[s,k]]==1{k=k 1 +;cl;}bl;}?k>=n{rv nn;}?bc[s,k]!=91{rv nn;}
+ ?in[v,h]==0{rv nn;}t:=mg[h,v];
+ if ?zf[t,'@std/']==1{r:=zn[t,f];rv [r,e];}
+ ee{x:=mg[y,t];w:=x[10];?in[f,w]==0{er'C43 unknown provider function';}rv [mg[w,f],e];}
+ rv nn;
+}
+
+##! Resolve one same-provider unqualified call. -> [replacement,end] or nn.
+~zr s i g d e {
+ n:=ln[s];q:=yk[s,i];?q==nn{rv nn;}?i>0{?zd[bc[s,i 1 -]]==1{rv nn;}}v:=q[0];u:=q[1];r:=nn;
+ if ?e!=nn{?in[v,e]{r=mg[e,v];}}
+ ?r==nn{if ?in[v,g]{r=mg[g,v];}ei ?in[v,d]{r=mg[d,v];}}
+ ?r==nn{rv nn;}
+ k:=u;wl ?k<n{?ze[bc[s,k]]==1{k=k 1 +;cl;}bl;}?k>=n{rv nn;}?bc[s,k]!=91{rv nn;}rv [r,u];
+}
+
+##! Transform one provider source using its private map and import aliases.
+~zt m y {
+ s:=m[1];u:=m[2];g:=m[4];_vg_:=m[6];_cg_:=m[8];h:=[:];d:=[:];_dv_:=[:];_dc_:=[:];e:=nn;_eg_:=nn;_ec_:=nn;i:=0;n:=ln[u];
+ wl ?i<n{
+  q:=u[i];
+  if ?ln[q[1]]>0{?in[q[1],h]{er'C45 duplicate module alias';}mu[h,q[1],q[0]];}
+  ee{
+   ?zf[q[0],'@std/']==1{er'C49 standard modules require aliases';}
+   x:=mg[y,q[0]];f:=x[3];w:=x[10];j:=0;k:=ln[f];
+   wl ?j<k{v:=f[j];if ?in[v,w]{?in[v,g]{er'C49 local/direct function collision';}?in[v,d]{er'C49 direct import function collision';}mu[d,v,mg[w,v]];}j=j 1 +;}
+   f=x[5];w=x[6];j=0;k=ln[f];
+   wl ?j<k{v:=f[j];?in[v,_vg_]{er'C50 local/direct global collision';}?in[v,_dv_]{er'C50 direct import global collision';}mu[_dv_,v,mg[w,v]];j=j 1 +;}
+   f=x[7];w=x[8];j=0;k=ln[f];
+   wl ?j<k{v:=f[j];?in[v,_cg_]{er'C52 local/direct class collision';}?in[v,_dc_]{er'C52 direct import class collision';}mu[_dc_,v,mg[w,v]];j=j 1 +;}
+  }
+  i=i 1 +;
+ }
+ a:=[];i=0;b:=0;n=ln[s];_bd_:=0;
+ wl ?i<n{
+  q:=zh[s,i];?q!=nn{zp[a,s,b,i];i=q[2];b=i;cl;}
+  q=zz[s,i];
+  if ?q!=nn{
+   zp[a,s,b,i];v:=q[0];i=q[1];b=i;
+   if ?ln[v]==0{e=nn;_eg_=nn;_ec_=nn;}
+   ee{?in[v,h]==0{er'C49 unknown active namespace alias';}t:=mg[h,v];?zf[t,'@std/']==1{er'C49 active standard namespace unsupported';}x:=mg[y,t];e=x[10];_eg_=x[6];_ec_=x[8];}
+   cl;
+  }
+  c:=bc[s,i];
+  ?c==35{?i 1 +<n{?bc[s,i 1 +]==35{i=i 2 +;wl ?i<n{?bc[s,i]==10{bl;}i=i 1 +;}cl;}}}
+  ?c==39{i=i 1 +;wl ?i<n{c=bc[s,i];?c==92{i=i 2 +;cl;}i=i 1 +;?c==39{bl;}}cl;}
+  if ?c==123{_bd_=_bd_ 1 +;}ei ?c==125{?_bd_>0{_bd_=_bd_ 1 -;}}
+  if ?_bd_==0{if ?c==126{j:=i 1 +;wl ?j<n{?ze[bc[s,j]]==1{j=j 1 +;cl;}bl;}q=yk[s,j];if ?q!=nn{f:=q[0];?in[f,g]{zp[a,s,b,j];LI.ap[a,mg[g,f]];b=q[1];i=b;cl;}}}}
+  q=zq[s,i,h,y];?q!=nn{zp[a,s,b,i];LI.ap[a,q[0]];b=q[1];i=b;cl;}
+  q=ye[s,i,h,y];?q!=nn{zp[a,s,b,i];LI.ap[a,q[0]];b=q[1];i=b;cl;}
+  q=yv[s,i,h,y];?q!=nn{zp[a,s,b,i];LI.ap[a,q[0]];b=q[1];i=b;cl;}
+  q=zr[s,i,g,d,e];?q!=nn{zp[a,s,b,i];LI.ap[a,q[0]];b=q[1];i=b;cl;}
+  q=yf[s,i,_vg_,_dv_,_eg_];?q!=nn{zp[a,s,b,i];LI.ap[a,q[0]];b=q[1];i=b;cl;}
+  q=yw[s,i,_cg_,_dc_,_ec_];?q!=nn{zp[a,s,b,i];LI.ap[a,q[0]];b=q[1];i=b;cl;}
+  i=i 1 +;
+ }
+ zp[a,s,b,n];r:=zo[a];rv yj[r];
+}
+
+##! Link root module and all relative dependencies into one compact source program.
+~zu p {
+ p=zx[p];t:=[:];y:=[:];o:=[];zj[p,t,y,o];zm[o];yr[o];yc[o];yu[o];a:=[];LI.ap[a,'##! C51 native module-linked source.\n>\'@std/list\':LI\n>\'@std/fs\':FS\n>\'@std/sys\':SY\n'];
+ i:=0;n:=ln[o];wl ?i<n{m:=o[i];LI.ap[a,'\n##! C51 PROVIDER\n'];LI.ap[a,zt[m,y]];LI.ap[a,'\n'];i=i 1 +;}rv zo[a];
+}

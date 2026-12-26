@@ -1,0 +1,157 @@
+>'bootstrap_null.slg':BN
+##! Deterministic Windows PE32+ console writer for SLUG V2 x86-64.
+##! Two conventional sections: RX .text and RW .idata. No external linker.
+>'bytebuf.slg':BT
+
+~up x n {v:=x n 1 - +;v=v n //;rv v n *;}
+~zs b n {k:=ln[b];?k<n{BT.zr[b,n k -];}rv b;}
+~sn b s {BT.le[b,0,2];BT.al[b,by[s]];BT.ab[b,0];rv b;}
+
+##! Build Kernel32 import data at the supplied section RVA.
+##! Return [idata-bytes,virtual-size].
+~im r {
+    a:='GetStdHandle';f:='WriteFile';x:='ExitProcess';d:='KERNEL32.dll';
+    i:=104;j:=up[i 2 + ln[a] + 1 +,2];k:=up[j 2 + ln[f] + 1 +,2];n:=up[k 2 + ln[x] + 1 +,2];w:=ln[d];v:=n w + 1 +;
+    b:=BT.nb[];
+    BT.le[b,r 40 +,4];BT.le[b,0,4];BT.le[b,0,4];BT.le[b,r n +,4];BT.le[b,r 72 +,4];BT.zr[b,20];
+    BT.le[b,r i +,8];BT.le[b,r j +,8];BT.le[b,r k +,8];BT.le[b,0,8];
+    BT.le[b,r i +,8];BT.le[b,r j +,8];BT.le[b,r k +,8];BT.le[b,0,8];
+    sn[b,a];zs[b,j];sn[b,f];zs[b,k];sn[b,x];zs[b,n];BT.al[b,by[d]];BT.ab[b,0];
+    ?ln[b]!=v{er'V2 Windows import layout mismatch';}rv b;
+}
+
+##! Separate import table for programs that need Windows global-memory allocation.
+##! Original three-import table is preserved for programs without globals.
+~iv r {
+    a:='GetStdHandle';f:='WriteFile';x:='ExitProcess';w:='VirtualAlloc';d:='KERNEL32.dll';
+    i:=120;j:=up[i 2 + ln[a] + 1 +,2];k:=up[j 2 + ln[f] + 1 +,2];l:=up[k 2 + ln[x] + 1 +,2];n:=up[l 2 + ln[w] + 1 +,2];_nd_:=ln[d];v:=n _nd_ + 1 +;
+    b:=BT.nb[];
+    BT.le[b,r 40 +,4];BT.le[b,0,4];BT.le[b,0,4];BT.le[b,r n +,4];BT.le[b,r 80 +,4];BT.zr[b,20];
+    BT.le[b,r i +,8];BT.le[b,r j +,8];BT.le[b,r k +,8];BT.le[b,r l +,8];BT.le[b,0,8];
+    BT.le[b,r i +,8];BT.le[b,r j +,8];BT.le[b,r k +,8];BT.le[b,r l +,8];BT.le[b,0,8];
+    sn[b,a];zs[b,j];sn[b,f];zs[b,k];sn[b,x];zs[b,l];sn[b,w];zs[b,n];BT.al[b,by[d]];BT.ab[b,0];
+    ?ln[b]!=v{er'Windows VirtualAlloc import layout mismatch';}rv b;
+}
+
+##! Six Kernel32 imports for programs using Windows file writing.
+##! [GetStdHandle, WriteFile, ExitProcess, VirtualAlloc, CreateFileA, CloseHandle].
+~ix r {
+    a:='GetStdHandle';f:='WriteFile';x:='ExitProcess';w:='VirtualAlloc';c:='CreateFileA';h:='CloseHandle';d:='KERNEL32.dll';
+    i:=152;j:=up[i 2 + ln[a] + 1 +,2];k:=up[j 2 + ln[f] + 1 +,2];l:=up[k 2 + ln[x] + 1 +,2];
+    m:=up[l 2 + ln[w] + 1 +,2];o:=up[m 2 + ln[c] + 1 +,2];n:=up[o 2 + ln[h] + 1 +,2];
+    _nd_:=ln[d];v:=n _nd_ + 1 +;b:=BT.nb[];
+    BT.le[b,r 40 +,4];BT.le[b,0,4];BT.le[b,0,4];BT.le[b,r n +,4];BT.le[b,r 96 +,4];BT.zr[b,20];
+    BT.le[b,r i +,8];BT.le[b,r j +,8];BT.le[b,r k +,8];BT.le[b,r l +,8];BT.le[b,r m +,8];BT.le[b,r o +,8];BT.le[b,0,8];
+    BT.le[b,r i +,8];BT.le[b,r j +,8];BT.le[b,r k +,8];BT.le[b,r l +,8];BT.le[b,r m +,8];BT.le[b,r o +,8];BT.le[b,0,8];
+    sn[b,a];zs[b,j];sn[b,f];zs[b,k];sn[b,x];zs[b,l];sn[b,w];zs[b,m];sn[b,c];zs[b,o];sn[b,h];zs[b,n];BT.al[b,by[d]];BT.ab[b,0];
+    ?ln[b]!=v{er'Windows file-write import layout mismatch';}rv b;
+}
+
+~dh b {BT.ab[b,77];BT.ab[b,90];BT.zr[b,58];BT.le[b,128,4];BT.zr[b,64];rv b;}
+
+##! PE signature + COFF + PE32+ scalar header through NumberOfRvaAndSizes.
+~oh b t d z {
+    BT.ab[b,80];BT.ab[b,69];BT.ab[b,0];BT.ab[b,0];BT.le[b,34404,2];BT.le[b,2,2];
+    BT.le[b,0,4];BT.le[b,0,4];BT.le[b,0,4];BT.le[b,240,2];BT.le[b,34,2];
+    BT.le[b,523,2];BT.ab[b,0];BT.ab[b,0];BT.le[b,t,4];BT.le[b,d,4];BT.le[b,0,4];BT.le[b,4096,4];BT.le[b,4096,4];
+    BT.le[b,5368709120$,8];BT.le[b,4096,4];BT.le[b,512,4];
+    BT.le[b,6,2];BT.le[b,0,2];BT.le[b,0,2];BT.le[b,0,2];BT.le[b,6,2];BT.le[b,0,2];BT.le[b,0,4];
+    BT.le[b,z,4];BT.le[b,512,4];BT.le[b,0,4];BT.le[b,3,2];BT.le[b,256,2];
+    BT.le[b,1048576,8];BT.le[b,4096,8];BT.le[b,1048576,8];BT.le[b,4096,8];BT.le[b,0,4];BT.le[b,16,4];rv b;
+}
+
+~dr b r {i:=0;wl ?i<16 {if ?i==1{BT.le[b,r,4];BT.le[b,40,4];}ei ?i==12{BT.le[b,r 72 +,4];BT.le[b,32,4];}ee{BT.le[b,0,4];BT.le[b,0,4];}i=i 1 +;}rv b;}
+
+~st b v t {
+    BT.al[b,by['.text']];BT.zr[b,3];BT.le[b,v,4];BT.le[b,4096,4];BT.le[b,t,4];BT.le[b,512,4];
+    BT.le[b,0,4];BT.le[b,0,4];BT.le[b,0,2];BT.le[b,0,2];BT.le[b,1610612768,4];rv b;
+}
+~si b r v d o {
+    BT.al[b,by['.idata']];BT.zr[b,2];BT.le[b,v,4];BT.le[b,r,4];BT.le[b,d,4];BT.le[b,o,4];
+    BT.le[b,0,4];BT.le[b,0,4];BT.le[b,0,2];BT.le[b,0,2];BT.le[b,3221225536$,4];rv b;
+}
+
+##! q=[code,msg-fixup,getstd-fixup,writefile-fixup,exitprocess-fixup].
+~wc q s {
+    c:=q[0];m:=q[1];g:=q[2];w:=q[3];e:=q[4];h:=ln[c];BT.al[c,by[s]];v:=ln[c];t:=up[v,512];r:=up[4096 v +,4096];
+    i:=im[r];n:=ln[i];d:=up[n,512];z:=up[r n +,4096];
+    BT.pt[c,m,h m 4 + -];BT.pt[c,g,r 72 + 4096 g + 4 + -];BT.pt[c,w,r 80 + 4096 w + 4 + -];BT.pt[c,e,r 88 + 4096 e + 4 + -];
+    b:=BT.nb[];dh[b];oh[b,t,d,z];dr[b,r];st[b,v,t];si[b,r,n,d,512 t +];?ln[b]>512{er'V2 Windows PE headers exceeded 512 bytes';}
+    BT.zr[b,512 ln[b] -];BT.al[b,c];BT.zr[b,t v -];BT.al[b,i];BT.zr[b,d n -];rv BT.bb[b];
+}
+
+##! Patch import-call rel32 entries. y item = [1|2|3, displacement-offset].
+~fx c y r {
+    i:=0;n:=ln[y];wl ?i<n {q:=y[i];k:=q[0];p:=q[1];?k<1{er'V2 Windows import kind below range';}?k>3{er'V2 Windows import kind above range';}t:=r 72 + k 1 - 8 * +;BT.pt[c,p,t 4096 p + 4 + -];i=i 1 +;}rv c;
+}
+
+##! Extended VirtualAlloc IAT displacements (four imports, IAT offset 80).
+~fk c y r {
+    i:=0;n:=ln[y];wl ?i<n {q:=y[i];k:=q[0];p:=q[1];?k<1{er'Windows extended import kind below range';}?k>4{er'Windows extended import kind above range';}t:=r 80 + k 1 - 8 * +;BT.pt[c,p,t 4096 p + 4 + -];i=i 1 +;}rv c;
+}
+
+##! Six-entry IAT displacements, first thunk at offset 96.
+~fi c y r {
+    i:=0;n:=ln[y];wl ?i<n {q:=y[i];k:=q[0];p:=q[1];?k<1{er'Windows file import kind below range';}?k>6{er'Windows file import kind above range';}t:=r 96 + k 1 - 8 * +;BT.pt[c,p,t 4096 p + 4 + -];i=i 1 +;}rv c;
+}
+
+##! PRIVATE 9-import Kernel32 IAT for native argv and file text reading.
+~iy r {
+    a:='GetStdHandle';f:='WriteFile';x:='ExitProcess';w:='VirtualAlloc';c:='CreateFileA';h:='CloseHandle';g:='GetCommandLineA';z:='GetFileSize';q:='ReadFile';d:='KERNEL32.dll';
+    i:=200;
+    j:=up[i 2 + ln[a] + 1 +,2];
+    k:=up[j 2 + ln[f] + 1 +,2];
+    l:=up[k 2 + ln[x] + 1 +,2];
+    m:=up[l 2 + ln[w] + 1 +,2];
+    o:=up[m 2 + ln[c] + 1 +,2];
+    p:=up[o 2 + ln[h] + 1 +,2];
+    t:=up[p 2 + ln[g] + 1 +,2];
+    u:=up[t 2 + ln[z] + 1 +,2];
+    n:=up[u 2 + ln[q] + 1 +,2];
+    _nd_:=ln[d];v:=n _nd_ + 1 +;b:=BT.nb[];
+    BT.le[b,r 40 +,4];BT.le[b,0,4];BT.le[b,0,4];BT.le[b,r n +,4];BT.le[b,r 120 +,4];BT.zr[b,20];
+    BT.le[b,r i +,8];
+    BT.le[b,r j +,8];
+    BT.le[b,r k +,8];
+    BT.le[b,r l +,8];
+    BT.le[b,r m +,8];
+    BT.le[b,r o +,8];
+    BT.le[b,r p +,8];
+    BT.le[b,r t +,8];
+    BT.le[b,r u +,8];
+    BT.le[b,0,8];
+    BT.le[b,r i +,8];
+    BT.le[b,r j +,8];
+    BT.le[b,r k +,8];
+    BT.le[b,r l +,8];
+    BT.le[b,r m +,8];
+    BT.le[b,r o +,8];
+    BT.le[b,r p +,8];
+    BT.le[b,r t +,8];
+    BT.le[b,r u +,8];
+    BT.le[b,0,8];
+    sn[b,a];zs[b,j];
+    sn[b,f];zs[b,k];
+    sn[b,x];zs[b,l];
+    sn[b,w];zs[b,m];
+    sn[b,c];zs[b,o];
+    sn[b,h];zs[b,p];
+    sn[b,g];zs[b,t];
+    sn[b,z];zs[b,u];
+    sn[b,q];zs[b,n];
+    BT.al[b,by[d]];BT.ab[b,0];?ln[b]!=v{er'Windows 9-import layout mismatch';}rv b;
+}
+##! Patch call references for import indices 1 through 9.
+~fy c y r {
+    i:=0;n:=ln[y];wl ?i<n{q:=y[i];k:=q[0];p:=q[1];?k<1{er'Windows import kind below range';}?k>9{er'Windows import kind above range';}t:=r 120 + k 1 - 8 * +;BT.pt[c,p,t 4096 p + 4 + -];i=i 1 +;}rv c;
+}
+
+##! Finalize arbitrary Windows-hosted x86-64 code with standard Kernel32 import table.
+~pg c y {
+    v:=ln[c];t:=up[v,512];r:=up[4096 v +,4096];
+    _ext_:=0;_j_:=0;wl ?_j_<ln[y]{_imp_:=y[_j_][0];?_imp_>=7{_ext_=3;bl;}?_imp_>=5{_ext_=2;}ei ?_imp_==4{_ext_=1;}_j_=_j_ 1 +;}
+    i:=BN.nv[]; if ?_ext_==3{i=iy[r];fy[c,y,r];}ei ?_ext_==2{i=ix[r];fi[c,y,r];}ei ?_ext_==1{i=iv[r];fk[c,y,r];}ee{i=im[r];fx[c,y,r];}
+    n:=ln[i];d:=up[n,512];z:=up[r n +,4096];
+    b:=BT.nb[];dh[b];oh[b,t,d,z];dr[b,r];st[b,v,t];si[b,r,n,d,512 t +];?ln[b]>512{er'V2 Windows PE headers exceeded 512 bytes';}
+    BT.zr[b,512 ln[b] -];BT.al[b,c];BT.zr[b,t v -];BT.al[b,i];BT.zr[b,d n -];rv BT.bb[b];
+}

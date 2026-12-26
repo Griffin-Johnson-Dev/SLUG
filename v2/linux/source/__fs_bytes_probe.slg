@@ -1,0 +1,6 @@
+>'@std/sys':SY
+>'@std/fs':FS
+a:=SY.av[];
+s:=ft[a[0]];
+b:=by[s];
+co[ln[b]];

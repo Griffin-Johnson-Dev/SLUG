@@ -1,0 +1,2 @@
+~je e {i:=0;n:=ln[e];wl ?i<n{t:=e[i];co[ln[t]];i=i 1 +;}rv 0;}
+je[[[1,42]]];

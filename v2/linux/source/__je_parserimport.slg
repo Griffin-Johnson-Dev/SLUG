@@ -1,0 +1,3 @@
+>'n2_parser.slg':PA
+~xx e {i:=0;n:=ln[e];wl ?i<n{t:=e[i];co[ln[t]];i=i 1 +;}rv 0;}
+xx[[[1,42]]];

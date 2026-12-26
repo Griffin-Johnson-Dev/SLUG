@@ -1,0 +1,9 @@
+>'n2_parser.slg':PA
+s:='v[\'nest\'][i][k]}'
+x:=PA.ex[s,0]
+co[ln[x[0]]]
+co[x[1]]
+a:=x[0]
+co[a[0][0]]
+co[a[1][0]]
+co[a[2][0]]

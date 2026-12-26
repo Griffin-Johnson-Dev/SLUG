@@ -1,0 +1,3 @@
+>'ir.slg':IR
+e:=[1,42];q:=IR.pv[e,1];co[ln[q]];
+   

@@ -1,0 +1,7 @@
+>'n2_parser.slg':PA
+>'n2_codegen_x86_64.slg':CG
+>'elf64.slg':EL
+>'@std/fs':FS
+>'@std/sys':SY
+a:=SY.av[];?ln[a]!=2{er'usage';}
+s:=FS.ft[a[0]];r:=PA.px[s];c:=CG.cg[r];e:=EL.ex[c];FS.fw[a[1],e];co[1];
