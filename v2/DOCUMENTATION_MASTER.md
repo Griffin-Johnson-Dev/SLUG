@@ -43,21 +43,27 @@ Expected program stdout: 42 followed by a newline. Compiler progress messages ar
 
 ## 3. Language reference by verified example
 
+### Built-in terseness is a language feature
+
+The explicit punctuation in the examples is a choice of presentation, not a universal requirement. You may use `co42`, `co 42`, or `co[42];` to print the same value. Similarly, `a:=20b:=22coab+` is equivalent to the expanded declarations and bracketed postfix console expression; both print 42. In many contexts, the compiler infers token, expression, call argument and statement boundaries from the language grammar itself.
+
+See [Terseness, inferred syntax and whitespace](TERSE_SYNTAX.md) for expanded-versus-crushed examples, the numeric terminator `$`, punctuation that remains structural, and the additional cross-platform verification and limitations. This online reference includes a documentation-only clarification after release; the original downloadable documentation and release hashes are preserved.
+
 SLUG uses compact syntax and deterministic lexical resolution. Outside of literals, insignificant spacing is intended not to change meaning. The current Linux release passes 1,600 generated equivalent layouts across 100 groups, plus 300 archived whitespace tests and separate spacing anchors including a million-space fixture. Windows passes 160 groups of three variants on each of four compiler generations. Preserve meaningful text inside quoted literals.
 
 The examples below are exact source from the native Windows qualification input, with their recorded native Windows result independently checked. Each example was also compiled and executed again using the exact Linux release compiler; examples with divergent results are not represented as cross-platform matches. A newline is shown as a line break; trailing layout whitespace is trimmed in the displayed snippets, and the example files preserve exact bytes. The companion ZIP has runnable files and a machine-readable example audit, keyed by test case ID. This is a practical reference, not an exhaustive grammar specification.
 
 ### Reading the syntax
 
-- Statements normally terminate with a semicolon. A literal is passed to console output by `co[value];`.
+- Many statements may omit their semicolon when the parser can infer the boundary; explicit semicolons remain useful for clarity and are required by some operations. Console output accepts `co[value];` as well as inferred forms such as `co42` and `co'Hello, SLUG!'`. The examples below deliberately retain some optional punctuation for readability.
 - `name:=value;` declares/initializes a variable; `name=value;` reassigns. Demonstrated typed locals use `@i` for integer and `@s` for text. Integers, floating-point values, text in single quotes, Boolean literals `@b1` / `@b0`, and null `nn` are covered.
-- Arithmetic uses postfix forms such as `a b +`; comparisons in the examples use `?` and infix comparison operators. Do not assume ordinary infix arithmetic or C/Python precedence.
+- Arithmetic uses postfix forms such as `a b +` or the crushed `ab+`; comparisons in the examples use `?` and infix comparison operators. Whitespace is not a general token separator: for adjacent numeric literals use an attached `$` terminator (e.g. `co20$22+` prints 42), or named locals. Do not assume ordinary infix arithmetic or C/Python precedence.
 - Lists are written `[... ]`, indexed from zero, and support indexed updates and nesting; `ln[value]` queries length. The examples demonstrate passing and mutating collections. Avoid assuming deep-copy semantics.
 - Maps can be initialized with `[:]`. Demonstrated map operations include `mu[map,key,value]`, `mg[map,key]`, `in[key,map]`, and indexed insertion. `ty[value]` is used in the qualification corpus for runtime type checks.
-- Functions use `~name parameters { ... }`, with `rv` for return, and `name[arguments]` for invocation. Lambdas use `lb` and callable invocation is demonstrated with `!`.
+- Functions use `~name parameters { ... }`, with `rv` for return, and `name[arguments]` for explicit invocation. Supported one-argument calls can be written without brackets; e.g. `~abx{rvx}coab22` prints 22. Lambdas use `lb` and callable invocation is demonstrated with `!`.
 - Conditional branches use `if ?condition{...}`, `ei`, `ee`; a short question-mark conditional is also demonstrated. While loops use `wl` and continue uses `cl;`.
 - The module import form `>'module.slg':ALIAS` is used by the actual compiler source, with namespaced calls like `ALIAS.function[arguments]`. The system-arguments example uses `@std/sys`. The build drivers also use `@std/fs` to write output, and the tested list append form is `LI.ap`. No comprehensive V1 stdlib compatibility or DevKit compatibility is certified here.
-- The included examples are deliberately compact. Use spaces and indentation outside meaningful literal content for readability where they do not alter language-defined tokenization.
+- The included examples retain optional syntax where helpful, but neither a rigid expanded style nor a maximally crushed style is required. Use spaces and indentation outside meaningful literal content for readability. Where the current parser cannot distinguish intended structure, retain explicit delimiters; the [terse syntax guide](TERSE_SYNTAX.md) lists verified boundaries and known historical exceptions.
 
 
 ### 1. Console output
@@ -764,6 +770,7 @@ The original Linux OPT116 regression was an omitted runtime-kind sidecar annotat
 
 - Compiler diagnostic fidelity is unfinished. An unrelated internal failure can be reported as an incorrect `ci prompt must be string` message or an unhelpful incomplete-program report. Do not interpret such reports as definitive proof of the source error. Capture the original source, exact compiler hash, command, stdout/stderr and exit code when reporting a defect. Use a small reproducible example.
 - Some indexed text comparison behavior is known from the archived fixtures: a single-character indexed text equality example returns 0 even though the visually similar multi-character case returns 42. This is documented observed behavior, not a promise of intended language semantics. The native qualification suites are finite, and passing fixtures do not make every behavior desirable.
+- Pre-existing Linux/Windows differences in inferred adjacent-numeric expressions and whitespace before the numeric terminator are documented in [Terseness](TERSE_SYNTAX.md); keep the terminator attached and use explicit valid boundaries.
 - Windows size optimization, freestanding target certification, full V1 module parity and V2 editor integration remain separate development tasks. The V1 DevKit 1.0.3 remains in the [V1.0.2 release](https://github.com/Griffin-Johnson-Dev/SLUG/releases/tag/1.0.2); it is not represented as tested against V2.
 - Proposed 2.0.1 work: compiler-side stage-specific messages, actual source spans and error codes; compact human-readable stderr and optional structured diagnostics; negative tests and full requalification of any changed native compiler. VS Code should consume these diagnostics afterward.
 - This is not a claim of third-party certification, formal program correctness, or support for architectures beyond the stated x86-64 Linux and Windows release targets.

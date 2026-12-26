@@ -107,6 +107,8 @@ Create a new directory e.g. `my-slug-project`. In a plain-text editor create `ma
 co[42];
 ```
 
+You can also write the same first program as simply `co42`, with neither brackets nor a semicolon. This is SLUG’s built-in terseness: many boundaries are inferred deterministically by the parser. The bracketed style is included to make the example approachable, not to require it. [See the verified terse syntax guide](TERSE_SYNTAX.md).
+
 The platform-neutral compiler interface is:
 
 ```text

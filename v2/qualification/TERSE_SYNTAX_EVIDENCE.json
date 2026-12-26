@@ -1,0 +1,1587 @@
+{
+  "compiler_sha256": {
+    "linux": "10dd5d46f2c5185de162ffb58e4fabf732ac4c918ef588fc52d40536ee158ac8",
+    "windows": "a7e9fbe8caec0958806610ac5220507e77b5643a10f798cdd2d26637d38693af"
+  },
+  "scope": "Exact released Linux compiler executed directly on Linux; exact released Windows compiler and generated PE files executed using the pre-existing strict hosted Win64 ABI diagnostic loader from the R23 source-build proof. This is supplemental evidence, not a new native Windows certification.",
+  "positive": [
+    {
+      "group": "literal",
+      "source": "co[42];",
+      "expected_stdout": "42\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "42\n",
+        "stderr": "",
+        "sha256": "67666a7fe3d0fde1461ba6cf988342ab2918426ecfd15bcd8c0c11e0d5b85403",
+        "bytes": 148,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "42\n",
+        "stderr": "",
+        "sha256": "72e74be11422e33216ad828f69853277c558ac8c5dadcb3edd799040b4b401cc",
+        "bytes": 1536,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "literal",
+      "source": "co[42]",
+      "expected_stdout": "42\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "42\n",
+        "stderr": "",
+        "sha256": "67666a7fe3d0fde1461ba6cf988342ab2918426ecfd15bcd8c0c11e0d5b85403",
+        "bytes": 148,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "42\n",
+        "stderr": "",
+        "sha256": "72e74be11422e33216ad828f69853277c558ac8c5dadcb3edd799040b4b401cc",
+        "bytes": 1536,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "literal",
+      "source": "co42;",
+      "expected_stdout": "42\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "42\n",
+        "stderr": "",
+        "sha256": "67666a7fe3d0fde1461ba6cf988342ab2918426ecfd15bcd8c0c11e0d5b85403",
+        "bytes": 148,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "42\n",
+        "stderr": "",
+        "sha256": "72e74be11422e33216ad828f69853277c558ac8c5dadcb3edd799040b4b401cc",
+        "bytes": 1536,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "literal",
+      "source": "co42",
+      "expected_stdout": "42\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "42\n",
+        "stderr": "",
+        "sha256": "67666a7fe3d0fde1461ba6cf988342ab2918426ecfd15bcd8c0c11e0d5b85403",
+        "bytes": 148,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "42\n",
+        "stderr": "",
+        "sha256": "72e74be11422e33216ad828f69853277c558ac8c5dadcb3edd799040b4b401cc",
+        "bytes": 1536,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "literal",
+      "source": "co 42",
+      "expected_stdout": "42\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "42\n",
+        "stderr": "",
+        "sha256": "67666a7fe3d0fde1461ba6cf988342ab2918426ecfd15bcd8c0c11e0d5b85403",
+        "bytes": 148,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "42\n",
+        "stderr": "",
+        "sha256": "72e74be11422e33216ad828f69853277c558ac8c5dadcb3edd799040b4b401cc",
+        "bytes": 1536,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "literal",
+      "source": "c o 4 2",
+      "expected_stdout": "42\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "42\n",
+        "stderr": "",
+        "sha256": "67666a7fe3d0fde1461ba6cf988342ab2918426ecfd15bcd8c0c11e0d5b85403",
+        "bytes": 148,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "42\n",
+        "stderr": "",
+        "sha256": "72e74be11422e33216ad828f69853277c558ac8c5dadcb3edd799040b4b401cc",
+        "bytes": 1536,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "text",
+      "source": "co['Hello, SLUG!'];",
+      "expected_stdout": "Hello, SLUG!\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "Hello, SLUG!\n",
+        "stderr": "",
+        "sha256": "0cf84d5ba59b46d26dc136ec3852f1ec658f9875b522653df099b64b0d283b07",
+        "bytes": 549,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "Hello, SLUG!\n",
+        "stderr": "",
+        "sha256": "23f3ef14c4161e8edb644f2700ba60ed56595fe451ec8e4318821f177f6fc330",
+        "bytes": 1536,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "text",
+      "source": "co'Hello, SLUG!';",
+      "expected_stdout": "Hello, SLUG!\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "Hello, SLUG!\n",
+        "stderr": "",
+        "sha256": "a32da07be4bd4620b1dc31694bcddb86ad652d3ac155e6cfaef30e0f2c04c3ea",
+        "bytes": 594,
+        "identical_to_group_base": false
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "Hello, SLUG!\n",
+        "stderr": "",
+        "sha256": "b72828995bb993af09537f410ebcb5936d60d62bae0b2aeba6dbca86b4061360",
+        "bytes": 1536,
+        "identical_to_group_base": false
+      }
+    },
+    {
+      "group": "text",
+      "source": "co'Hello, SLUG!'",
+      "expected_stdout": "Hello, SLUG!\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "Hello, SLUG!\n",
+        "stderr": "",
+        "sha256": "a32da07be4bd4620b1dc31694bcddb86ad652d3ac155e6cfaef30e0f2c04c3ea",
+        "bytes": 594,
+        "identical_to_group_base": false
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "Hello, SLUG!\n",
+        "stderr": "",
+        "sha256": "b72828995bb993af09537f410ebcb5936d60d62bae0b2aeba6dbca86b4061360",
+        "bytes": 1536,
+        "identical_to_group_base": false
+      }
+    },
+    {
+      "group": "text",
+      "source": "co ['Hello, SLUG!']",
+      "expected_stdout": "Hello, SLUG!\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "Hello, SLUG!\n",
+        "stderr": "",
+        "sha256": "0cf84d5ba59b46d26dc136ec3852f1ec658f9875b522653df099b64b0d283b07",
+        "bytes": 549,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "Hello, SLUG!\n",
+        "stderr": "",
+        "sha256": "23f3ef14c4161e8edb644f2700ba60ed56595fe451ec8e4318821f177f6fc330",
+        "bytes": 1536,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "two_prints",
+      "source": "co[7];co[8];",
+      "expected_stdout": "7\n8\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "7\n8\n",
+        "stderr": "",
+        "sha256": "c9a8e74f0eab24060bd140c1e7ef253688bf3ca2bec044c8abfe9ce21d8d652f",
+        "bytes": 167,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "7\n8\n",
+        "stderr": "",
+        "sha256": "40ddceec9799ca8573572a51044e49bea4087f09525757e3008646981d49da2b",
+        "bytes": 1536,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "two_prints",
+      "source": "co[7]co[8]",
+      "expected_stdout": "7\n8\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "7\n8\n",
+        "stderr": "",
+        "sha256": "c9a8e74f0eab24060bd140c1e7ef253688bf3ca2bec044c8abfe9ce21d8d652f",
+        "bytes": 167,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "7\n8\n",
+        "stderr": "",
+        "sha256": "40ddceec9799ca8573572a51044e49bea4087f09525757e3008646981d49da2b",
+        "bytes": 1536,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "two_prints",
+      "source": "co7co8",
+      "expected_stdout": "7\n8\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "7\n8\n",
+        "stderr": "",
+        "sha256": "c9a8e74f0eab24060bd140c1e7ef253688bf3ca2bec044c8abfe9ce21d8d652f",
+        "bytes": 167,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "7\n8\n",
+        "stderr": "",
+        "sha256": "40ddceec9799ca8573572a51044e49bea4087f09525757e3008646981d49da2b",
+        "bytes": 1536,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "two_prints",
+      "source": "co7 co8",
+      "expected_stdout": "7\n8\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "7\n8\n",
+        "stderr": "",
+        "sha256": "c9a8e74f0eab24060bd140c1e7ef253688bf3ca2bec044c8abfe9ce21d8d652f",
+        "bytes": 167,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "7\n8\n",
+        "stderr": "",
+        "sha256": "40ddceec9799ca8573572a51044e49bea4087f09525757e3008646981d49da2b",
+        "bytes": 1536,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "two_prints",
+      "source": "co7\nco8",
+      "expected_stdout": "7\n8\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "7\n8\n",
+        "stderr": "",
+        "sha256": "c9a8e74f0eab24060bd140c1e7ef253688bf3ca2bec044c8abfe9ce21d8d652f",
+        "bytes": 167,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "7\n8\n",
+        "stderr": "",
+        "sha256": "40ddceec9799ca8573572a51044e49bea4087f09525757e3008646981d49da2b",
+        "bytes": 1536,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "assign",
+      "source": "a:=7;co[a];",
+      "expected_stdout": "7\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "7\n",
+        "stderr": "",
+        "sha256": "6f9881cf5f889beb23043a7c7428fade4c033fd6f45d75315b8d98e5e146ad3f",
+        "bytes": 647,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "7\n",
+        "stderr": "",
+        "sha256": "3bd48c4a6675304be8a01dbed4f574da15ab3ba72dc8fa8baa3b4175147e1fbb",
+        "bytes": 1536,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "assign",
+      "source": "a:=7co[a]",
+      "expected_stdout": "7\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "7\n",
+        "stderr": "",
+        "sha256": "6f9881cf5f889beb23043a7c7428fade4c033fd6f45d75315b8d98e5e146ad3f",
+        "bytes": 647,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "7\n",
+        "stderr": "",
+        "sha256": "3bd48c4a6675304be8a01dbed4f574da15ab3ba72dc8fa8baa3b4175147e1fbb",
+        "bytes": 1536,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "assign",
+      "source": "a:=7coa",
+      "expected_stdout": "7\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "7\n",
+        "stderr": "",
+        "sha256": "6f9881cf5f889beb23043a7c7428fade4c033fd6f45d75315b8d98e5e146ad3f",
+        "bytes": 647,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "7\n",
+        "stderr": "",
+        "sha256": "3bd48c4a6675304be8a01dbed4f574da15ab3ba72dc8fa8baa3b4175147e1fbb",
+        "bytes": 1536,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "assign",
+      "source": "a:=7 coa",
+      "expected_stdout": "7\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "7\n",
+        "stderr": "",
+        "sha256": "6f9881cf5f889beb23043a7c7428fade4c033fd6f45d75315b8d98e5e146ad3f",
+        "bytes": 647,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "7\n",
+        "stderr": "",
+        "sha256": "3bd48c4a6675304be8a01dbed4f574da15ab3ba72dc8fa8baa3b4175147e1fbb",
+        "bytes": 1536,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "assign",
+      "source": "a:=7\ncoa",
+      "expected_stdout": "7\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "7\n",
+        "stderr": "",
+        "sha256": "6f9881cf5f889beb23043a7c7428fade4c033fd6f45d75315b8d98e5e146ad3f",
+        "bytes": 647,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "7\n",
+        "stderr": "",
+        "sha256": "3bd48c4a6675304be8a01dbed4f574da15ab3ba72dc8fa8baa3b4175147e1fbb",
+        "bytes": 1536,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "numeric_delimiter",
+      "source": "co[20$22+];",
+      "expected_stdout": "42\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "42\n",
+        "stderr": "",
+        "sha256": "f1aa2b909122e0e571a6d72a9dbd733538cc02359727c729e05fc98c93dacbd8",
+        "bytes": 634,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "42\n",
+        "stderr": "",
+        "sha256": "2eb4daca286ebeebc67e4cc36e1831b97d88d0e9f4549cac6ce899bf5e974ee1",
+        "bytes": 1536,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "numeric_delimiter",
+      "source": "co20$22+",
+      "expected_stdout": "42\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "42\n",
+        "stderr": "",
+        "sha256": "f1aa2b909122e0e571a6d72a9dbd733538cc02359727c729e05fc98c93dacbd8",
+        "bytes": 634,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "42\n",
+        "stderr": "",
+        "sha256": "2eb4daca286ebeebc67e4cc36e1831b97d88d0e9f4549cac6ce899bf5e974ee1",
+        "bytes": 1536,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "numeric_delimiter",
+      "source": "co[20$22$+]",
+      "expected_stdout": "42\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "42\n",
+        "stderr": "",
+        "sha256": "f1aa2b909122e0e571a6d72a9dbd733538cc02359727c729e05fc98c93dacbd8",
+        "bytes": 634,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "42\n",
+        "stderr": "",
+        "sha256": "2eb4daca286ebeebc67e4cc36e1831b97d88d0e9f4549cac6ce899bf5e974ee1",
+        "bytes": 1536,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "numeric_delimiter",
+      "source": "co[20$ 22$ +]",
+      "expected_stdout": "42\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "42\n",
+        "stderr": "",
+        "sha256": "f1aa2b909122e0e571a6d72a9dbd733538cc02359727c729e05fc98c93dacbd8",
+        "bytes": 634,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "42\n",
+        "stderr": "",
+        "sha256": "2eb4daca286ebeebc67e4cc36e1831b97d88d0e9f4549cac6ce899bf5e974ee1",
+        "bytes": 1536,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "numeric_delimiter",
+      "source": "co 20 $ 22 +",
+      "expected_stdout": "42\n",
+      "linux": {
+        "compile_exit": 66,
+        "compile_stderr": "ER(kind='user', message='user error', payload='N2 unsupported expression token', cause=nn, suppressed=[])\n"
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "42\n",
+        "stderr": "",
+        "sha256": "2eb4daca286ebeebc67e4cc36e1831b97d88d0e9f4549cac6ce899bf5e974ee1",
+        "bytes": 1536,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "variables",
+      "source": "a:=20;b:=22;co[a b +];",
+      "expected_stdout": "42\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "42\n",
+        "stderr": "",
+        "sha256": "9dde8ec6c2315a7e1597448e1ad6db695aabce77e0ee03da73b35758f1e3bd26",
+        "bytes": 663,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "42\n",
+        "stderr": "",
+        "sha256": "40a5198266a953f8f21f48c52fa05003e17d96c4e27c29b9cbe0088d618e2399",
+        "bytes": 1536,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "variables",
+      "source": "a:=20b:=22coab+",
+      "expected_stdout": "42\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "42\n",
+        "stderr": "",
+        "sha256": "9dde8ec6c2315a7e1597448e1ad6db695aabce77e0ee03da73b35758f1e3bd26",
+        "bytes": 663,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "42\n",
+        "stderr": "",
+        "sha256": "40a5198266a953f8f21f48c52fa05003e17d96c4e27c29b9cbe0088d618e2399",
+        "bytes": 1536,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "variables",
+      "source": "a:=20 b:=22 co a b +",
+      "expected_stdout": "42\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "42\n",
+        "stderr": "",
+        "sha256": "9dde8ec6c2315a7e1597448e1ad6db695aabce77e0ee03da73b35758f1e3bd26",
+        "bytes": 663,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "42\n",
+        "stderr": "",
+        "sha256": "40a5198266a953f8f21f48c52fa05003e17d96c4e27c29b9cbe0088d618e2399",
+        "bytes": 1536,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "variables",
+      "source": "a:=20b:=22co[ab+]",
+      "expected_stdout": "42\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "42\n",
+        "stderr": "",
+        "sha256": "9dde8ec6c2315a7e1597448e1ad6db695aabce77e0ee03da73b35758f1e3bd26",
+        "bytes": 663,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "42\n",
+        "stderr": "",
+        "sha256": "40a5198266a953f8f21f48c52fa05003e17d96c4e27c29b9cbe0088d618e2399",
+        "bytes": 1536,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "return",
+      "source": "~ab x{rv x;}co[ab[22]];",
+      "expected_stdout": "22\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "22\n",
+        "stderr": "",
+        "sha256": "8c803049dd230e01f7a00dcec5b24d7327d98cad99a3595996c2f28d80eb3715",
+        "bytes": 8392,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "22\n",
+        "stderr": "",
+        "sha256": "8c9d516695a5d23dfad7e5f2e6eb8f2c0cbac00aa94648d3bfc599c4d6f5cbe5",
+        "bytes": 3072,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "return",
+      "source": "~abx{rvx}co[ab[22]]",
+      "expected_stdout": "22\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "22\n",
+        "stderr": "",
+        "sha256": "8c803049dd230e01f7a00dcec5b24d7327d98cad99a3595996c2f28d80eb3715",
+        "bytes": 8392,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "22\n",
+        "stderr": "",
+        "sha256": "8c9d516695a5d23dfad7e5f2e6eb8f2c0cbac00aa94648d3bfc599c4d6f5cbe5",
+        "bytes": 3072,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "return",
+      "source": "~abx{rvx}coab22",
+      "expected_stdout": "22\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "22\n",
+        "stderr": "",
+        "sha256": "8c803049dd230e01f7a00dcec5b24d7327d98cad99a3595996c2f28d80eb3715",
+        "bytes": 8392,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "22\n",
+        "stderr": "",
+        "sha256": "8c9d516695a5d23dfad7e5f2e6eb8f2c0cbac00aa94648d3bfc599c4d6f5cbe5",
+        "bytes": 3072,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "return",
+      "source": "~ab x{rv x}co ab 22",
+      "expected_stdout": "22\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "22\n",
+        "stderr": "",
+        "sha256": "8c803049dd230e01f7a00dcec5b24d7327d98cad99a3595996c2f28d80eb3715",
+        "bytes": 8392,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "22\n",
+        "stderr": "",
+        "sha256": "8c9d516695a5d23dfad7e5f2e6eb8f2c0cbac00aa94648d3bfc599c4d6f5cbe5",
+        "bytes": 3072,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "call",
+      "source": "~ab x{co[x];}ab[22];",
+      "expected_stdout": "22\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "22\n",
+        "stderr": "",
+        "sha256": "161a9ce624dab3514f24574d87c869c984e729985ccf830ee137c3f9d6a46dee",
+        "bytes": 661,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "22\n",
+        "stderr": "",
+        "sha256": "08cb2e2f1d238e30fb0251bbd752a6b35be3bd4edb9187770eb2132519897ddf",
+        "bytes": 1536,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "call",
+      "source": "~abx{cox}ab22",
+      "expected_stdout": "22\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "22\n",
+        "stderr": "",
+        "sha256": "161a9ce624dab3514f24574d87c869c984e729985ccf830ee137c3f9d6a46dee",
+        "bytes": 661,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "22\n",
+        "stderr": "",
+        "sha256": "08cb2e2f1d238e30fb0251bbd752a6b35be3bd4edb9187770eb2132519897ddf",
+        "bytes": 1536,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "call",
+      "source": "~ab x{co x}ab 22",
+      "expected_stdout": "22\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "22\n",
+        "stderr": "",
+        "sha256": "161a9ce624dab3514f24574d87c869c984e729985ccf830ee137c3f9d6a46dee",
+        "bytes": 661,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "22\n",
+        "stderr": "",
+        "sha256": "08cb2e2f1d238e30fb0251bbd752a6b35be3bd4edb9187770eb2132519897ddf",
+        "bytes": 1536,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "call",
+      "source": "~abx{cox}ab[22]",
+      "expected_stdout": "22\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "22\n",
+        "stderr": "",
+        "sha256": "161a9ce624dab3514f24574d87c869c984e729985ccf830ee137c3f9d6a46dee",
+        "bytes": 661,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "22\n",
+        "stderr": "",
+        "sha256": "08cb2e2f1d238e30fb0251bbd752a6b35be3bd4edb9187770eb2132519897ddf",
+        "bytes": 1536,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "loop",
+      "source": "i:=0;wl ?i<3{co[i];i=i 1 +;}",
+      "expected_stdout": "0\n1\n2\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "0\n1\n2\n",
+        "stderr": "",
+        "sha256": "f4acadea2cd5c9ae891abb393c5c2f9e3ddbe3782425f9ea0d785e74be5fb0f9",
+        "bytes": 679,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "0\n1\n2\n",
+        "stderr": "",
+        "sha256": "589c0dfdb906f7771105a2dcc83e78cbae6cd658f9a9eece7cbe5ca33f19bb33",
+        "bytes": 1536,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "loop",
+      "source": "i:=0wl?i<3{co[i]i=i1+}",
+      "expected_stdout": "0\n1\n2\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "0\n1\n2\n",
+        "stderr": "",
+        "sha256": "f4acadea2cd5c9ae891abb393c5c2f9e3ddbe3782425f9ea0d785e74be5fb0f9",
+        "bytes": 679,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "0\n1\n2\n",
+        "stderr": "",
+        "sha256": "589c0dfdb906f7771105a2dcc83e78cbae6cd658f9a9eece7cbe5ca33f19bb33",
+        "bytes": 1536,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "loop",
+      "source": "i:=0wl?i<3{coi;i=i1+}",
+      "expected_stdout": "0\n1\n2\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "0\n1\n2\n",
+        "stderr": "",
+        "sha256": "f4acadea2cd5c9ae891abb393c5c2f9e3ddbe3782425f9ea0d785e74be5fb0f9",
+        "bytes": 679,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "0\n1\n2\n",
+        "stderr": "",
+        "sha256": "589c0dfdb906f7771105a2dcc83e78cbae6cd658f9a9eece7cbe5ca33f19bb33",
+        "bytes": 1536,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "list",
+      "source": "l:=[7];co[l[0]];",
+      "expected_stdout": "7\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "7\n",
+        "stderr": "",
+        "sha256": "9c6392352be381176340d7b76a50404dbd43ab4b951433626c8bd0fe789477ac",
+        "bytes": 14042,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "7\n",
+        "stderr": "",
+        "sha256": "42686b3c1a0bcabc19e0ae10219f933751505add0751ff93eed534b03a0c300d",
+        "bytes": 5632,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "list",
+      "source": "l:=[7]col[0]",
+      "expected_stdout": "7\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "7\n",
+        "stderr": "",
+        "sha256": "9c6392352be381176340d7b76a50404dbd43ab4b951433626c8bd0fe789477ac",
+        "bytes": 14042,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "7\n",
+        "stderr": "",
+        "sha256": "42686b3c1a0bcabc19e0ae10219f933751505add0751ff93eed534b03a0c300d",
+        "bytes": 5632,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "list",
+      "source": "l:=[7]co[l[0]]",
+      "expected_stdout": "7\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "7\n",
+        "stderr": "",
+        "sha256": "9c6392352be381176340d7b76a50404dbd43ab4b951433626c8bd0fe789477ac",
+        "bytes": 14042,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "7\n",
+        "stderr": "",
+        "sha256": "42686b3c1a0bcabc19e0ae10219f933751505add0751ff93eed534b03a0c300d",
+        "bytes": 5632,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "quoted_space",
+      "source": "co['a b'];",
+      "expected_stdout": "a b\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "a b\n",
+        "stderr": "",
+        "sha256": "8b106a54b55bd9bdaeae7b582b5f22fc90548cf0f6d265648d76c2b0378c1c76",
+        "bytes": 540,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "a b\n",
+        "stderr": "",
+        "sha256": "cbdb891672656eb24de49ec4b68c25bdd7bc891e5d0d350c2336f0d1a1deeac8",
+        "bytes": 1536,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "quoted_space",
+      "source": "co'a b'",
+      "expected_stdout": "a b\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "a b\n",
+        "stderr": "",
+        "sha256": "acf8fe7c1b9bda7875498aaa9e77b5672300d7d7f7e788067febee93d6ecf9b4",
+        "bytes": 585,
+        "identical_to_group_base": false
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "a b\n",
+        "stderr": "",
+        "sha256": "453c3e9e592ebbb1913306ca380de1cee305175cb630b12a420bece56a6d1da1",
+        "bytes": 1536,
+        "identical_to_group_base": false
+      }
+    },
+    {
+      "group": "quoted_space",
+      "source": "co 'a b'",
+      "expected_stdout": "a b\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "a b\n",
+        "stderr": "",
+        "sha256": "acf8fe7c1b9bda7875498aaa9e77b5672300d7d7f7e788067febee93d6ecf9b4",
+        "bytes": 585,
+        "identical_to_group_base": false
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "a b\n",
+        "stderr": "",
+        "sha256": "453c3e9e592ebbb1913306ca380de1cee305175cb630b12a420bece56a6d1da1",
+        "bytes": 1536,
+        "identical_to_group_base": false
+      }
+    },
+    {
+      "group": "numeric_boundary",
+      "source": "co[2022];",
+      "expected_stdout": "2022\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "2022\n",
+        "stderr": "",
+        "sha256": "23111ea4b47fa2bd0a4e97ae7d1a4c23bb73ad70a7c0db56392a1e67ae0123c5",
+        "bytes": 150,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "2022\n",
+        "stderr": "",
+        "sha256": "81721b2063ee1de0a58f18f19686edc64b395367a1621eeeb06097f9f85b39b7",
+        "bytes": 1536,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "numeric_boundary",
+      "source": "co2022",
+      "expected_stdout": "2022\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "2022\n",
+        "stderr": "",
+        "sha256": "23111ea4b47fa2bd0a4e97ae7d1a4c23bb73ad70a7c0db56392a1e67ae0123c5",
+        "bytes": 150,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "2022\n",
+        "stderr": "",
+        "sha256": "81721b2063ee1de0a58f18f19686edc64b395367a1621eeeb06097f9f85b39b7",
+        "bytes": 1536,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "numeric_boundary",
+      "source": "co20 22",
+      "expected_stdout": "2022\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "2022\n",
+        "stderr": "",
+        "sha256": "23111ea4b47fa2bd0a4e97ae7d1a4c23bb73ad70a7c0db56392a1e67ae0123c5",
+        "bytes": 150,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "2022\n",
+        "stderr": "",
+        "sha256": "81721b2063ee1de0a58f18f19686edc64b395367a1621eeeb06097f9f85b39b7",
+        "bytes": 1536,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "multi_arg",
+      "source": "~ad x y {rv x y +;}co[ad[20,22]];",
+      "expected_stdout": "42\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "42\n",
+        "stderr": "",
+        "sha256": "87d488dd6313161e5508ac2cd842b7258f652e67b0769d8e008a0ced5dd2c6eb",
+        "bytes": 8400,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "42\n",
+        "stderr": "",
+        "sha256": "c378132275e33e020cf211284e6dd49f946b7736f84064fe648223f5ddd272c7",
+        "bytes": 3072,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "multi_arg",
+      "source": "~adxy{rvxy+}co[ad[20,22]]",
+      "expected_stdout": "42\n",
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "42\n",
+        "stderr": "",
+        "sha256": "87d488dd6313161e5508ac2cd842b7258f652e67b0769d8e008a0ced5dd2c6eb",
+        "bytes": 8400,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "42\n",
+        "stderr": "",
+        "sha256": "c378132275e33e020cf211284e6dd49f946b7736f84064fe648223f5ddd272c7",
+        "bytes": 3072,
+        "identical_to_group_base": true
+      }
+    }
+  ],
+  "observations": [
+    {
+      "group": "numeric_adjacent",
+      "source": "co[20 22 +];",
+      "expected_stdout": null,
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "204\n",
+        "stderr": "",
+        "sha256": "0d1c4fafb19558dc3fd7ab8fa799a725d5067d023c017d16bd6995746956b987",
+        "bytes": 636,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "204\n",
+        "stderr": "",
+        "sha256": "63e3754705d36976ee4157858254188b74d14367545b7a8e642f57b510f36f7f",
+        "bytes": 1536,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "numeric_adjacent_crushed",
+      "source": "co[2022+]",
+      "expected_stdout": null,
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "204\n",
+        "stderr": "",
+        "sha256": "0d1c4fafb19558dc3fd7ab8fa799a725d5067d023c017d16bd6995746956b987",
+        "bytes": 636,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "204\n",
+        "stderr": "",
+        "sha256": "63e3754705d36976ee4157858254188b74d14367545b7a8e642f57b510f36f7f",
+        "bytes": 1536,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "numeric_adjacent_implicit",
+      "source": "co2022+",
+      "expected_stdout": null,
+      "linux": {
+        "compile_exit": 66,
+        "compile_stderr": "ER(kind='user', message='user error', payload='C59 malformed inferred return RPN', cause=nn, suppressed=[])\n"
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "204\n",
+        "stderr": "",
+        "sha256": "63e3754705d36976ee4157858254188b74d14367545b7a8e642f57b510f36f7f",
+        "bytes": 1536,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "list_delimiters_removed",
+      "source": "l:=[7]col0",
+      "expected_stdout": null,
+      "linux": {
+        "compile_exit": 66,
+        "compile_stderr": "ER(kind='user', message='user error', payload='C59 console expression must yield one value', cause=nn, suppressed=[])\n"
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 66,
+        "compile_stderr": "ER(kind='user', message='user error', payload='C59 console expression must yield one value', cause=nn, suppressed=[])\n"
+      }
+    },
+    {
+      "group": "loop_overcrushed",
+      "source": "i:=0wl?i<3{coi i=i1+}",
+      "expected_stdout": null,
+      "linux": {
+        "compile_exit": 66,
+        "compile_stderr": "ER(kind='user', message='user error', payload='C56 duplicate multi-assignment target', cause=nn, suppressed=[])\n"
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 66,
+        "compile_stderr": "ER(kind='user', message='user error', payload='C56 duplicate multi-assignment target', cause=nn, suppressed=[])\n"
+      }
+    },
+    {
+      "group": "map_original",
+      "source": "m:=[:];mu[m,'a',7];co[mg[m,'a']];",
+      "expected_stdout": null,
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "7\n",
+        "stderr": "",
+        "sha256": "d421ca8803e043980efab6ce56a0755dfd46487dc314d1c2fe3218ff63ca0b2e",
+        "bytes": 14634,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "7\n",
+        "stderr": "",
+        "sha256": "e9f3d112cb9a2f9f9252ab22d57ad8af9e9bd3b04f83f0dc4443f7f4fe6e2ece",
+        "bytes": 5632,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "map_missing_semicolon",
+      "source": "m:=[:];mu[m,'a',7]co[mg[m,'a']];",
+      "expected_stdout": null,
+      "linux": {
+        "compile_exit": 66,
+        "compile_stderr": "ER(kind='user', message='user error', payload='C38 mu requires semicolon', cause=nn, suppressed=[])\n"
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 66,
+        "compile_stderr": "ER(kind='user', message='user error', payload='C38 mu requires semicolon', cause=nn, suppressed=[])\n"
+      }
+    },
+    {
+      "group": "quoted_space_removed",
+      "source": "co'ab'",
+      "expected_stdout": null,
+      "linux": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "ab\n",
+        "stderr": "",
+        "sha256": "016db0be626beb15b15a3597c323615dce564c4bca99549c90a004aed2974421",
+        "bytes": 584,
+        "identical_to_group_base": true
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 0,
+        "compile_stderr": "",
+        "run_exit": 0,
+        "stdout": "ab\n",
+        "stderr": "",
+        "sha256": "0203c0fcbba4d6031e2c71dd617ad354dac9f362e84207762ef59b2e4ad263de",
+        "bytes": 1536,
+        "identical_to_group_base": true
+      }
+    },
+    {
+      "group": "group_implicit_call_inside_brackets",
+      "source": "~abx{rvx}co[ab22]",
+      "expected_stdout": null,
+      "linux": {
+        "compile_exit": 66,
+        "compile_stderr": "ER(kind='user', message='user error', payload='N2 unsupported expression token', cause=nn, suppressed=[])\n"
+      },
+      "windows_hosted_pe": {
+        "compile_exit": 66,
+        "compile_stderr": "ER(kind='user', message='user error', payload='N2 unsupported expression token', cause=nn, suppressed=[])\n"
+      }
+    }
+  ],
+  "historical_linux_comparison": [
+    {
+      "compiler": "original.elf",
+      "sha256": "ba2f4ff9db42cd14e42572a6ebdef729ed4fa705882df0ae9e9de6cdd0ccf89f",
+      "source": "co20$22+",
+      "compile_exit": 0,
+      "compile_stderr": "",
+      "stdout": "42\n",
+      "run_exit": 0
+    },
+    {
+      "compiler": "original.elf",
+      "sha256": "ba2f4ff9db42cd14e42572a6ebdef729ed4fa705882df0ae9e9de6cdd0ccf89f",
+      "source": "co 20 $ 22 +",
+      "compile_exit": 66,
+      "compile_stderr": "ER(kind='user', message='user error', payload='N2 unsupported expression token', cause=nn, suppressed=[])\n"
+    },
+    {
+      "compiler": "original.elf",
+      "sha256": "ba2f4ff9db42cd14e42572a6ebdef729ed4fa705882df0ae9e9de6cdd0ccf89f",
+      "source": "co2022+",
+      "compile_exit": 66,
+      "compile_stderr": "ER(kind='user', message='user error', payload='C59 malformed inferred return RPN', cause=nn, suppressed=[])\n"
+    },
+    {
+      "compiler": "original.elf",
+      "sha256": "ba2f4ff9db42cd14e42572a6ebdef729ed4fa705882df0ae9e9de6cdd0ccf89f",
+      "source": "co[20 22 +];",
+      "compile_exit": 0,
+      "compile_stderr": "",
+      "stdout": "204\n",
+      "run_exit": 0
+    },
+    {
+      "compiler": "opt7r1.elf",
+      "sha256": "144a6d3781821f23b5941b4dd8ca4cc3bf0ed7bb5f70527f5b02313065c25ff6",
+      "source": "co20$22+",
+      "compile_exit": 0,
+      "compile_stderr": "",
+      "stdout": "42\n",
+      "run_exit": 0
+    },
+    {
+      "compiler": "opt7r1.elf",
+      "sha256": "144a6d3781821f23b5941b4dd8ca4cc3bf0ed7bb5f70527f5b02313065c25ff6",
+      "source": "co 20 $ 22 +",
+      "compile_exit": 66,
+      "compile_stderr": "ER(kind='user', message='user error', payload='N2 unsupported expression token', cause=nn, suppressed=[])\n"
+    },
+    {
+      "compiler": "opt7r1.elf",
+      "sha256": "144a6d3781821f23b5941b4dd8ca4cc3bf0ed7bb5f70527f5b02313065c25ff6",
+      "source": "co2022+",
+      "compile_exit": 66,
+      "compile_stderr": "ER(kind='user', message='user error', payload='C59 malformed inferred return RPN', cause=nn, suppressed=[])\n"
+    },
+    {
+      "compiler": "opt7r1.elf",
+      "sha256": "144a6d3781821f23b5941b4dd8ca4cc3bf0ed7bb5f70527f5b02313065c25ff6",
+      "source": "co[20 22 +];",
+      "compile_exit": 0,
+      "compile_stderr": "",
+      "stdout": "204\n",
+      "run_exit": 0
+    },
+    {
+      "compiler": "opt98_FAST_C.elf",
+      "sha256": "2444905b18a93069b439308d79c7899d9b5874339e85a1aba84b43170a229383",
+      "source": "co20$22+",
+      "compile_exit": 0,
+      "compile_stderr": "",
+      "stdout": "42\n",
+      "run_exit": 0
+    },
+    {
+      "compiler": "opt98_FAST_C.elf",
+      "sha256": "2444905b18a93069b439308d79c7899d9b5874339e85a1aba84b43170a229383",
+      "source": "co 20 $ 22 +",
+      "compile_exit": 66,
+      "compile_stderr": "ER(kind='user', message='user error', payload='N2 unsupported expression token', cause=nn, suppressed=[])\n"
+    },
+    {
+      "compiler": "opt98_FAST_C.elf",
+      "sha256": "2444905b18a93069b439308d79c7899d9b5874339e85a1aba84b43170a229383",
+      "source": "co2022+",
+      "compile_exit": 66,
+      "compile_stderr": "ER(kind='user', message='user error', payload='C59 malformed inferred return RPN', cause=nn, suppressed=[])\n"
+    },
+    {
+      "compiler": "opt98_FAST_C.elf",
+      "sha256": "2444905b18a93069b439308d79c7899d9b5874339e85a1aba84b43170a229383",
+      "source": "co[20 22 +];",
+      "compile_exit": 0,
+      "compile_stderr": "",
+      "stdout": "204\n",
+      "run_exit": 0
+    },
+    {
+      "compiler": "slug",
+      "sha256": "10dd5d46f2c5185de162ffb58e4fabf732ac4c918ef588fc52d40536ee158ac8",
+      "source": "co20$22+",
+      "compile_exit": 0,
+      "compile_stderr": "",
+      "stdout": "42\n",
+      "run_exit": 0
+    },
+    {
+      "compiler": "slug",
+      "sha256": "10dd5d46f2c5185de162ffb58e4fabf732ac4c918ef588fc52d40536ee158ac8",
+      "source": "co 20 $ 22 +",
+      "compile_exit": 66,
+      "compile_stderr": "ER(kind='user', message='user error', payload='N2 unsupported expression token', cause=nn, suppressed=[])\n"
+    },
+    {
+      "compiler": "slug",
+      "sha256": "10dd5d46f2c5185de162ffb58e4fabf732ac4c918ef588fc52d40536ee158ac8",
+      "source": "co2022+",
+      "compile_exit": 66,
+      "compile_stderr": "ER(kind='user', message='user error', payload='C59 malformed inferred return RPN', cause=nn, suppressed=[])\n"
+    },
+    {
+      "compiler": "slug",
+      "sha256": "10dd5d46f2c5185de162ffb58e4fabf732ac4c918ef588fc52d40536ee158ac8",
+      "source": "co[20 22 +];",
+      "compile_exit": 0,
+      "compile_stderr": "",
+      "stdout": "204\n",
+      "run_exit": 0
+    }
+  ],
+  "counts": {
+    "positive_variants": 51,
+    "both_expected_output": 50,
+    "positive_groups": 13,
+    "additional_boundary_observations": 9
+  }
+}

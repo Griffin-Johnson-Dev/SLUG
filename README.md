@@ -2,7 +2,7 @@
 
 **Symbolic Low-Overhead Unified Grammar**
 
-A compact, compiled programming language designed around dense syntax, deterministic parsing, postfix arithmetic and native machine-code generation. SLUG V2 is written in SLUG and can rebuild its own compiler without an external compiler toolchain.
+A compact, compiled programming language designed around dense syntax, deterministic ambiguity resolution, built-in terseness, postfix arithmetic and native machine-code generation. SLUG V2 is written in SLUG and can rebuild its own compiler without an external compiler toolchain.
 
 [![Release](https://img.shields.io/badge/release-2.0.0-blue)](https://github.com/Griffin-Johnson-Dev/SLUG/releases/tag/2.0.0)
 [![License](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE)
@@ -18,7 +18,8 @@ SLUG explores how much expressive power a compact language and toolchain can pro
 - **Native by design.** Compile directly to x86-64 executable machine code: ELF64 on Linux, PE32+ on Windows.
 - **Self-hosted.** The compiler is a SLUG program; successive native compiler builds reproduce identical bytes at the qualified fixed point.
 - **Compact.** The optimized Linux V2 compiler occupies only 721,211 bytes, and a minimal program compiles to a 148-byte ELF.
-- **Expressive.** Use variables, typed values, lists, maps, functions, closures, conditionals and loops. Add layout whitespace for readability without intentionally changing semantics outside of literals.
+- **Built-in terseness.** Unnecessary call brackets, statement semicolons and layout whitespace can often be omitted; the compiler resolves token and expression boundaries using deterministic rules. Write expanded or crushed source according to preference.
+- **Expressive.** Use variables, typed values, lists, maps, functions, closures, conditionals and loops.
 - **Auditable.** Release source, executable hashes, test cases, native bootstrap evidence and reproducible validation scripts are publicly available.
 
 You do not need Python, Node.js, GCC, Clang or LLVM to compile and run an ordinary SLUG V2 program. Python and PowerShell are used only by separate qualification tooling.
@@ -79,13 +80,31 @@ Create a plain-text file named `hello.slg` (not `hello.slg.txt`) with:
 co[42];
 ```
 
-SLUG's console-output operation is `co[value]`. A semicolon terminates the statement. The two-argument compiler interface takes the input source file and the output executable path.
+SLUG's console-output operation accepts explicit and inferred argument expressions. In this example both the brackets and semicolon are optional: `co42` and `co 42` generate exactly the same native executable as `co[42];` in each tested target. The two-argument compiler interface takes the input source file and the output executable path.
 
 ```text
 slug <input.slg> <output-executable>
 ```
 
 Use `./slug` on Linux or `.\slug.exe` on Windows when invoking it in the extracted directory. Compilation and execution are separate operations; the compiler's progress messages are not the generated program's output.
+
+## Built-in terseness
+
+SLUG does not force a rigid punctuation-heavy style. Its deterministic parser identifies token and statement boundaries and supports unbracketed expressions and omitted semicolons in many contexts. These two programs produce the same result and byte-identical native output within each tested target:
+
+```slug
+a:=20;
+b:=22;
+co[a b +];
+```
+
+```slug
+a:=20b:=22coab+
+```
+
+Both print `42`. A short function also works as `~abx{rvx}coab22` (prints `22`). You can keep spacing or explicit delimiters wherever they make the code easier to read. Structural punctuation and true ambiguities still matter. For example, `co20$22+` prints 42: the numeric terminator `$` explicitly separates adjacent numeric values rather than relying on spaces.
+
+Read **[Terseness and inferred syntax](v2/TERSE_SYNTAX.md)** for verified examples, whitespace behavior, deterministic ambiguity resolution and the exact 2.0.0 edge cases.
 
 ## A taste of the language
 
@@ -141,6 +160,7 @@ For more syntax, collection operations, floating-point behavior, loops, modules,
 | Guide | What it covers |
 | --- | --- |
 | [Installation and project layout](v2/INSTALL.md) | Get the compiler, verify downloads, configure your command path, compile and run your first project |
+| [Terseness and inferred syntax](v2/TERSE_SYNTAX.md) | Optional delimiters, whitespace transparency, contextual parsing and tested compact forms |
 | [V2 Documentation Master](v2/DOCUMENTATION_MASTER.md) | Demonstrated syntax, language examples, native build and qualification instructions |
 | [V2 source overview](v2/README.md) | Release-specific platform source trees and evidence |
 | [Linux qualification](v2/qualification/LINUX.json) | Exact compiler hash, bootstrap identity and test counts |
@@ -188,7 +208,7 @@ For the exact test records and compiler hashes, see [release evidence](https://g
 
 SLUG V2 currently works with any plain-text editor and a terminal. The existing VS Code **SLUG Lang DevKit** is available with V1.0.2, but that extension's compiler integration and diagnostics are not V2-qualified.
 
-V2 uses a new two-path compilation interface rather than V1's `slug build` and `slug run` CLI. Do not assume full compatibility with the old standard-module registry, project tooling, or editor features. Error messages may be misleading in some circumstances; in particular, an internal failure can be reported as a `ci` prompt error or an incomplete program. See the [diagnostics roadmap](v2/DIAGNOSTICS_ROADMAP.md) and the documentation's compatibility notes. A pre-existing indexed-text comparison discrepancy across the Linux and Windows checkpoints is also documented.
+V2 uses a new two-path compilation interface rather than V1's `slug build` and `slug run` CLI. Do not assume full compatibility with the old standard-module registry, project tooling, or editor features. Error messages may be misleading in some circumstances; in particular, an internal failure can be reported as a `ci` prompt error or an incomplete program. See the [diagnostics roadmap](v2/DIAGNOSTICS_ROADMAP.md) and the documentation's compatibility notes. Pre-existing indexed-text comparison and numeric-terminator whitespace differences across the Linux and Windows checkpoints are documented. See the [terse syntax guide](v2/TERSE_SYNTAX.md).
 
 The next priorities are accurate diagnostics and editor integration, then continued compiler improvements. Any changed compiler binary needs new qualification before a stable release.
 
