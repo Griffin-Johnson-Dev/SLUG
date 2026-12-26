@@ -1,0 +1,4 @@
+>'n2_parser.slg':PA
+>'@std/fs':FS
+>'@std/sys':SY
+a:=SY.av[];s:=FS.ft[a[0]];p:=PA.pa[s];f:=p[0];co[ln[f]];i:=0;wl?i<ln[f]{u:=f[i];co[u[0]];co[ln[u[2]]];j:=0;wl?j<ln[u[2]]{t:=u[2][j];co[t[0]];if?t[0]==12{co[ln[t[1]]];k:=0;wl?k<ln[t[1]]{e:=t[1][k];co[ln[e]];z:=0;wl?z<ln[e]{q:=e[z];co[q[0]];if?q[0]==6{co[q[1]];co[ln[q[2]]];}z=z1+;}k=k1+;}}j=j1+;}i=i1+;}

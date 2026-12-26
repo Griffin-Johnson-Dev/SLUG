@@ -1,0 +1,25 @@
+##! SLUG V2 U1: direct UEFI firmware-console ABI probe.
+##! No imports, C runtime, assembler, or linker are present in the emitted image.
+>'pe64.slg':PE
+>'bytebuf.slg':BT
+>'x86_64.slg':XA
+>'@std/fs':FS
+>'@std/sys':SY
+
+~ws t {
+    b:=BT.nb[];d:=by[t];i:=0;n:=ln[d];
+    wl ?i<n {c:=d[i];?c>127{er'U1 probe text is ASCII-only before UTF-16 widening';}BT.le[b,c,2];i=i 1 +;}
+    BT.le[b,0,2];rv b;
+}
+
+a:=SY.av[];?ln[a]!=1{er'usage: uefi_console_probe <output.efi>';}
+b:=BT.nb[];
+## UEFI x64 handoff: RDX = EFI_SYSTEM_TABLE*. ConOut is at +64 on x64.
+XA.rd[b,64];       ## rax = SystemTable->ConOut
+XA.cr[b];          ## rcx = ConOut (OutputString arg 1)
+p:=XA.ld[b];       ## rdx = &UTF16 message (patched below)
+XA.rr[b,8];        ## rax = ConOut->OutputString
+XA.us[b];XA.ci[b];XA.ur[b];
+XA.zr[b];          ## return EFI_SUCCESS
+m:=ln[b];XA.pt[b,p,m];BT.al[b,ws['SLUG V2 U1 firmware console reached\r\n']];
+e:=PE.ue[b];FS.fw[a[0],e];co[ln[e]];

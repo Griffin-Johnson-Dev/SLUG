@@ -1,0 +1,169 @@
+##! OPT42 private Linux branch relaxation. Keep emission offsets unchanged until all
+##! code/data fixups are resolved. Only explicitly tagged jf/jp branches relax.
+>'bytebuf.slg':BT
+>'@std/list':LI
++:_rxon_:=0;
++:_rxctx_:=0;
+~st {a:=[[],[],[],[],[],[],[]];_rxctx_=a;_rxon_=1;rv 0;}
+~sp {_rxon_=0;_rxctx_=0;rv 0;}
+##! Register explicitly emitted branch; kind=1 Jcc, 2 JMP.
+~br p@i k@i {
+    ?_rxon_==0{rv 0;}
+    a:=_rxctx_;x:=a[0];y:=a[1];LI.ap[x,p];LI.ap[y,k];rv 0;
+}
+##! Record all resolved PC-relative patch locations, not frame displacements.
+~fx p@i t@i w@i {
+    ?_rxon_==0{rv 0;}
+    a:=_rxctx_;x:=a[2];y:=a[3];z:=a[4];LI.ap[x,p];LI.ap[y,t];LI.ap[z,w];rv 0;
+}
+##! Remove all records from code discarded before immutable data is appended.
+~tr n@i {
+    a:=_rxctx_;_gx_:=a[5];_gy_:=a[6];wl ?ln[_gx_]>0{LI.pp[_gx_];LI.pp[_gy_];}x:=a[0];y:=a[1];i@i:=ln[x];
+    wl ?i>0{p@i:=x[i 1 -];?p<n{bl;}LI.pp[x];LI.pp[y];i=i 1 -;}
+    x=a[2];y=a[3];z:=a[4];i=0;j@i:=0;k@i:=ln[x];
+    wl ?i<k{p@i:=x[i];if ?p<n{if ?i!=j{x[j]=p;y[j]=y[i];z[j]=z[i];}j=j 1 +;}i=i 1 +;}
+    wl ?k>j{LI.pp[x];LI.pp[y];LI.pp[z];k=k 1 -;}rv 0;
+}
+##! Lower bound in a sorted integer list.
+~bs a v@i {l@i:=0;r@i:=ln[a];wl ?l<r{m@i:=l r + 2 //;q@i:=a[m];if ?q<v{l=m 1 +;}ee{r=m;}}rv l;}
+##! A surviving old offset maps after all cuts whose old ends are <= offset.
+~mp a s v@i {i:=bs[a,v 3 -];?i==0{rv v;}d@i:=s[i 1 -];rv v d -;}
+~bd b q@i {
+    _v_@i:=0;_v_=b[q] b[q 1 +] 256 * + b[q 2 +] 65536 * + b[q 3 +] 16777216 * +;
+    if ?_v_>2147483647${_v_=_v_ 4294967296$ -;}rv _v_;
+}
+~fn b {
+    a:=_rxctx_;sp[];p:=a[0];k:=a[1];r:=a[2];t:=a[3];w:=a[4];
+    c:=[];u:=[];s:=[];n@i:=ln[b];i@i:=0;m@i:=ln[p];d@i:=0;q@i:=0;h@i:=0;v@i:=0;o@i:=0;
+    ##! OPT56: iteratively shorten both forward and backward branches.
+    ##! Each pass only adds cuts; every selected branch remains valid.
+    _round_@i:=0;_again_@i:=1;
+    wl ?_again_==1{
+        _nc_:=[];_nu_:=[];_ns_:=[];d=0;i=0;_oldn_@i:=ln[c];_oldi_@i:=0;
+        wl ?i<m{
+            q=p[i];h=k[i];_sh_@i:=3;?h==1{_sh_=4;}
+            _yes_@i:=0;
+            if ?_oldi_<_oldn_{if ?c[_oldi_]==q{_yes_=1;_oldi_=_oldi_ 1 +;}}
+            if ?_yes_==0{if ?q 4 +<=n{
+                _rel_@i:=0;_rel_=bd[b,q];_start_@i:=q 1 -;?h==1{_start_=_start_ 1 -;}
+                _target_@i:=q 4 + _rel_ +;
+                _delta_@i:=0;_delta_=mp[c,s,_target_] mp[c,s,_start_] 2 + -;
+                if ?_target_>=q 4 +{_delta_=_delta_ _sh_ -;}
+                if ?_delta_ 128 +>=0{?_delta_<=127{_yes_=1;}}
+            }}
+            if ?_yes_==1{d=d _sh_ +;LI.ap[_nc_,q];LI.ap[_nu_,h];LI.ap[_ns_,d];}
+            i=i 1 +;
+        }
+        _again_=0;if ?ln[_nc_]>_oldn_{_again_=1;}c=_nc_;u=_nu_;s=_ns_;_round_=_round_ 1 +;?_round_>=6{_again_=0;}
+    }
+    m=ln[c];?m==0{rv b;}
+    ##! Compact in place (read cursor never trails write cursor).
+    i=0;j@i:=0;l@i:=0;f@i:=n;
+    q=c[0];h=u[0];f=q 1 -;?h==1{f=f 1 -;}
+    wl ?i<n{
+        if ?i==f{
+            v=bd[b,q];v=v q 4 + +;v=mp[c,s,v] j 2 + -;
+            if ?v 128 +<0{er'OPT56 backward displacement overflow';}?v>127{er'OPT56 forward displacement overflow';}?v<0{v=v 256 +;}
+            o=235;?h==1{o=b[q 1 -] 16 -;}
+            bw[b,j,o];bw[b,j 1 +,v];j=j 2 +;i=q 4 +;
+            l=l 1 +;f=n;?l<m{q=c[l];h=u[l];f=q 1 -;?h==1{f=f 1 -;}}
+        }ee{
+            if ?i!=j{v=b[i];b[j]=v;}i=i 1 +;j=j 1 +;
+        }
+    }
+    wl ?n>j{LI.pp[b];n=n 1 -;}
+    ##! Apply original fixups in original patch order. The relaxed branch's
+    ##! displacement is already emitted above. This also handles duplicate patches.
+    i=0;m=ln[r];l=ln[c];
+    wl ?i<m{
+        q=r[i];h=w[i];v=t[i];f=bs[c,q];o=0;?f<l{?c[f]==q{o=1;}}
+        if ?o==0{
+            q=mp[c,s,q];v=mp[c,s,v] q h + -;
+            if ?h==4{BT.pt[b,q,v];}
+            ee{if ?v 128 +<0{er'OPT42 short backward overflow';}?v>127{er'OPT42 short forward overflow';}?v<0{v=v 256 +;}b[q]=v;}
+        }
+        i=i 1 +;
+    }
+    rv b;
+}
+##! OPT43: preserve complete original emission and validation; remove whole
+##! unreachable code regions only after every relocation has been resolved.
+##! Keep root and immutable-data regions and follow all relative references,
+##! including shared runtime helpers housed inside otherwise unused functions.
+~fs p@i k@i {
+    ?_rxon_==0{rv 0;}
+    a:=_rxctx_;x:=a[5];y:=a[6];LI.ap[x,p];LI.ap[y,k];rv 0;
+}
+~ce p@i {a:=_rxctx_;x:=a[5];LI.ap[x,p];rv 0;}
+##! Region index: root=0; functions=1..N; static data=N+1.
+~rg a v@i {rv bs[a,v 1 +];}
+~dm e s v@i {i:=bs[e,v 1 +];?i==0{rv v;}d@i:=s[i 1 -];rv v d -;}
+~dc b a _static_ {
+    p:=a[0];k:=a[1];r:=a[2];t:=a[3];w:=a[4];g:=a[5];h:=a[6];
+    n@i:=ln[g];?n<2{rv [b,p,k,r,t,w,_static_];}
+    e:=[];v:=[];i@i:=0;x:=[];
+    wl ?i<=n{x=[];LI.ap[e,x];LI.ap[v,0];i=i 1 +;}
+    ##! Build conservative edges from each explicit relative reference.
+    i=0;m@i:=ln[r];j@i:=0;l@i:=0;
+    wl ?i<m{
+        j=rg[g,r[i]];l=rg[g,t[i]];
+        if ?j!=l{x=e[j];LI.ap[x,l];}
+        i=i 1 +;
+    }
+    ##! A function without an explicit final return may fall through. Keep
+    ##! its successor when the function itself is reachable.
+    i=1;wl ?i<n{?h[i 1 -]==0{x=e[i];LI.ap[x,i 1 +];}i=i 1 +;}
+    q:=[0,n];v[0]=1;v[n]=1;i=0;z@i:=0;
+    wl ?i<ln[q]{
+        j=q[i];x=e[j];l=0;wl ?l<ln[x]{
+            z=x[l];if ?v[z]==0{v[z]=1;LI.ap[q,z];}l=l 1 +;
+        }i=i 1 +;
+    }
+    ##! Collect disjoint whole-function cuts and their cumulative lengths.
+    c:=[];f:=[];s:=[];d@i:=0;i=1;
+    wl ?i<n{
+        if ?v[i]==0{
+            j=g[i 1 -];l=g[i];d=d l j - +;LI.ap[c,j];LI.ap[f,l];LI.ap[s,d];
+        }i=i 1 +;
+    }
+    m=ln[c];?m==0{rv [b,p,k,r,t,w,_static_];}
+    ##! Compact code/data bytes once, then rebase every surviving recorded
+    ##! branch and patch. The original image was already fully validated.
+    i=0;j=0;l=0;n=ln[b];z=c[0];_new_:=[];
+    wl ?i<n{
+        if ?i==z{i=f[l];l=l 1 +;z=n;?l<m{z=c[l];}}
+        ee{d=b[i];LI.ap[_new_,d];i=i 1 +;j=j 1 +;}
+    }
+    b=_new_;
+    ##! Filter/rebase candidate branch positions (ordered by emission).
+    i=0;m=ln[p];_np_:=[];_nk_:=[];
+    wl ?i<m{
+        d=p[i];l=rg[g,d];if ?v[l]==1{z=dm[f,s,d];LI.ap[_np_,z];z=k[i];LI.ap[_nk_,z];}i=i 1 +;
+    }
+    p=_np_;k=_nk_;
+    ##! Filter/rebase and reapply fixups. Keeping a source implies keeping
+    ##! its target by graph closure; check this invariant explicitly.
+    i=0;m=ln[r];o@i:=0;_nr_:=[];_nt_:=[];_nw_:=[];
+    wl ?i<m{
+        d=r[i];l=rg[g,d];if ?v[l]==1{
+            z=t[i];o=rg[g,z];?v[o]==0{er'OPT43 relocation points into pruned code';}
+            d=dm[f,s,d];z=dm[f,s,z];l=w[i];LI.ap[_nr_,d];LI.ap[_nt_,z];LI.ap[_nw_,l];
+            z=z d l + -;
+            if ?l==4{BT.pt[b,d,z];}
+            ee{?z 128 +<0{er'OPT43 short relocation underflow';}?z>127{er'OPT43 short relocation overflow';}?z<0{z=z 256 +;}bw[b,d,z];}
+        }i=i 1 +;
+    }
+    ##! Static records have not been emitted. Filter and rebase just
+    ##! like code fixups, then let normal immutable-data deduplication run.
+    _nv_:=[];i=0;m=ln[_static_];
+    wl ?i<m{_record_:=_static_[i];d=_record_[0];l=rg[g,d];if ?v[l]==1{z=dm[f,s,d];LI.ap[_nv_,[z,_record_[1],_record_[2]]];}i=i 1 +;}
+    rv [b,p,k,_nr_,_nt_,_nw_,_nv_];
+}
+
+##! Prune before static data is appended; preserve new relocation context.
+~dp b v {
+    a:=_rxctx_;d:=dc[b,a,v];_new_:= [d[1],d[2],d[3],d[4],d[5],[],[]];_rxctx_=_new_;
+    rv [d[0],d[6]];
+}
+
+~bw b p@i v@i {b[p]=v;rv b;}

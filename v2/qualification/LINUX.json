@@ -1,0 +1,51 @@
+{
+  "compiler_bytes": 721211,
+  "compiler_sha256": "10dd5d46f2c5185de162ffb58e4fabf732ac4c918ef588fc52d40536ee158ac8",
+  "date": "2026-12-25",
+  "evidence_limit": "Project qualification on included tests; not independent certification. Freestanding target-driver build failures are not certified as execution successes.",
+  "generation_hashes": {
+    "C": "10dd5d46f2c5185de162ffb58e4fabf732ac4c918ef588fc52d40536ee158ac8",
+    "D": "10dd5d46f2c5185de162ffb58e4fabf732ac4c918ef588fc52d40536ee158ac8",
+    "E": "10dd5d46f2c5185de162ffb58e4fabf732ac4c918ef588fc52d40536ee158ac8",
+    "F": "10dd5d46f2c5185de162ffb58e4fabf732ac4c918ef588fc52d40536ee158ac8"
+  },
+  "minimal_ELF_bytes": 148,
+  "name": "SLUG V2 OPT117 Linux x86-64",
+  "native_build_seconds": {
+    "D": 169.59,
+    "E": 169.591,
+    "F": 169.739
+  },
+  "per_generation": {
+    "byte_identical_against_OPT98": 10972,
+    "combined_checks_and_comparisons": 25824,
+    "comparison_replay": 138,
+    "focused": {
+      "focused_abi_lists": 152,
+      "focused_argstream": 50,
+      "focused_backend": 606,
+      "focused_dynamic": 528,
+      "focused_fusion": 88,
+      "focused_packets": 47,
+      "focused_parser": 98,
+      "focused_relocation": 123,
+      "whitespace_parity": 300
+    },
+    "growth": 4,
+    "historical_cases": 70,
+    "nested_type_regression": 66,
+    "runtime_corpus": {
+      "cross_feature": 180,
+      "practical": 792,
+      "semantic": 10000
+    },
+    "spacing_fixtures": 7,
+    "spacing_pairs": 3,
+    "whitespace_groups": 100,
+    "whitespace_variants": 1600
+  },
+  "public_evidence_sha256": "1704968a61bf84b311d76362f28082c91ce184d0a61ac22ae7c705b800b61482",
+  "seed_combined_checks": 27705,
+  "source_files": 619,
+  "status": "native C = D = E = F byte-identical fixed point; all included expanded qualification passed"
+}

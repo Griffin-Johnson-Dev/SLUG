@@ -1,0 +1,81 @@
+##! Windows x86-64 lowering for the shared compact SLUG V2 IR.
+>'n2_codegen_x86_64.slg':CG
+>'x86_64.slg':XA
+>'windows_x86_64.slg':WX
+>'local_pack.slg':LP
+>'bytebuf.slg':BT
+>'@std/list':LI
+
+##! Console print via stable Kernel32 GetStdHandle/WriteFile imports.
+~wp b s v y {
+    d:=by[s];n:=ln[d];?n>4294967295${er'V2 Windows print payload too large';}
+    WX.su[b,32];WX.gh[b];p:=WX.ip[b];LI.ap[y,[1,p]];WX.au[b,32];XA.ac[b,12];
+    p=XA.ld[b];LI.ap[v,[p,3,s]];WX.li[b,n];WX.su[b,48];WX.lj[b];WX.zn[b];p=WX.ip[b];LI.ap[y,[2,p]];WX.au[b,48];rv b;
+}
+
+##! C20 Windows fatal user error: stderr WriteFile then ExitProcess(1).
+~we b s v y {
+    d:=by[s];n:=ln[d];?n>4294967295${er'C20 Windows error payload too large';}
+    WX.su[b,32];WX.ge[b];p:=WX.ip[b];LI.ap[y,[1,p]];WX.au[b,32];XA.ac[b,12];
+    p=XA.ld[b];LI.ap[v,[p,3,s]];WX.li[b,n];WX.su[b,48];WX.lj[b];WX.zn[b];p=WX.ip[b];LI.ap[y,[2,p]];WX.au[b,48];
+    WX.su[b,32];BT.ab[b,185];BT.le[b,1,4];p=WX.ip[b];LI.ap[y,[3,p]];WX.au[b,32];XA.rt[b];rv b;
+}
+
+~ws b a f v y l {
+    i:=0;n:=ln[a];wl ?i<n {s:=a[i];o:=s[0];
+        if ?o==1{CG.xe[b,s[2],f,v];XA.sr[b,s[1]];}
+        ei ?o==2{CG.xe[b,s[2],f,v];XA.sr[b,s[1]];}
+        ei ?o==3{wp[b,s[1],v,y];}
+        ei ?o==4{q:=CG.xc[b,s[1],f,v];ws[b,s[2],f,v,y,l];if ?ln[s[3]]>0{e:=XA.jp[b];XA.pt[b,q,ln[b]];ws[b,s[3],f,v,y,l];XA.pt[b,e,ln[b]];}ee{XA.pt[b,q,ln[b]];}}
+        ei ?o==5{h:=ln[b];q:=CG.xc[b,s[1],f,v];d:=[];z:=[h,d];ws[b,s[2],f,v,y,z];XA.jb[b,h];e:=ln[b];XA.pt[b,q,e];j:=0;w:=ln[d];wl ?j<w{XA.pt[b,d[j],e];j=j 1 +;}}
+        ei ?o==6{CG.xq[b,s[2]];CG.xv[b,s[3]];XA.mw[b,s[1]];}
+        ei ?o==12{?ln[s[1]]>0{CG.xe[b,s[1],f,v];}XA.rt[b];}
+        ei ?o==13{t:=s[1];CG.ia[b,t[2],f,v];p:=XA.ca[b];LI.ap[f,[p,t[1],ln[t[2]],0]];}
+        ei ?o==14{?l==nn{er'C6 break outside loop';}p:=XA.jp[b];LI.ap[l[1],p];}
+        ei ?o==15{?l==nn{er'C6 continue outside loop';}XA.jb[b,l[0]];}
+        ei ?o==16{CG.xq[b,s[1]];CG.xv[b,s[2]];XA.lp[b];}
+        ei ?o==17{CG.xq[b,s[1]];CG.xv[b,s[2]];XA.ac[b,16];CG.xv[b,s[3]];XA.ac[b,269];}
+        ei ?o==18{CG.xq[b,s[1]];p:=XA.rp[b];LI.ap[v,[p,4,s[2]]];XA.ac[b,16];CG.xv[b,s[3]];XA.ac[b,274];}
+        ei ?o==19{CG.xe[b,s[2],f,v];XA.sr[b,s[1]];}
+        ei ?o==20{
+            CG.xe[b,s[2],f,v];XA.sr[b,s[1]];XA.lr[b,s[1]];XA.ac[b,267];XA.nw[b];XA.sr[b,s[4]];XA.ra[b,0];XA.sr[b,s[5]];
+            h:=ln[b];q:=CG.yf[b,s[5],s[1]];XA.lc[b,s[1]];XA.lr[b,s[5]];XA.ac[b,44];XA.lc[b,s[4]];XA.lp[b];XA.lr[b,s[5]];XA.aa[b,1];XA.sr[b,s[5]];XA.jb[b,h];XA.pt[b,q,ln[b]];
+            XA.ra[b,0];XA.sr[b,s[5]];h=ln[b];q=CG.yf[b,s[5],s[4]];XA.lc[b,s[4]];XA.lr[b,s[5]];XA.ac[b,44];XA.sr[b,s[1]];XA.lr[b,s[5]];XA.aa[b,1];XA.sr[b,s[5]];
+            d:=[];z:=[h,d];ws[b,s[3],f,v,y,z];XA.jb[b,h];e:=ln[b];XA.pt[b,q,e];j:=0;w:=ln[d];wl ?j<w{XA.pt[b,d[j],e];j=j 1 +;}
+        }
+        ei ?o==21{
+            CG.xe[b,s[1],f,v];XA.sr[b,s[4]];XA.ra[b,0];XA.sr[b,s[3]];h:=ln[b];q:=CG.yg[b,s[3],s[4]];XA.lr[b,s[3]];XA.aa[b,1];XA.sr[b,s[3]];
+            d:=[];z:=[h,d];ws[b,s[2],f,v,y,z];XA.jb[b,h];e:=ln[b];XA.pt[b,q,e];j:=0;w:=ln[d];wl ?j<w{XA.pt[b,d[j],e];j=j 1 +;}
+        }
+        ei ?o==22{
+            CG.xe[b,s[2],f,v];XA.sr[b,s[5]];CG.xe[b,s[3],f,v];XA.sr[b,s[6]];h:=ln[b];q:=CG.yg[b,s[5],s[6]];XA.lr[b,s[5]];XA.sr[b,s[1]];XA.lr[b,s[5]];XA.aa[b,1];XA.sr[b,s[5]];
+            d:=[];z:=[h,d];ws[b,s[4],f,v,y,z];XA.jb[b,h];e:=ln[b];XA.pt[b,q,e];j:=0;w:=ln[d];wl ?j<w{XA.pt[b,d[j],e];j=j 1 +;}
+        }
+        ei ?o==23{CG.xq[b,s[1]];XA.pp[b];}
+        ei ?o==24{we[b,s[1],v,y];}
+        ei ?o==25{CG.xe[b,s[1],f,v];XA.ac[b,282];CG.xe[b,s[2],f,v];XA.ac[b,283];XA.lp[b];}
+        ei ?o==26{CG.xz[b,s[1],s[2],s[3],f,v];}
+        ei ?o==27{CG.xe[b,s[1],f,v];XA.ac[b,282];XA.ac[b,283];XA.pp[b];}
+        ee {er'V2 statement is unavailable on Windows hosted target';}
+        i=i 1 +;
+    }rv b;
+}
+
+##! C23 Windows-specific function emitter. It preserves the shared internal ABI and
+##! prologue/layout exactly, but routes function bodies through ws[] so Windows-hosted
+##! capabilities such as `er` work inside functions as well as at the root.
+~wg b g f v y m {
+    i:=0;n:=ln[g];
+    wl ?i<n {
+        u:=g[i];z:=u[0];?in[z,m]{er'N2 duplicate function';}m[z]:=[ln[b],ln[u[1]],u[3]];
+        XA.pr[b,CG.fs[u[4]]];j:=0;h:=ln[u[1]];wl ?j<h {XA.sg[b,u[1][j],j 1 +];j=j 1 +;}ws[b,u[2],f,v,y,nn];i=i 1 +;
+    }
+    rv b;
+}
+
+##! Return [code,import-fixups]. Internal SLUG calls use the shared OS-neutral ABI.
+~cg p {
+    q:=LP.pk[p];p=q[0];h:=CG.ph[p];u:=q[1];g:=p[0];a:=p[1];b:=BT.nb[];f:=[];v:=[];y:=[];z:=CG.fs[u];?h==1{z=z 65536 +;XA.ac[b,36];}XA.pr[b,z];?h==1{XA.ac[b,35];}ws[b,a,f,v,y,nn];
+    WX.su[b,32];WX.zc[b];z:=WX.ip[b];LI.ap[y,[3,z]];WX.au[b,32];if ?h==1{XA.ac[b,303];}ee{XA.rt[b];}
+    m:=[:];wg[b,g,f,v,y,m];CG.xr[b,f,m];CG.xd[b,v];rv [b,y];
+}

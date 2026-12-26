@@ -1,0 +1,7 @@
+>'ir.slg':M0
+>'bytebuf.slg':M1
+>'local_pack.slg':M2
+>'scope_resolve.slg':M3
+>'n2_parser.slg':M4
+>'n2_codegen_x86_64.slg':M5
+co[42];

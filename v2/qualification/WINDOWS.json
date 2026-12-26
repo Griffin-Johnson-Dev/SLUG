@@ -1,0 +1,25 @@
+{
+  "name": "SLUG V2 R23 Windows x86-64",
+  "date": "2026-12-25",
+  "status": "native triple fixed point and included qualification passed",
+  "compiler_sha256": "a7e9fbe8caec0958806610ac5220507e77b5643a10f798cdd2d26637d38693af",
+  "compiler_bytes": 49418240,
+  "source_files": 621,
+  "generation_hashes": [
+    "a7e9fbe8caec0958806610ac5220507e77b5643a10f798cdd2d26637d38693af",
+    "a7e9fbe8caec0958806610ac5220507e77b5643a10f798cdd2d26637d38693af",
+    "a7e9fbe8caec0958806610ac5220507e77b5643a10f798cdd2d26637d38693af"
+  ],
+  "native_checks": {
+    "preflight": 53,
+    "focused_per_compiler": 480,
+    "compilers_tested": 4,
+    "whitespace_groups_per_compiler": 160,
+    "generated_semantic": 10000,
+    "practical_algorithms": 792,
+    "cross_feature": 180,
+    "test_executions": 12945
+  },
+  "public_evidence_sha256": "f9f4af74b9e17bef1f81ea085d5463fe0746b19e307a92db281fcd8edde1b3c7",
+  "evidence_limit": "Project qualification, not external certification or exhaustive correctness proof."
+}

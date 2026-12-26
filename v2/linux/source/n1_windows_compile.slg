@@ -1,0 +1,9 @@
+##! SLUG V2 P1 Windows x86-64 bootstrap compiler.
+>'n1_parser.slg':PA
+>'windows_x86_64.slg':WX
+>'pe64_windows.slg':PE
+>'@std/fs':FS
+>'@std/sys':SY
+
+a:=SY.av[];?ln[a]!=2{er'usage: n1_windows_compile <input.slg> <output.exe>';}
+s:=FS.ft[a[0]];v:=PA.ps[s];v=v '\r\n' +;q:=WX.ot[v];e:=PE.wc[q,v];FS.fw[a[1],e];co[ln[e]];

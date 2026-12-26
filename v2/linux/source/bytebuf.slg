@@ -1,0 +1,50 @@
+##! SLUG V2 byte-buffer helpers.
+##! Deliberately integer/list based: no host pointer width, libc, or assembler assumptions.
+>'@std/list':LI
+
+##! new mutable byte buffer
+~nb { rv []; }
+
+##! append one checked byte
+~ab b x@i {
+    ?x<0 { er 'V2 byte value below zero'; }
+    ?x>255 { er 'V2 byte value above 255'; }
+    LI.ap[b,x];
+    rv b;
+}
+
+##! append another integer-byte list
+~al b x {
+    n@i:=ln[x];i:=0;
+    wl ?i<n { _bx_@i:=x[i];ab[b,_bx_];i=i 1 +; }
+    rv b;
+}
+
+##! append unsigned little-endian integer using exactly n bytes
+~le b x@i n@i {
+    ?x<0 { er 'V2 little-endian value below zero'; }
+    i:=0;v:=x;
+    wl ?i<n {
+        q:=v 256 %;
+        ab[b,q];
+        v=v 256 //;
+        i=i 1 +;
+    }
+    ?v!=0 { er 'V2 little-endian value does not fit requested width'; }
+    rv b;
+}
+
+##! append zero bytes
+~zr b n@i {
+    i:=0;wl ?i<n { LI.ap[b,0];i=i 1 +; }rv b;
+}
+
+##! convert list-backed buffer into exact bytes
+~bb b { rv b; }
+
+##! overwrite a signed 32-bit little-endian value at an existing offset
+~pt b i@i x@i {
+    v:=x;?v<0{v=v 4294967296$ +;}
+    ?v<0{er'V2 patch value below signed32 range';}?v>4294967295${er'V2 patch value above signed32 range';}
+    j@i:=0;wl ?j<4 {b[i j +]=v 256 %;v=v 256 //;j=j 1 +;}rv b;
+}

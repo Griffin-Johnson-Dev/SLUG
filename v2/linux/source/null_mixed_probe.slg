@@ -1,0 +1,2 @@
+~aa x { ?x==0{rv nn;}rv 1; }
+q:=aa[0];?q==nn{co[1];}ee{co[0];}

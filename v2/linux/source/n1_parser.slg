@@ -1,0 +1,13 @@
+##! Shared deterministic N1 source parser. Deliberately tiny: co['...'] only.
+~iw c { ?c==' '{rv 1;}?c=='\t'{rv 1;}?c=='\r'{rv 1;}?c=='\n'{rv 1;}rv 0; }
+~sw s i { n:=ln[s];wl ?i<n { ?iw[s[i]]==0{rv i;}i=i 1 +;}rv i; }
+~ds s i {
+    n:=ln[s];o:='';?i>=n{er'N1 expected string';}?s[i]!='\''{er'N1 expected single-quoted string';}i=i 1 +;
+    wl ?i<n {c:=s[i];?c=='\''{rv ['v':o,'i':i 1 +];}if ?c!='\\'{o=o c+;i=i 1 +;}ee{i=i 1 +;?i>=n{er'N1 unterminated escape';}c=s[i];if ?c=='n'{o=o '\n'+;}ei ?c=='r'{o=o '\r'+;}ei ?c=='t'{o=o '\t'+;}ei ?c=='0'{o=o '\0'+;}ee{o=o c+;}i=i 1 +;}}
+    er'N1 unterminated string';
+}
+~ps s {
+    n:=ln[s];i:=sw[s,0];?i 2 +>n{er'N1 expected co';}?s[i:i 2 +]!='co'{er'N1 only supports co[...]';}i=sw[s,i 2 +];
+    ?i>=n{er'N1 expected [';}?s[i]!='['{er'N1 expected [';}i=sw[s,i 1 +];q:=ds[s,i];v:=q['v'];i=sw[s,q['i']];
+    ?i>=n{er'N1 expected ]';}?s[i]!=']'{er'N1 expected ]';}i=sw[s,i 1 +];?i!=n{er'N1 trailing source is not supported';}rv v;
+}

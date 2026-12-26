@@ -1,0 +1,3 @@
+>'n2_parser.slg':PA
+s:='nq 4096 * -;' ;q:=PA.fc[s,0];co[ty[q]];?q!=nn{co[q[1]];}
+e:=PA.ex[s,0];co[ln[e[0]]];i:=0;wl?i<ln[e[0]]{t:=e[0][i];co[t[0]];i=i1+;}

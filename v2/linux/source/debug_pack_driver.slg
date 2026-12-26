@@ -1,0 +1,5 @@
+>'n2_parser.slg':PA
+>'local_pack_debug2.slg':LP
+>'@std/fs':FS
+>'@std/sys':SY
+a:=SY.av[];?ln[a]!=1{er'usage';}s:=FS.ft[a[0]];p:=PA.pa[s];q:=LP.pk[p];co['PACK-OK'];

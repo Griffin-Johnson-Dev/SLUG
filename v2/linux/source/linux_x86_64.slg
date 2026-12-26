@@ -1,0 +1,25 @@
+##! Linux x86-64 ABI layer used only to validate the V2 native code path.
+##! Kernel/freestanding targets do not depend on this module.
+>'bytebuf.slg':BT
+>'x86_64.slg':XA
+
+##! Emit a Linux process that writes exact text to stdout, appends no hidden runtime,
+##! then exits with status 0. The text bytes are placed immediately after the code.
+~ot s {
+    d:=by[s];n:=ln[d];
+    ?n>4294967295$ { er 'V2 bootstrap stdout payload exceeds imm32 length'; }
+    b:=BT.nb[];
+
+    ## write(1,data,n): compact, but still makes no register-state assumptions at process entry.
+    BT.ab[b,106];BT.ab[b,1];BT.ab[b,88];       ## push 1; pop rax
+    BT.ab[b,137];BT.ab[b,199];                 ## mov edi,eax
+    BT.ab[b,72];BT.ab[b,141];BT.ab[b,53];p:=ln[b];BT.zr[b,4]; ## lea rsi,[rip+rel32]
+    ?n<=127{BT.ab[b,106];BT.ab[b,n];BT.ab[b,90];}ee{BT.ab[b,186];BT.le[b,n,4];} ## compact length load
+    XA.sc[b];
+
+    ## exit(0)
+    BT.ab[b,106];BT.ab[b,60];BT.ab[b,88];      ## push 60; pop rax
+    BT.ab[b,49];BT.ab[b,255];XA.sc[b];         ## xor edi,edi; syscall
+
+    t:=ln[b];BT.pt[b,p,t p 4 + -];BT.al[b,d];rv b;
+}

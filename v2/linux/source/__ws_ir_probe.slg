@@ -1,0 +1,2 @@
+>'n2_parser.slg':PA
+v:=PA.dn['12+a+',0];co[ty[v]];a:=v[0];co[ln[a]];b:=a[0];co[b[0]];co[b[1]];

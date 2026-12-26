@@ -1,0 +1,10 @@
+>'module_link.slg':ML
+>'class_lower.slg':LO
+>'n2_parser.slg':PA
+>'@std/fs':FS
+>'@std/sys':SY
+>'@std/list':LI
+a:=SY.av[];?ln[a]!=1{er'usage';}
+s:=ML.zu[a[0]];s=LO.lo[s];p:=PA.px[s];
+co['PLEN'];co[ln[p]];co[' H'];?ln[p]>3{co[ln[p[3]]];}co['\n'];
+?ln[p]>3{h:=p[3];i:=0;n:=ln[h];wl ?i<n{q:=h[i];x:=q[0];z:=ln[x];if ?z>=3{if ?x[z 3 -:z 1 -]=='zz'{co['FOUND '];co[x];co[' C'];co[ln[q[5]]];co['\n'];}}i=i 1 +;}}

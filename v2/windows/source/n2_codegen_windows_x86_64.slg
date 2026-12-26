@@ -1,0 +1,433 @@
+>'bootstrap_null.slg':BN
+##! Windows x86-64 lowering for the shared compact SLUG V2 IR.
+>'n2_codegen_x86_64.slg':CG
+>'x86_64.slg':XA
+>'windows_x86_64.slg':WX
+>'local_pack.slg':LP
+>'bytebuf.slg':BT
+>'@std/list':LI
+
+##! Console print via stable Kernel32 GetStdHandle/WriteFile imports.
+~wp b s v y {
+    d:=by[s];n:=ln[d];?n>4294967295${er'V2 Windows print payload too large';}
+    WX.su[b,32];WX.gh[b];p:=WX.ip[b];LI.ap[y,[1,p]];WX.au[b,32];XA.cr[b];
+    p=XA.ld[b];LI.ap[v,[p,3,s]];WX.li[b,n];WX.su[b,48];WX.lj[b];WX.zn[b];p=WX.ip[b];LI.ap[y,[2,p]];WX.au[b,48];rv b;
+}
+
+##! PRIVATE CANDIDATE: format an arbitrary signed 64-bit integer at Windows run time.
+##! Input: Windows integer-output IR RPN expression. The generated code evaluates
+##! the integer in RAX, writes decimal characters into a 32-byte stack buffer,
+##! and passes the resulting pointer/length to KERNEL32 WriteFile.
+##! The 96-byte aligned stack reservation holds shadow space, WriteFile arg 5,
+##! bytes-written DWORD, decimal characters, and temporary pointer/length.
+~wi b e f v y {
+    CG.xe[b,e,f,v,nn];
+    BT.al[b,[72,131,236,96,76,141,84,36,80,69,49,219,72,133,192,121,9,72,247,216,65,187,1,0,0,0,185,10,0,0,0,49,210,72,247,241,128,194,48,73,255,202,65,136,18,72,133,192,117,237,69,133,219,116,7,73,255,202,65,198,2,45,76,141,68,36,80,77,41,208,76,137,84,36,80,76,137,68,36,88]];
+    WX.gh[b];p:=WX.ip[b];LI.ap[y,[1,p]];
+    BT.al[b,[72,137,193,72,139,84,36,80,68,139,68,36,88,76,141,76,36,40,72,199,68,36,32,0,0,0,0]];
+    p=WX.ip[b];LI.ap[y,[2,p]];
+    BT.al[b,[72,131,196,96]];
+    rv b;
+}
+
+##! PRIVATE CANDIDATE: print a statically typed text value returned by
+##! the shared x86-64 expression evaluator. The text object is
+##! [byte-length:u64][UTF-8 bytes][NUL], so no C runtime is needed.
+##! Only invoked when the resolved IR console kind is definitely text (2).
+~wt b e f v y {
+    CG.xe[b,e,f,v,nn];
+    BT.al[b,[72,131,236,64,72,137,68,36,48,76,139,16,76,137,84,36,56]];
+    WX.gh[b];p:=WX.ip[b];LI.ap[y,[1,p]];
+    BT.al[b,[72,137,193,72,139,84,36,48,72,131,194,8,68,139,68,36,56,76,141,76,36,40,72,199,68,36,32,0,0,0,0]];
+    p=WX.ip[b];LI.ap[y,[2,p]];
+    BT.al[b,[72,131,196,64]];
+    rv b;
+}
+
+##! Windows console lowering relies on the resolver's exact static integer
+##! or text kind for a value. Ambiguous/dynamic types explicitly reject until
+##! runtime-kind sidecar dispatch is implemented across the Windows ABI.
+
+##! C20 Windows fatal user error: stderr WriteFile then ExitProcess(1).
+~we b s v y {
+    d:=by[s];n:=ln[d];?n>4294967295${er'C20 Windows error payload too large';}
+    WX.su[b,32];WX.ge[b];p:=WX.ip[b];LI.ap[y,[1,p]];WX.au[b,32];XA.cr[b];
+    p=XA.ld[b];LI.ap[v,[p,3,s]];WX.li[b,n];WX.su[b,48];WX.lj[b];WX.zn[b];p=WX.ip[b];LI.ap[y,[2,p]];WX.au[b,48];
+    WX.su[b,32];BT.ab[b,185];BT.le[b,1,4];p=WX.ip[b];LI.ap[y,[3,p]];WX.au[b,32];XA.rt[b];rv b;
+}
+
+##! PRIVATE DIAGNOSTIC REPAIR: structured user raise for a literal text payload.
+##! Reject dynamic raise operands until Windows runtime error objects are available.
+~wy b s v y {
+    d:=by[s];n:=ln[d];?n>4294967295${er'Windows raised-error string too large';}
+    ##! Terminal error branch: Win64 imports require 16-byte aligned call sites, even after pushed map operands.
+    BT.al[b,[72,131,228,240]];
+    WX.su[b,32];WX.ge[b];p:=WX.ip[b];LI.ap[y,[1,p]];WX.au[b,32];XA.cr[b];
+    p=XA.ld[b];LI.ap[v,[p,3,s]];WX.li[b,n];WX.su[b,48];WX.lj[b];WX.zn[b];p=WX.ip[b];LI.ap[y,[2,p]];WX.au[b,48];
+    WX.su[b,32];BT.ab[b,185];BT.le[b,66,4];p=WX.ip[b];LI.ap[y,[3,p]];WX.au[b,32];XA.rt[b];rv b;
+}
+~wz b s v y {
+    d:=by[s];n:=ln[d];?n>4294967295${er'Windows error fragment too long';}
+    WX.su[b,32];WX.ge[b];p:=WX.ip[b];LI.ap[y,[1,p]];WX.au[b,32];XA.cr[b];
+    p=XA.ld[b];LI.ap[v,[p,3,s]];WX.li[b,n];WX.su[b,48];WX.lj[b];WX.zn[b];p=WX.ip[b];LI.ap[y,[2,p]];WX.au[b,48];rv b;
+}
+
+~wa b e f v y {
+    CG.xe[b,e,f,v,nn];
+    BT.al[b,[72,131,236,96,76,141,84,36,80,69,49,219,72,133,192,121,9,72,247,216,65,187,1,0,0,0,185,10,0,0,0,49,210,72,247,241,128,194,48,73,255,202,65,136,18,72,133,192,117,237,69,133,219,116,7,73,255,202,65,198,2,45,76,141,68,36,80,77,41,208,76,137,84,36,80,76,137,68,36,88]];
+    WX.ge[b];p:=WX.ip[b];LI.ap[y,[1,p]];
+    BT.al[b,[72,137,193,72,139,84,36,80,68,139,68,36,88,76,141,76,36,40,72,199,68,36,32,0,0,0,0]];
+    p=WX.ip[b];LI.ap[y,[2,p]];
+    BT.al[b,[72,131,196,96]];
+    rv b;
+}
+
+~wr b s f v y {
+    ?ln[s[1]]==1{_t_:=s[1][0];?_t_[0]==20{
+        _z_:=_t_[1];_h_:='ER(kind=\'user\', message=\'user error\', payload=\'';
+        _k_:='\', cause=nn, suppressed=[])\n';_q_:=sx[_h_,_z_];_q_=sx[_q_,_k_];wy[b,_q_,v,y];rv b;
+    }}
+    BT.al[b,[72,131,228,240]];
+    _hd_:='ER(kind=\'user\', message=\'user error\', payload=';
+    _kd_:=', cause=nn, suppressed=[])\n';
+    wz[b,_hd_,v,y];wa[b,s[1],f,v,y];wz[b,_kd_,v,y];
+    WX.su[b,32];BT.ab[b,185];BT.le[b,66,4];p:=WX.ip[b];LI.ap[y,[3,p]];WX.au[b,32];XA.rt[b];rv b;
+}
+
+##! Win64 VirtualAlloc root storage for 16-byte (value,kind) global cells.
+##! Allocation is checked and is fully owned by the Windows runtime boundary.
+~wv b n y {
+    ##! 80-byte zeroed prefix retains heap allocator metadata and imported APIs.
+    _bytes_:=n 16 * 128 +;?_bytes_<4096{_bytes_=4096;}
+    ?_bytes_>524288{er'Windows globals exceed 512 KiB allocation budget';}
+    WX.su[b,32];
+    BT.al[b,[49,201,186]];BT.le[b,_bytes_,4];
+    BT.al[b,[65,184]];BT.le[b,12288,4];BT.al[b,[65,185]];BT.le[b,4,4];
+    p:=WX.ip[b];LI.ap[y,[4,p]];WX.au[b,32];
+    BT.al[b,[72,133,192]];_ok_:=XA.jf[b,1];
+    WX.su[b,32];BT.ab[b,185];BT.le[b,111,4];p=WX.ip[b];LI.ap[y,[3,p]];WX.au[b,32];
+    XA.pt[b,_ok_,ln[b]];
+    ##! R14 points after the metadata prefix; R15 is the heap bump cursor.
+    BT.al[b,[76,141,176,128,0,0,0,69,49,255]];
+    ##! IAT pointers are stable across collection allocations.
+    ##! [R14-56]=VirtualAlloc; [R14-64]=ExitProcess.
+    BT.al[b,[72,139,5]];p=ln[b];BT.zr[b,4];LI.ap[y,[4,p]];
+    BT.al[b,[73,137,70,200]];
+    BT.al[b,[72,139,5]];p=ln[b];BT.zr[b,4];LI.ap[y,[3,p]];
+    BT.al[b,[73,137,70,192]];
+    ##! Stable Win64 stderr error imports for shared indexed-read guards.
+    BT.al[b,[72,139,5]];p=ln[b];BT.zr[b,4];LI.ap[y,[1,p]];
+    BT.al[b,[73,137,70,184]];
+    BT.al[b,[72,139,5]];p=ln[b];BT.zr[b,4];LI.ap[y,[2,p]];
+    BT.al[b,[73,137,70,176]];
+    BT.al[b,[72,139,5]];p=ln[b];BT.zr[b,4];LI.ap[y,[7,p]];BT.al[b,[73,137,70,168]];
+    BT.al[b,[72,139,5]];p=ln[b];BT.zr[b,4];LI.ap[y,[8,p]];BT.al[b,[73,137,70,160]];
+    BT.al[b,[72,139,5]];p=ln[b];BT.zr[b,4];LI.ap[y,[9,p]];BT.al[b,[73,137,70,152]];
+    BT.al[b,[72,139,5]];p=ln[b];BT.zr[b,4];LI.ap[y,[5,p]];BT.al[b,[73,137,70,144]];
+    BT.al[b,[72,139,5]];p=ln[b];BT.zr[b,4];LI.ap[y,[6,p]];BT.al[b,[73,137,70,136]];
+    rv b;
+}
+
+##! Runtime-kind aware print for a single global-load RPN expression.
+##! R10 is populated by the shared XA.gl value+kind sidecar load.
+~wk b v y {
+    BT.al[b,[72,131,236,96,76,141,84,36,80,69,49,219,72,133,192,121,9,72,247,216,65,187,1,0,0,0,185,10,0,0,0,49,210,72,247,241,128,194,48,73,255,202,65,136,18,72,133,192,117,237,69,133,219,116,7,73,255,202,65,198,2,45,76,141,68,36,80,77,41,208,76,137,84,36,80,76,137,68,36,88]];
+    WX.gh[b];p:=WX.ip[b];LI.ap[y,[1,p]];
+    BT.al[b,[72,137,193,72,139,84,36,80,68,139,68,36,88,76,141,76,36,40,72,199,68,36,32,0,0,0,0]];
+    p=WX.ip[b];LI.ap[y,[2,p]];
+    BT.al[b,[72,131,196,96]];
+    rv b;
+}
+
+~wj b v y {
+    BT.al[b,[72,131,236,64,72,137,68,36,48,76,139,16,76,137,84,36,56]];
+    WX.gh[b];p:=WX.ip[b];LI.ap[y,[1,p]];
+    BT.al[b,[72,137,193,72,139,84,36,48,72,131,194,8,68,139,68,36,56,76,141,76,36,40,72,199,68,36,32,0,0,0,0]];
+    p=WX.ip[b];LI.ap[y,[2,p]];
+    BT.al[b,[72,131,196,64]];
+    rv b;
+}
+
+##! Windows f64 formatting: share the existing OS-neutral decimal formatter once.
+##! The formatter's frame is expanded to put former SysV red-zone locals inside its reservation.
+~wh b f y {
+    ##! RAX contains f64 bits. Preserve nonvolatile registers and allocate Win64 shadow/buffer.
+    BT.al[b,[83,87,86,72,137,227,72,131,228,240,72,129,236,0,1,0,0,72,137,199,72,141,116,36,64]];
+    _cp_:=XA.ca[b];LI.ap[f,[_cp_,'__slug_windows_float_format',0,0]];
+    BT.al[b,[137,68,36,48]];WX.gh[b];p:=WX.ip[b];LI.ap[y,[1,p]];
+    BT.al[b,[72,137,193,72,141,84,36,64,68,139,68,36,48,76,141,76,36,40,72,199,68,36,32,0,0,0,0]];
+    p=WX.ip[b];LI.ap[y,[2,p]];
+    BT.al[b,[72,137,220,94,95,91,49,192]];rv b;
+}
+~wn b {BT.al[b,[72,137,249,72,137,250,73,137,240,73,137,250,72,15,186,241,63,73,193,234,63,72,190,255,255,255,255,255,255,15,0,72,137,200,72,33,242,72,193,232,52,72,61,255,7,0,0,117,80,72,133,210,117,23,77,133,210,116,11,65,198,0,45,184,1,0,0,0,235,25,49,192,72,133,210,116,18,102,65,199,0,110,97,185,3,0,0,0,65,198,64,2,110,235,63,72,99,208,141,72,3,65,198,4,16,105,141,80,1,131,192,2,72,99,210,72,152,65,198,4,16,110,65,198,4,0,102,235,29,72,133,201,117,35,49,192,77,133,210,116,9,65,198,0,45,184,1,0,0,0,65,198,4,0,48,141,72,1,72,99,193,65,198,4,0,0,137,200,195,65,85,65,185,206,251,255,255,65,84,85,83,72,129,236,192,8,0,0,72,133,192,116,12,72,15,186,234,52,68,141,136,205,251,255,255,49,192,72,141,124,36,40,185,98,0,0,0,69,133,201,243,171,72,137,84,36,40,72,141,124,36,40,15,136,131,0,0,0,190,1,0,0,0,15,132,218,0,0,0,68,137,200,65,131,225,63,193,248,6,133,192,116,26,72,99,200,72,137,84,204,40,49,210,49,201,72,137,12,215,72,255,194,57,208,127,243,141,112,1,69,133,201,15,132,169,0,0,0,65,187,64,0,0,0,72,152,49,210,69,41,203,57,198,126,34,72,139,28,199,68,137,201,72,137,221,72,211,229,68,137,217,72,9,234,72,211,235,72,137,20,199,72,137,218,72,255,192,235,218,69,49,201,72,133,210,116,110,72,99,198,255,198,72,137,84,196,40,235,98,65,247,217,69,49,228,190,1,0,0,0,49,237,65,189,5,0,0,0,69,49,219,49,201,49,219,68,57,222,126,27,74,139,4,223,73,247,229,72,1,193,72,17,211,74,137,12,223,73,255,195,72,137,217,49,219,235,224,72,133,219,117,5,72,133,201,116,13,72,99,198,65,180,1,255,198,72,137,76,196,40,255,197,65,57,233,117,187,69,132,228,117,5,190,1,0,0,0,49,201,187,10,0,0,0,131,254,1,116,70,68,141,94,255,49,210,77,99,219,69,133,219,120,16,74,139,4,223,72,247,243,74,137,4,223,73,255,203,235,235,72,99,246,131,254,1,126,17,72,131,124,247,248,0,72,141,70,255,117,5,72,137,198,235,234,131,194,48,136,148,12,176,1,0,0,72,255,193,235,181,76,139,92,36,40,77,133,219,117,176,72,99,209,49,192,72,141,148,20,176,1,0,0,57,193,126,24,72,137,199,72,247,223,64,138,124,58,255,64,136,188,4,52,5,0,0,72,255,192,235,228,137,207,49,210,68,41,207,76,141,76,36,22,176,48,57,209,126,7,138,132,20,52,5,0,0,66,136,4,10,72,255,194,72,131,250,17,117,230,131,249,17,126,88,128,188,36,69,5,0,0,53,127,37,117,76,184,18,0,0,0,72,141,156,36,51,5,0,0,57,193,126,11,72,255,192,128,60,3,48,116,243,235,7,246,68,36,38,1,116,41,184,16,0,0,0,65,128,60,1,57,117,23,65,198,4,1,48,72,131,232,1,115,238,198,68,36,22,49,184,1,0,0,0,235,10,72,152,254,68,4,22,255,207,235,14,65,198,4,1,48,72,255,192,72,131,248,17,117,242,72,141,68,36,21,128,60,16,48,117,14,72,255,202,72,131,250,1,117,241,186,1,0,0,0,77,133,210,116,6,65,198,0,45,235,2,49,246,68,141,86,1,72,99,222,141,79,4,73,99,194,76,1,195,76,1,192,131,249,20,15,134,186,0,0,0,138,76,36,22,136,11,131,250,1,116,31,198,0,46,131,198,2,184,1,0,0,0,65,138,12,1,136,76,3,1,72,255,192,57,194,127,241,68,141,84,50,255,65,141,66,1,73,99,202,65,141,82,2,64,182,45,72,152,76,1,193,76,1,192,133,255,120,3,64,182,43,198,1,101,65,141,74,4,64,136,48,137,248,65,141,114,3,247,216,72,99,246,15,72,199,72,99,250,76,1,198,76,1,199,131,248,99,126,51,65,185,100,0,0,0,49,210,72,99,201,65,247,241,131,192,48,136,7,137,208,191,10,0,0,0,49,210,247,247,131,192,48,131,194,48,136,6,65,136,20,8,65,141,74,5,233,172,0,0,0,65,185,10,0,0,0,49,210,65,247,241,131,192,48,131,194,48,136,7,136,22,233,146,0,0,0,133,255,120,75,141,71,1,177,48,68,57,218,126,4,67,138,12,25,66,136,12,27,73,255,195,65,141,75,255,57,207,127,230,141,12,48,57,194,126,106,1,254,65,198,4,8,46,72,99,207,72,152,68,141,86,2,72,41,206,76,1,198,57,194,126,73,65,138,12,1,136,76,6,1,72,255,192,235,239,141,78,2,137,254,198,3,48,247,214,198,0,46,49,192,57,198,126,10,198,68,3,2,48,72,255,192,235,242,41,249,141,65,255,72,137,193,76,1,192,67,138,52,25,66,136,52,24,73,255,195,68,57,218,127,240,1,209,235,7,41,250,65,141,76,18,255,72,99,193,65,198,4,0,0,72,129,196,192,8,0,0,137,200,91,93,65,92,65,93,195]];rv b;}
+
+##! Static or dynamically tagged boolean; RAX already contains value.
+~wc b v y {XA.cn[b,0];_bf_:=XA.jf[b,2];wp[b,'true',v,y];_be_:=XA.jp[b];XA.pt[b,_bf_,ln[b]];wp[b,'false',v,y];XA.pt[b,_be_,ln[b]];rv b;}
+
+##! PRIVATE single-evaluation runtime-kind console dispatcher for Win64.
+##! R10 carries runtime kind and RAX the already-evaluated value.
+~wd b e f v y k@i {
+    CG.xe[b,e,f,v,nn];
+    ##! Untyped simple locals retain their persisted semantic kind in the frame sidecar.
+    if ?ln[e]==1{_wdt_:=e[0];_wdo_@i:=_wdt_[0];?_wdo_==2{_wds_@i:=_wdt_[1];XA.kl[b,k _wds_ +];}}
+    BT.al[b,[65,131,250,2]];_nottext_:=XA.jf[b,1];
+    wj[b,v,y];_end1_:=XA.jp[b];
+    _point_:=ln[b];XA.pt[b,_nottext_,_point_];
+    BT.al[b,[65,131,250,1]];_notint_:=XA.jf[b,1];
+    wk[b,v,y];_end2_:=XA.jp[b];
+    _point_=ln[b];XA.pt[b,_notint_,_point_];
+    BT.al[b,[65,131,250,6]];_notbool_:=XA.jf[b,1];wc[b,v,y];_end3_:=XA.jp[b];XA.pt[b,_notbool_,ln[b]];
+    BT.al[b,[65,131,250,7]];_notnull_:=XA.jf[b,1];wp[b,'nn',v,y];_end4_:=XA.jp[b];XA.pt[b,_notnull_,ln[b]];
+    BT.al[b,[65,131,250,9]];_notfloat_:=XA.jf[b,1];wh[b,f,y];_end5_:=XA.jp[b];XA.pt[b,_notfloat_,ln[b]];
+    WX.su[b,32];BT.ab[b,185];BT.le[b,66,4];p:=WX.ip[b];LI.ap[y,[3,p]];WX.au[b,32];
+    _end_:=ln[b];XA.pt[b,_end1_,_end_];XA.pt[b,_end2_,_end_];XA.pt[b,_end3_,_end_];XA.pt[b,_end4_,_end_];XA.pt[b,_end5_,_end_];rv b;
+}
+##! Windows file-write lowering for FS.fw[path, by[literal-text]].
+##! The data conversion is folded at compile time into literal bytes.
+##! Runtime Win64 sequence: CreateFileA -> WriteFile -> CloseHandle.
+##! Nonliteral payloads and non-ASCII literal paths remain unsupported.
+
+##! Private Windows runtime-byte file writer. Literal ASCII path; runtime list-backed bytes.
+##! Allocates a contiguous byte copy via the Windows-backed XA.ha allocator.
+~wb b s f v y {
+    ##! Runtime text paths are checked for ASCII and embedded NUL in generated instructions.
+    ?ln[s[1]]==1{_p_:=s[1][0];?_p_[0]==1{er'Windows file path must be text';}}
+    CG.xe[b,s[2],f,v,nn];
+    ##! Runtime byte object-tag guard; error exits via PE ExitProcess import (no arena dependency).
+    _byteguard_:=ln[b];BT.al[b,[72,61,0,0,1,0,114,7,72,131,120,24,1,116,21,72,131,236,48,72,131,228,240,185,66,0,0,0,255,21,0,0,0,0,15,11]];LI.ap[y,[3,_byteguard_ 30 +]];
+    BT.al[b,[72,131,236,96,72,137,68,36,72,72,139,0,72,137,68,36,80,72,131,192,1]];
+    XA.ha[b];
+    BT.al[b,[72,137,68,36,88,72,139,76,36,72,76,139,81,16,76,139,92,36,80,49,201,76,57,217,115,12,73,139,20,202,136,20,8,72,255,193,235,239,66,198,4,24,0]];
+    CG.xe[b,s[1],f,v,nn];
+    _pathguard_:=ln[b];BT.al[b,[72,61,0,0,1,0,114,43,76,139,0,73,129,248,255,127,0,0,119,31,76,141,72,8,49,201,76,57,193,115,41,69,138,20,9,69,132,210,116,11,65,246,194,128,117,5,72,255,193,235,231,72,131,236,48,72,131,228,240,185,66,0,0,0,255,21,0,0,0,0,15,11]];LI.ap[y,[3,_pathguard_ 66 +]];
+    BT.al[b,[72,141,72,8,186]];BT.le[b,1073741824,4];
+    BT.al[b,[69,49,192,69,49,201,199,68,36,32]];BT.le[b,2,4];
+    BT.al[b,[199,68,36,40]];BT.le[b,128,4];
+    BT.al[b,[72,199,68,36,48]];BT.le[b,0,4];
+    p:=WX.ip[b];LI.ap[y,[5,p]];
+    BT.al[b,[72,131,248,255]];_good_:=XA.jf[b,1];
+    BT.ab[b,185];BT.le[b,66,4];p=WX.ip[b];LI.ap[y,[3,p]];
+    XA.pt[b,_good_,ln[b]];
+    BT.al[b,[72,137,68,36,64]];
+    BT.al[b,[72,139,76,36,64,72,139,84,36,88,68,139,68,36,80]];
+    BT.al[b,[76,141,76,36,56,72,199,68,36,32]];BT.le[b,0,4];
+    p=WX.ip[b];LI.ap[y,[2,p]];
+    BT.al[b,[72,139,76,36,64]];p=WX.ip[b];LI.ap[y,[6,p]];
+    BT.al[b,[72,131,196,96]];rv b;
+}
+~wf b s f v y {
+    _islit_:=0;
+    ?ln[s[2]]==1{_t_:=s[2][0];?_t_[0]==34{?ln[_t_[1]]==1{_u_:=_t_[1][0];?_u_[0]==20{_islit_=1;}}}}
+    _pathlit_:=0;?ln[s[1]]==1{_pathtok_:=s[1][0];?_pathtok_[0]==20{_pathlit_=1;}}
+    ?_pathlit_==0{_islit_=0;}
+    ?_islit_==0{
+        ?ln[s[2]]==1{_t_:=s[2][0];?_t_[0]==20{er'Windows file write requires bytes, not text';}?_t_[0]==1{er'Windows file write requires bytes, not integer';}}
+        wb[b,s,f,v,y];rv b;
+    }
+    ?ln[s[2]]!=1{er'Windows file write requires a literal bytes conversion';}
+    t:=s[2][0];?t[0]!=34{er'Windows file write requires by[literal text]';}
+    ?ln[t[1]]!=1{er'Windows file write requires one text literal';}
+    e:=t[1][0];?e[0]!=20{er'Windows file write requires literal text in by[]';}
+    _litdata_:=e[1];d:=by[_litdata_];_length_:=ln[d];?_length_>4294967295${er'Windows file write exceeds DWORD length';}
+    ?ln[s[1]]!=1{er'Windows file write currently requires a literal ASCII path';}
+    _path_:=s[1][0];?_path_[0]!=20{er'Windows file write currently requires a literal ASCII path';}
+    _ps_:=by[_path_[1]];_k_:=0;wl ?_k_<ln[_ps_]{?_ps_[_k_]>127{er'Windows file write CreateFileA only supports ASCII paths';}?_ps_[_k_]==0{er'Windows file write rejects embedded NUL paths';}_k_=_k_ 1 +;}
+    CG.xe[b,s[1],f,v,nn];
+    BT.al[b,[72,131,236,96,72,141,72,8,186]];BT.le[b,1073741824,4];
+    BT.al[b,[69,49,192,69,49,201,199,68,36,32]];BT.le[b,2,4];
+    BT.al[b,[199,68,36,40]];BT.le[b,128,4];
+    BT.al[b,[72,199,68,36,48]];BT.le[b,0,4];
+    p:=WX.ip[b];LI.ap[y,[5,p]];
+    BT.al[b,[72,131,248,255]];_good_:=XA.jf[b,1];
+    BT.ab[b,185];BT.le[b,66,4];p=WX.ip[b];LI.ap[y,[3,p]];
+    XA.pt[b,_good_,ln[b]];
+    BT.al[b,[72,137,68,36,64]];
+    BT.al[b,[72,139,76,36,64]];
+    p=XA.ld[b];LI.ap[v,[p,3,_litdata_]];
+    WX.li[b,_length_];
+    BT.al[b,[76,141,76,36,56,72,199,68,36,32]];BT.le[b,0,4];
+    p=WX.ip[b];LI.ap[y,[2,p]];
+    BT.al[b,[72,139,76,36,64]];p=WX.ip[b];LI.ap[y,[6,p]];
+    BT.al[b,[72,131,196,96]];rv b;
+}
+
+
+##! C58 DIAGNOSTIC CANDIDATE: literals initialize their matching local kind sidecar.
+~ck b t e k@i {
+    ?ln[t]<=3{?ln[e]==1{_lit_:=e[0];_kind_@i:=0;_tag_@i:=_lit_[0];?_tag_==1{_kind_=1;}ei ?_tag_==20{_kind_=2;}
+        ?_kind_>0{_slot_@i:=t[1];_p_@i:=k _slot_ +;XA.ra[b,_kind_];XA.sr[b,_p_];}}}rv b;
+}
+##! C58 DIAGNOSTIC CANDIDATE: avoid stale R10 on literal ordinary assignments.
+~kk b s f v h k {
+    CG.xe[b,s[2],f,v,h];XA.sr[b,s[1]];
+    ##! C63 candidate: always initialize kind sidecar for scalar literal assignment.
+    if ?ln[s]<=4{?ln[s[2]]==1{_lit_:=s[2][0];_lc_:=0;
+        ?_lit_[0]==1{_lc_=1;}ei ?_lit_[0]==20{_lc_=2;}
+        ?_lc_>0{_kp_:=k;_kp_=_kp_ s[1] +;XA.ra[b,_lc_];XA.sr[b,_kp_];}
+    }}
+    if ?ln[s]>4{_km_@i:=s[3];if ?_km_>0{if ?_km_==11{
+        _litkind_@i:=0;_xn_@i:=ln[s[2]];
+        if ?_xn_==1{_ex_:=s[2][0];_xt_@i:=_ex_[0];if ?_xt_==1{_litkind_=1;}ei ?_xt_==20{_litkind_=2;}ei ?_xt_==2{_local_@i:=_ex_[1];XA.kl[b,k _local_ +];}}
+        ee{if ?_xn_>1{_last_:=s[2][_xn_ 1 -];_lastop_@i:=_last_[0];
+            ##! Raw numeric operators have a well-defined emitted result representation.
+            if ?[_lastop_==4]/[_lastop_==5]{_litkind_=1;if ?ln[_last_]>2{_lk_@i:=_last_[1];_rk_@i:=_last_[2];if ?[_lk_==9]/[_rk_==9]{_litkind_=9;}}}
+            ei ?[_lastop_==14]/[_lastop_==15]{_litkind_=1;}
+        }}
+        ?_litkind_>0{XA.ra[b,_litkind_];}ee{XA.kg[b];}
+    }ee{XA.ra[b,_km_];}XA.sr[b,s[4]];}}
+    rv b;
+}
+~ws b a f v y l k {
+    i:=0;n:=ln[a];wl ?i<n {s:=a[i];o:=s[0];co['C74_STATEMENT'];co[o];co[i];
+        if ?o==1{kk[b,s,f,v,nn,k];}
+        ei ?o==2{kk[b,s,f,v,nn,k];}
+        ei ?o==3{wp[b,s[1],v,y];wp[b,'\n',v,y];}
+        ei ?o==4{q:=CG.xf[b,s[1],f,v,nn];ws[b,s[2],f,v,y,l,k];if ?ln[s[3]]>0{e:=XA.jp[b];CG.qb[b,q,ln[b]];ws[b,s[3],f,v,y,l,k];XA.pt[b,e,ln[b]];}ee{CG.qb[b,q,ln[b]];}}
+        ei ?o==5{h:=ln[b];q:=CG.xf[b,s[1],f,v,nn];d:=[];z:=[h,d];ws[b,s[2],f,v,y,z,k];XA.jb[b,h];e:=ln[b];CG.qb[b,q,e];j:=0;w:=ln[d];wl ?j<w{XA.pt[b,d[j],e];j=j 1 +;}}
+        ei ?o==6{CG.xq[b,s[2]];CG.xv[b,s[3]];XA.mw[b,s[1]];}
+        ei ?o==12{_rc_:=ln[s[1]];if ?_rc_==1{CG.xe[b,s[1][0],f,v,nn];_re_:=s[1][0];?ln[_re_]==1{if ?_re_[0][0]==32{XA.ki[b,7];}ei ?_re_[0][0]==2{XA.kl[b,k _re_[0][1] +];}}}ei ?_rc_>1{_ri_:=0;wl ?_ri_<_rc_{CG.xe[b,s[1][_ri_],f,v,nn];XA.pa[b];_ri_=_ri_ 1 +;}XA.vr[b,_rc_];}XA.rt[b];}
+        ei ?o==13{t:=s[1];CG.ia[b,t[2],t[3],f,v,nn];p:=XA.ca[b];LI.ap[f,[p,t[1],ln[t[2]],0]];CG.iu[b,ln[t[2]]];}
+        ei ?o==14{?l==nn{er'C6 break outside loop';}p:=XA.jp[b];LI.ap[l[1],p];}
+        ei ?o==15{?l==nn{er'C6 continue outside loop';}XA.jb[b,l[0]];}
+        ei ?o==16{CG.xq[b,s[1]];CG.xv[b,s[2]];XA.ki[b,1];XA.hv[b];}
+        ei ?o==17{CG.xq[b,s[1]];CG.xv[b,s[2]];XA.dx[b];CG.xv[b,s[3]];XA.ls[b];}
+        ei ?o==18{CG.xq[b,s[1]];p:=XA.rp[b];LI.ap[v,[p,4,s[2]]];XA.dx[b];CG.xv[b,s[3]];XA.mu[b];}
+        ei ?o==19{kk[b,s,f,v,nn,k];}
+        ei ?o==20{
+            CG.xe[b,s[2],f,v,nn];XA.sr[b,s[1]];XA.lr[b,s[1]];XA.ll[b];XA.nw[b];XA.sr[b,s[4]];XA.ra[b,0];XA.sr[b,s[5]];
+            h:=ln[b];q:=CG.yf[b,s[5],s[1]];XA.lc[b,s[1]];XA.lr[b,s[5]];XA.lg[b];XA.lc[b,s[4]];XA.lp[b];XA.lr[b,s[5]];XA.aa[b,1];XA.sr[b,s[5]];XA.jb[b,h];XA.pt[b,q,ln[b]];
+            XA.ra[b,0];XA.sr[b,s[5]];h=ln[b];q=CG.yf[b,s[5],s[4]];XA.lc[b,s[4]];XA.lr[b,s[5]];XA.lg[b];XA.sr[b,s[1]];XA.lr[b,s[5]];XA.aa[b,1];XA.sr[b,s[5]];
+            d:=[];z:=[h,d];ws[b,s[3],f,v,y,z,k];XA.jb[b,h];e:=ln[b];XA.pt[b,q,e];j:=0;w:=ln[d];wl ?j<w{XA.pt[b,d[j],e];j=j 1 +;}
+        }
+        ei ?o==21{
+            CG.xe[b,s[1],f,v,nn];XA.sr[b,s[4]];XA.ra[b,0];XA.sr[b,s[3]];h:=ln[b];q:=CG.yg[b,s[3],s[4]];XA.lr[b,s[3]];XA.aa[b,1];XA.sr[b,s[3]];
+            d:=[];z:=[h,d];ws[b,s[2],f,v,y,z,k];XA.jb[b,h];e:=ln[b];XA.pt[b,q,e];j:=0;w:=ln[d];wl ?j<w{XA.pt[b,d[j],e];j=j 1 +;}
+        }
+        ei ?o==22{
+            CG.xe[b,s[2],f,v,nn];XA.sr[b,s[5]];CG.xe[b,s[3],f,v,nn];XA.sr[b,s[6]];h:=ln[b];q:=CG.yg[b,s[5],s[6]];XA.lr[b,s[5]];XA.sr[b,s[1]];XA.lr[b,s[5]];XA.aa[b,1];XA.sr[b,s[5]];
+            d:=[];z:=[h,d];ws[b,s[4],f,v,y,z,k];XA.jb[b,h];e:=ln[b];XA.pt[b,q,e];j:=0;w:=ln[d];wl ?j<w{XA.pt[b,d[j],e];j=j 1 +;}
+        }
+        ei ?o==23{CG.xq[b,s[1]];XA.pp[b];}
+        ei ?o==24{we[b,s[1],v,y];}
+        ei ?o==33{wr[b,s,f,v,y];}
+        ei ?o==31{CG.xe[b,s[2],f,v,nn];?ln[s]>3{?s[3]>0{XA.ki[b,s[3]];}}XA.gs[b,s[1]];}
+        ei ?o==28{wf[b,s,f,v,y];}
+        ei ?o==34{
+            _mt_:=s[2];_me_:=s[4];_mn_@i:=ln[_mt_];_direct_@i:=0;_ct_:=BN.nv[];_mi_@i:=0;_to_:=BN.nv[];
+            if ?ln[_me_]==1{_ct_=_me_[0];_ctag_@i:=_ct_[0];?_ctag_==6{_direct_=1;}}
+            if ?_direct_==1{
+                CG.ia[b,_ct_[2],_ct_[3],f,v,nn];p:=XA.ca[b];LI.ap[f,[p,_ct_[1],ln[_ct_[2]],_mn_]];CG.iu[b,ln[_ct_[2]]];XA.cr[b];
+            }
+            ee{CG.xe[b,_me_,f,v,nn];}
+            wl ?_mi_<_mn_{
+                ?_direct_==1{XA.vg[b,_mi_];}
+                _to_=_mt_[_mi_];_tag_@i:=_to_[0];_slot_@i:=_to_[1];
+                if ?_tag_==2{
+                    XA.sr[b,_slot_];
+                    if ?ln[_to_]>3{_ks_@i:=_to_[2];_kind_@i:=_to_[3];XA.pa[b];XA.ra[b,_kind_];XA.sr[b,_ks_];XA.px[b];}
+                    ee{if ?_direct_==0{?_mn_==1{ck[b,_to_,_me_,k];}}}
+                }ee{XA.gs[b,_slot_];}_mi_=_mi_ 1 +;
+            }
+        }
+        ei ?o==38{
+            ##! PRIVATE Win64 dynamic-kind generalized indexed assignment.
+            _tm_:=s[6];_km_:=s[7];_vm_:=s[5];
+            CG.xe[b,s[1],f,v,nn];XA.cr[b];?_tm_!=11{XA.ki[b,_tm_];}XA.pa[b];XA.ps[b];
+            CG.xe[b,s[2][0],f,v,nn];?_km_!=11{XA.ki[b,_km_];}XA.pa[b];XA.ps[b];
+            CG.xe[b,s[3],f,v,nn];?_vm_!=11{XA.ki[b,_vm_];}XA.pa[b];XA.ps[b];XA.ri[b];
+            XA.ck[b,3];_notlist_:=XA.jf[b,1];
+            XA.zi[b,1];_badli_:=XA.jf[b,1];
+            CG.nb[b,nn,1];CG.fu[b,nn];XA.ds[b];_done_:=XA.jp[b];
+            XA.pt[b,_badli_,ln[b]];XA.ei[b];
+            XA.pt[b,_notlist_,ln[b]];
+            XA.ck[b,4];_notmap_:=XA.jf[b,1];CG.fu[b,nn];
+            XA.pa[b];XA.ps[b];XA.ik[b];XA.kn[b];
+            XA.cn[b,1];_s1_:=XA.jf[b,2];XA.cn[b,2];_s2_:=XA.jf[b,2];XA.cn[b,6];_s3_:=XA.jf[b,2];XA.cn[b,7];_s4_:=XA.jf[b,2];XA.cn[b,9];_s5_:=XA.jf[b,2];XA.cn[b,12];_s6_:=XA.jf[b,2];
+            XA.wx[b];_sv_:=ln[b];XA.pt[b,_s1_,_sv_];XA.pt[b,_s2_,_sv_];XA.pt[b,_s3_,_sv_];XA.pt[b,_s4_,_sv_];XA.pt[b,_s5_,_sv_];XA.pt[b,_s6_,_sv_];
+            ?s[4]==0{CG.nb[b,nn,2];}XA.pk[b];XA.px[b];XA.vn[b];_mapdone_:=XA.jp[b];
+            XA.pt[b,_notmap_,ln[b]];XA.wz[b];
+            _end_:=ln[b];XA.pt[b,_done_,_end_];XA.pt[b,_mapdone_,_end_];
+        }
+        ei ?o==29{
+            _mv_:=s[5];_kk_:=s[6];_cr_:=1;?ln[s]>7{_cr_=s[7];}
+            CG.xe[b,s[3],f,v,nn];?_mv_==11{XA.ps[b];}XA.pa[b];
+            CG.xe[b,s[2],f,v,nn];?_kk_!=11{XA.ki[b,_kk_];}XA.ps[b];XA.pa[b];
+            CG.xe[b,s[1],f,v,nn];XA.cr[b];XA.cr[b];XA.px[b];XA.dx[b];XA.pk[b];XA.km[b];
+            ##! For '=' require a map entry to exist at execution time; ':=' may insert.
+            ?_cr_==0{XA.mh[b];_present_:=XA.jf[b,1];wy[b,'ER(kind=\'key\', message=\'missing map key\', payload=nn, cause=nn, suppressed=[])\n',v,y];XA.pt[b,_present_,ln[b]];}
+            XA.px[b];if ?_mv_==11{XA.pk[b];}ee{XA.ki[b,_mv_];}XA.vn[b];
+        }
+        ei ?o==30{if ?s[2]==2{wt[b,s[1],f,v,y];}ei ?s[2]==1{?ln[s[1]]==1{?s[1][0][0]==1{wp[b,@s|s[1][0][1]|,v,y];}ee{wi[b,s[1],f,v,y];}}ee{wi[b,s[1],f,v,y];}}ei ?s[2]==6{CG.xe[b,s[1],f,v,nn];wc[b,v,y];}ei ?s[2]==7{CG.xe[b,s[1],f,v,nn];wp[b,'nn',v,y];}ei ?s[2]==9{CG.xe[b,s[1],f,v,nn];wh[b,f,y];}ee{_isglobal_:=0;?_isglobal_==0{?ln[s[1]]==1{_token_:=s[1][0];?_token_[0]==40{_isglobal_=1;}}}if ?_isglobal_==1{wd[b,s[1],f,v,y,k];}ee{if ?s[2]==11{wd[b,s[1],f,v,y,k];}ei ?s[2]==10{wd[b,s[1],f,v,y,k];}ei ?s[2]==0{wd[b,s[1],f,v,y,k];}ee{er'Windows console output requires statically resolved integer/text or direct global load';}}}wp[b,'\n',v,y];}
+        ei ?o==25{
+            co['C75_A'];CG.xe[b,s[1],f,v,nn];co['C75_B'];XA.pa[b];co['C75_C'];CG.xe[b,s[2],f,v,nn];co['C75_D'];
+            _vk_:=0;co['C75_E'];?ln[s]>4{_vk_=s[4];}co['C75_F'];
+            ?_vk_==0{?ln[s[2]]==1{_vt_:=s[2][0];if ?_vt_[0]==1{_vk_=1;}ei ?_vt_[0]==44{_vk_=1;}}}co['C75_G'];
+            ?_vk_==11{?ln[s[2]]==1{_st_:=s[2][0];?_st_[0]==2{XA.kl[b,k _st_[1] +];}}}co['C75_H'];
+            ?_vk_!=0{co['C76_NONZERO_TRUE'];?_vk_!=11{co['C76_NON11_TRUE'];XA.ki[b,_vk_];co['C76_AFTER_KI'];}co['C76_AFTER_INNER'];}co['C76_AFTER_OUTER'];co['C75_I'];XA.pc[b];co['C75_J'];XA.hv[b];co['C75_K'];
+        }
+        ei ?o==26{_tg_@i:=0;_vk_@i:=0;_vs_@i:=0;?ln[s]>4{_tg_=s[4];_vk_=s[5];}?ln[s]>6{_vs_=s[6];}CG.xz[b,[s[1],s[2],s[3],_tg_,_vk_,_vs_],f,v,nn];}
+        ei ?o==27{CG.xe[b,s[1],f,v,nn];XA.pa[b];XA.pc[b];XA.pp[b];}
+        ee {er'V2 statement is unavailable on Windows hosted target';}
+        i=i 1 +;
+    }rv b;
+}
+
+##! C23 Windows-specific function emitter. It preserves the shared internal ABI and
+##! prologue/layout exactly, but routes function bodies through ws[] so Windows-hosted
+##! capabilities such as `er` work inside functions as well as at the root.
+~wg b g f v y m {
+    i:=0;n:=ln[g];
+    wl ?i<n {
+        u:=g[i];z:=u[0];?in[z,m]{er'N2 duplicate function';}m[z]:=[ln[b],ln[u[1]],u[3]];
+        co['C74_FUNC_BEGIN'];co[i];XA.pr[b,CG.fs[u[4]]];j:=0;h:=ln[u[1]];_pn_:=u[4] 2 //;CG.wk[_pn_];wl ?j<h {XA.sg[b,u[1][j],j 1 +];XA.qk[b,j];XA.sr[b,_pn_ u[1][j] +];j=j 1 +;}ws[b,u[2],f,v,y,nn,_pn_];co['C74_FUNC_END'];co[i];XA.ra[b,0];XA.rt[b];i=i 1 +;
+    }
+    rv b;
+}
+
+##! PRIVATE Windows safety gate: do not issue Linux system calls from PE32+.
+##! The reused Linux CG/XA helpers can emit 0f 05 (syscall) for mmap,
+##! allocation, and other Linux services. Until Windows variants exist, fail
+##! compilation explicitly. Scan emitted instruction-list bytes BEFORE data
+##! literals are appended; conservative false positives are possible if an
+##! immediate happens to contain 0f 05, so this is not full instruction decoding.
+~wq b {
+    i:=0;n:=ln[b];
+    wl ?i 1 +<n{
+        if ?b[i]==15{if ?b[i 1 +]==5{
+            ##! Verified x86-64 mov edx,0x0000050f encodes byte pair 0f05 as
+            ##! part of an immediate operand, not as a syscall instruction.
+            _imm_:=0;if ?i>0{if ?i 3 +<n{if ?b[i 1 -]==186{if ?b[i 2 +]==0{if ?b[i 3 +]==0{_imm_=1;}}}}}
+            if ?_imm_==0{er'Windows backend rejected Linux syscall instruction sequence; Windows runtime helper required';}
+        }}
+        i=i 1 +;
+    }
+    rv 0;
+}
+
+##! Return [code,import-fixups]. Internal SLUG calls use the shared OS-neutral ABI.
+~cg p {
+    co['R3_PK'];q:=LP.pk[p];co['R3_PK_OK'];p=q[0];h:=CG.ph[p];co['R3_PH_OK'];if ?h==0{?CG.cp[p]==1{h=1;}}co['R3_CP_OK'];u:=q[1];g:=p[0];a:=p[1];b:=BT.nb[];f:=[];v:=[];y:=[];z:=CG.fs[u];?h==1{z=z 65536 +;XA.hs[b];}if ?z==0{BT.al[b,[85,72,137,229]];}ei ?z<=127{BT.al[b,[85,72,137,229,72,131,236]];BT.ab[b,z];}ei ?z<=4096{BT.al[b,[85,72,137,229,72,129,236]];BT.le[b,z,4];}
+    ei ?z<=524288{
+        ##! Win64 stack reserve is 1 MiB. Probe every 4 KiB page as Linux
+        ##! compiler's XA.pr does, but emit directly here: the legacy
+        ##! cross-module XA.pr(b, n) call is not validated in this context.
+        BT.al[b,[85,72,137,229,184]];
+        _pages_:=z 4096 //;_rest_:=z _pages_ 4096 * -;
+        BT.le[b,_pages_,4];
+        BT.al[b,[72,129,236]];BT.le[b,4096,4];
+        BT.al[b,[198,4,36,0,255,200,117,241]];
+        ?_rest_>0{
+            if ?_rest_<=127{BT.al[b,[72,131,236]];BT.ab[b,_rest_];}
+            ee{BT.al[b,[72,129,236]];BT.le[b,_rest_,4];}
+        }
+    }
+    ee{er'Windows root frame exceeds the conservative 512 KiB stack budget';}?h==1{wv[b,p[2],y];}ws[b,a,f,v,y,nn,u 2 //];
+    WX.su[b,32];WX.zc[b];z:=WX.ip[b];LI.ap[y,[3,z]];WX.au[b,32];if ?h==1{XA.rh[b];}ee{XA.rt[b];}
+    m:=[:];wg[b,g,f,v,y,m];
+    ##! Windows-private parity: emit dynamic-add only when CG.xe created a fixup.
+    _needadd_:=0;_fa_:=0;wl ?_fa_<ln[f]{_fname_:=f[_fa_][1];_dyn_:='__slug_dynamic_add';?se[_fname_,_dyn_]{_needadd_=1;bl;}_fa_=_fa_ 1 +;}
+    if ?_needadd_==1{CG.sm[m,'__slug_dynamic_add',[ln[b],0,0]];CG.ah[b];}
+    _needfloat_:=0;_fi_:=0;wl ?_fi_<ln[f]{_fn_:=f[_fi_][1];_ffn_:='__slug_windows_float_format';?se[_fn_,_ffn_]{_needfloat_=1;bl;}_fi_=_fi_ 1 +;}
+    if ?_needfloat_==1{CG.sm[m,'__slug_windows_float_format',[ln[b],0,0]];wn[b];}
+    wq[b];CG.xr[b,f,m];CG.xd[b,v];rv [b,y];
+}

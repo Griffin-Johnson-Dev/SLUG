@@ -1,0 +1,177 @@
+##! PRIVATE L1 compiler candidate: lower noncapturing lambdas to first-class
+##! native callable entry addresses. Mutable captures require a heap environment
+##! and are deliberately rejected until the cell runtime is implemented.
+>'@std/list':LI
++:_lamseq_:=0;
+
+~nm n {s:='L';wl ?n>0{q@i:=0;w:=n;wl ?w>26{w=w 26 -;q=q 1 +;}d:='A';?w==2{d='B';}?w==3{d='C';}?w==4{d='D';}?w==5{d='E';}?w==6{d='F';}?w==7{d='G';}?w==8{d='H';}?w==9{d='I';}?w==10{d='J';}?w==11{d='K';}?w==12{d='L';}?w==13{d='M';}?w==14{d='N';}?w==15{d='O';}?w==16{d='P';}?w==17{d='Q';}?w==18{d='R';}?w==19{d='S';}?w==20{d='T';}?w==21{d='U';}?w==22{d='V';}?w==23{d='W';}?w==24{d='X';}?w==25{d='Y';}?w==26{d='Z';}s=s d +;n=q;}rv s;}
+
+##! PROTOTYPE ONLY: replace captured local reads with environment-list indexing.
+##! Environment cells are not yet boxed; mutation-after-creation is not valid.
+~rw e c {?ln[c]==0{rv e;}
+ i@i:=0;n@i:=ln[e];wl ?i<n{t:=e[i];o:=t[0];
+  if ?o==2{j@i:=0;k:=ln[c];wl ?j<k{?t[1]==c[j]{t[0]=28;t[1]=[[28,[[2,'_lambda_env_']],[[1,j]],14]];LI.ap[t,[[1,0]]];LI.ap[t,14];bl;}j=j 1 +;}}
+  ei ?o==19{_b_:=t[1];_ix_:=t[2];wl ?ln[t]>3{LI.pp[t];}t[0]=28;t[1]=[_b_];t[2]=[_ix_];LI.ap[t,14];rw[t[1],c];rw[t[2],c];}
+  ei ?o==18{_b_:=t[1];wl ?ln[t]>2{LI.pp[t];}t[0]=31;t[1]=[_b_];rw[t[1],c];}
+  ei ?o==6{j@i:=0;k:=ln[t[2]];wl ?j<k{rw[t[2][j],c];j=j 1 +;}}
+  ei ?o==91{rw[t[1],c];j@i:=0;k:=ln[t[2]];wl ?j<k{rw[t[2][j],c];j=j 1 +;}}
+  ei ?o==30{
+     _isc_:=0;?ln[t[1]]==2{_a_:=t[1][0];if ?ln[_a_]==1{?_a_[0][0]==92{_isc_=1;}}}
+     if ?_isc_==1{
+       _env_:=t[1][1][0];if ?_env_[0]==30{
+         _sj_:=0;_sk_:=ln[_env_[1]];wl ?_sj_<_sk_{_ce_:=_env_[1][_sj_];
+           if ?ln[_ce_]==1{_ct_:=_ce_[0];if ?_ct_[0]==2{
+             _jj_:=0;_nn_:=ln[c];wl ?_jj_<_nn_{if ?_ct_[1]==c[_jj_]{
+               _ct_[0]=28;_ct_[1]=[[2,'_lambda_env_']];LI.ap[_ct_,[[1,_jj_]]];LI.ap[_ct_,14];bl;
+             }_jj_=_jj_ 1 +;}
+           }}
+           _sj_=_sj_ 1 +;
+         }
+       }
+     }
+     ee{j@i:=0;k:=ln[t[1]];wl ?j<k{rw[t[1][j],c];j=j 1 +;}}
+   }
+  ei ?o==28{rw[t[1],c];rw[t[2],c];}
+  i=i 1 +;
+ }rv e;
+}
+~rs a c {
+ i@i:=0;n@i:=ln[a];wl ?i<n{t:=a[i];o:=t[0];
+  if ?o==1{rw[t[2],c];}
+  ei ?o==2{rw[t[2],c];_cj_:=0;_ck_:=ln[c];wl ?_cj_<_ck_{if ?t[1]==c[_cj_]{
+     _rhs_:=t[2];wl ?ln[t]>3{LI.pp[t];}t[0]=26;
+     t[1]=[[28,[[2,'_lambda_env_']],[[1,_cj_]],14]];t[2]=[[[1,0]]];
+     LI.ap[t,_rhs_];LI.ap[t,0];LI.ap[t,1];LI.ap[t,0];bl;
+   }_cj_=_cj_ 1 +;}}
+
+  ei ?o==19{rw[t[2],c];}
+  ei ?o==12{j@i:=0;k:=ln[t[1]];wl ?j<k{rw[t[1][j],c];j=j 1 +;}}
+  ei ?o==30{rw[t[1],c];}
+  ei ?o==4{rs[t[2],c];rs[t[3],c];}
+  ei ?o==5{rs[t[2],c];}
+  i=i 1 +;
+ }rv a;
+}
+
+##! PRIVATE captured-cell prototype: find free-variable identities,
+##! box captured root bindings as one-element managed list cells, and
+##! rewrite root reads/updates to reference those cells.
+~pr a v {n@i:=ln[a];LI.ap[a,v];i:=n;wl ?i>0{j:=i 1 -;a[i]=a[j];i=j;}a[0]=v;rv a;}
+~ha a x {i@i:=0;n@i:=ln[a];wl ?i<n{?a[i]==x{rv 1;}i=i 1 +;}rv 0;}
+~ge e c {
+ i@i:=0;n@i:=ln[e];wl ?i<n{t:=e[i];o:=t[0];
+  if ?o==90{j@i:=0;k:=ln[t[3]];wl ?j<k{?ha[c,t[3][j]]==0{LI.ap[c,t[3][j]];}j=j 1 +;}}
+  ei ?o==6{j@i:=0;k:=ln[t[2]];wl ?j<k{ge[t[2][j],c];j=j 1 +;}}
+  ei ?o==91{ge[t[1],c];j@i:=0;k:=ln[t[2]];wl ?j<k{ge[t[2][j],c];j=j 1 +;}}
+  ei ?o==30{j@i:=0;k:=ln[t[1]];wl ?j<k{ge[t[1][j],c];j=j 1 +;}}
+  i=i 1 +;
+ }rv c;
+}
+~gs a c {i@i:=0;n@i:=ln[a];wl ?i<n{t:=a[i];o:=t[0];
+ if ?[o==1]/[o==2]/[o==19]{ge[t[2],c];}
+ ei ?o==30{ge[t[1],c];}
+ ei ?o==12{j@i:=0;k:=ln[t[1]];wl ?j<k{ge[t[1][j],c];j=j 1 +;}}
+ ei ?o==4{gs[t[2],c];gs[t[3],c];}
+ ei ?o==5{gs[t[2],c];}
+ i=i 1 +;
+ }rv c;}
+~bw e c {?ln[c]==0{rv e;}
+ i@i:=0;n@i:=ln[e];wl ?i<n{t:=e[i];o:=t[0];
+ if ?o==2{?ha[c,t[1]]==1{_name_:=t[1];t[0]=28;t[1]=[[2,_name_]];LI.ap[t,[[1,0]]];LI.ap[t,14];}}
+ ei ?o==19{_b_:=t[1];_ix_:=t[2];wl ?ln[t]>3{LI.pp[t];}t[0]=28;t[1]=[_b_];t[2]=[_ix_];LI.ap[t,14];bw[t[1],c];bw[t[2],c];}
+  ei ?o==18{_b_:=t[1];wl ?ln[t]>2{LI.pp[t];}t[0]=31;t[1]=[_b_];bw[t[1],c];}
+  ei ?o==6{j@i:=0;k:=ln[t[2]];wl ?j<k{bw[t[2][j],c];j=j 1 +;}}
+ ei ?o==91{bw[t[1],c];j@i:=0;k:=ln[t[2]];wl ?j<k{bw[t[2][j],c];j=j 1 +;}}
+ ei ?o==30{j@i:=0;k:=ln[t[1]];wl ?j<k{bw[t[1][j],c];j=j 1 +;}}
+ ei ?o==28{bw[t[1],c];bw[t[2],c];}
+ i=i 1 +;
+ }rv e;
+}
+~bb a c {
+ i@i:=0;n@i:=ln[a];wl ?i<n{t:=a[i];o:=t[0];
+ if ?o==1{bw[t[2],c];if ?ha[c,t[1]]==1{
+    _k_:=0;?ln[t]>3{_k_=t[3];}
+    ?_k_<=0{er'L2 captured cell requires resolved runtime kind';}
+    _old_:=t[2];if ?[_k_==14]/[_k_==11]{t[2]=[[30,[_old_],[0],[0],1,0]];}ee{t[2]=[[30,[_old_],[_k_],[_k_],0,0]];}t[3]=3;
+ }}
+ ei ?o==2{bw[t[2],c];if ?ha[c,t[1]]==1{
+    _nm_:=t[1];_rhs_:=t[2];wl ?ln[t]>3{LI.pp[t];}t[0]=26;t[1]=[[2,_nm_]];t[2]=[[[1,0]]];LI.ap[t,_rhs_];LI.ap[t,0];LI.ap[t,1];LI.ap[t,0];
+ }}
+ ei ?o==19{bw[t[2],c];if ?ha[c,t[1]]==1{
+    _k_:=0;?ln[t]>3{_k_=t[3];}?_k_<=0{er'L2 immutable captured cell requires resolved runtime kind';}
+    _old_:=t[2];t[0]=1;t[2]=[[30,[_old_],[_k_],[_k_],0,0]];t[3]=3;
+ }}
+ ei ?o==30{bw[t[1],c];}
+ ei ?o==12{j@i:=0;k:=ln[t[1]];wl ?j<k{bw[t[1][j],c];j=j 1 +;}}
+ ei ?o==4{bb[t[2],c];bb[t[3],c];}
+ ei ?o==5{bb[t[2],c];}
+ i=i 1 +;
+ }rv a;
+}
+
+##! Collect local bindings declared within this function body, excluding
+##! declarations inside nested lambda bodies (which are separate scopes).
+~ld a c {i@i:=0;n@i:=ln[a];wl ?i<n{t:=a[i];o:=t[0];
+ if ?o==1{?ha[c,t[1]]==0{LI.ap[c,t[1]];}}
+ ei ?o==4{ld[t[2],c];ld[t[3],c];}
+ ei ?o==5{ld[t[2],c];}
+ ei ?o==20{ld[t[3],c];}
+ ei ?o==21{ld[t[2],c];}
+ ei ?o==22{ld[t[4],c];}
+ ei ?o==32{ld[t[1],c];?t[3]!=nn{ld[t[3],c];}?t[4]!=nn{ld[t[4],c];}}
+ i=i 1 +;}rv c;}
+
+~ex e g {
+ i@i:=0;n@i:=ln[e];wl ?i<n{t:=e[i];o:=t[0];
+  if ?o==90{
+   _inner_:=[];gs[t[2],_inner_];_local_:=[];
+   _pc_:=0;wl ?_pc_<ln[t[1]]{_arg_:=t[1][_pc_];?ha[_inner_,_arg_]==1{LI.ap[_local_,_arg_];}_pc_=_pc_ 1 +;}
+   _defs_:=[];ld[t[2],_defs_];_di_:=0;wl ?_di_<ln[_defs_]{_name_:=_defs_[_di_];?ha[_inner_,_name_]==1{?ha[_local_,_name_]==0{LI.ap[_local_,_name_];}}_di_=_di_ 1 +;}
+   bb[t[2],_local_];
+   _pc_=ln[t[1]];wl ?_pc_>0{_pc_=_pc_ 1 -;_arg_:=t[1][_pc_];if ?ha[_local_,_arg_]==1{
+      _value_:=[[2,_arg_]];_box_:=[[30,[_value_],[0],[0],1,0]];
+      pr[t[2],[2,_arg_,_box_,3]];
+   }}
+   st[t[2],g];
+   ?ln[t]<4{er'L1 lambda capture analysis missing';}
+   _caps_:=t[3];rs[t[2],_caps_];
+   _lamseq_=_lamseq_ 1 +;
+   _name_:=nm[_lamseq_];
+   _params_:=t[1];LI.ap[_params_,'_lambda_env_'];LI.ap[g,[_name_,_params_,t[2],1]];
+   _vs_:=[];_ks_:=[];_ci_:=0;wl ?_ci_<ln[_caps_]{LI.ap[_vs_,[[2,_caps_[_ci_]]]];LI.ap[_ks_,3];_ci_=_ci_ 1 +;}
+   _env_:=[30,_vs_,_ks_,[3],0,0];
+   t[0]=30;t[1]=[[[92,_name_]],[_env_]];t[2]=[14,3];t[3]=[14,3];LI.ap[t,1];LI.ap[t,0];
+  }
+  ei ?o==91{ex[t[1],g];j@i:=0;k:=ln[t[2]];wl ?j<k{ex[t[2][j],g];j=j 1 +;}}
+  ei ?o==6{j@i:=0;k:=ln[t[2]];wl ?j<k{ex[t[2][j],g];j=j 1 +;}}
+  ei ?o==30{j@i:=0;k:=ln[t[1]];wl ?j<k{ex[t[1][j],g];j=j 1 +;}}
+  ei ?o==28{ex[t[1],g];ex[t[2],g];}
+  i=i 1 +;
+ }rv e;
+}
+
+~st a g {
+ i@i:=0;n@i:=ln[a];wl ?i<n{t:=a[i];o:=t[0];
+  if ?[o==1]/[o==2]/[o==19]{ex[t[2],g];}
+  ei ?o==12{j@i:=0;k:=ln[t[1]];wl ?j<k{ex[t[1][j],g];j=j 1 +;}}
+  ei ?o==30{ex[t[1],g];}
+  ei ?o==4{st[t[2],g];st[t[3],g];}
+  ei ?o==5{st[t[2],g];}
+  ei ?o==20{ex[t[2],g];st[t[3],g];}
+  ei ?o==21{ex[t[1],g];st[t[2],g];}
+  ei ?o==22{ex[t[2],g];ex[t[3],g];st[t[4],g];}
+  ei ?o==32{st[t[1],g];?t[3]!=nn{st[t[3],g];}?t[4]!=nn{st[t[4],g];}}
+  i=i 1 +;
+ }rv a;
+}
+
+~pm p {
+ g:=p[0];n@i:=ln[g];i@i:=0;wl ?i<n{
+  _f_:=g[i];_cap_:=[];gs[_f_[2],_cap_];bb[_f_[2],_cap_];
+  _j_:=ln[_f_[1]];wl ?_j_>0{_j_=_j_ 1 -;_arg_:=_f_[1][_j_];
+    ?ha[_cap_,_arg_]==1{_value_:=[[2,_arg_]];_box_:=[[30,[_value_],[0],[0],1,0]];pr[_f_[2],[2,_arg_,_box_,3]];}
+  }
+  st[_f_[2],g];i=i 1 +;
+ }
+ _captured_:=[];gs[p[1],_captured_];bb[p[1],_captured_];st[p[1],g];rv p;
+}

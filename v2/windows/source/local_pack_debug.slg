@@ -1,0 +1,179 @@
+##! SLUG V2 local-slot compaction pass.
+##! Logical source locals remain unchanged semantically; only backend physical stack slots are rewritten.
+##! C7 keeps identifier strings until this pass, so single-letter and _extended_ locals share one allocator.
+##! Highest-use locals receive the low 16 qword slots so x86-64 can use compact disp8 encodings.
+>'@std/list':LI
+>'scope_resolve.slg':SR
+
+~gm m k {?in[k,m]==0{co['PACK-MISS'];co[k];er'PACK missing mapping';}rv m[k];}
+
+~nc {
+    c:=[:];n:=[];a:='abcdefghijklmnopqrstuvwxyz';i:=0;z:=ln[a];
+    wl ?i<z {k:=a[i];c[k]:=0;LI.ap[n,k];i=i 1 +;}
+    rv [c,n];
+}
+
+~bc q s {
+    c:=q[0];n:=q[1];
+    if ?in[s,c] {c[s]=c[s] 1 +;}
+    ee {c[s]:=1;LI.ap[n,s];}
+    rv q;
+}
+
+~oc q o { ?o[0]==2{bc[q,o[1]];}ei ?o[0]==3{ec[q,o[1]];}ei ?o[0]==4{ec[q,o[1]];}rv q; }
+
+~ec q e {
+    i:=0;n:=ln[e];
+    wl ?i<n {
+        t:=e[i];o:=t[0];
+        if ?o==2{bc[q,t[1]];}
+        ei ?o==6{j:=0;m:=ln[t[2]];wl ?j<m {ec[q,t[2][j]];j=j 1 +;}}
+        ei ?o==7{oc[q,t[2]];}
+        ei ?o==8{bc[q,t[1]];}
+        ei ?o==9{oc[q,t[2]];}
+        ei ?o==10{oc[q,t[2]];}
+        ei ?o==16{oc[q,t[1]];}
+        ei ?o==17{j:=0;k:=ln[t[1]];wl ?j<k {oc[q,t[1][j]];j=j 1 +;}}
+        ei ?o==18{oc[q,t[1]];}
+        ei ?o==19{oc[q,t[1]];oc[q,t[2]];}
+        ei ?o==21{oc[q,t[1]];oc[q,t[2]];}
+        ei ?o==22{oc[q,t[1]];oc[q,t[2]];}
+        ei ?o==23{oc[q,t[1]];oc[q,t[2]];}
+        ei ?o==24{oc[q,t[1]];oc[q,t[2]];}
+        ei ?o==25{j:=0;k:=ln[t[1]];wl ?j<k {oc[q,t[1][j][1]];j=j 1 +;}}
+        ei ?o==26{oc[q,t[1]];}
+        ei ?o==27{oc[q,t[1]];ec[q,t[2]];ec[q,t[3]];}
+        ei ?o==28{ec[q,t[1]];ec[q,t[2]];}
+        ei ?o==29{oc[q,t[1]];}
+        ei ?o==30{j:=0;k:=ln[t[1]];wl ?j<k {ec[q,t[1][j]];j=j 1 +;}}
+        ei ?o==31{ec[q,t[1]];}
+        i=i 1 +;
+    }
+    rv q;
+}
+
+~dc q d {oc[q,d[1]];oc[q,d[2]];rv q;}
+
+~sc q a {
+    i:=0;n:=ln[a];
+    wl ?i<n {
+        s:=a[i];o:=s[0];
+        if ?o==1{bc[q,s[1]];ec[q,s[2]];}
+        ei ?o==2{bc[q,s[1]];ec[q,s[2]];}
+        ei ?o==4{dc[q,s[1]];sc[q,s[2]];sc[q,s[3]];}
+        ei ?o==5{dc[q,s[1]];sc[q,s[2]];}
+        ei ?o==6{oc[q,s[2]];oc[q,s[3]];}
+        ei ?o==7{oc[q,s[2]];j:=0;m:=ln[s[3]];wl ?j<m {oc[q,s[3][j]];j=j 1 +;}bc[q,s[4]];}
+        ei ?o==9{oc[q,s[1]];}
+        ei ?o==10{oc[q,s[1]];}
+        ei ?o==11{oc[q,s[1]];oc[q,s[2]];}
+        ei ?o==12{ec[q,s[1]];}
+        ei ?o==13{t:=s[1];j:=0;k:=ln[t[2]];wl ?j<k {ec[q,t[2][j]];j=j 1 +;}}
+        ei ?o==16{oc[q,s[1]];oc[q,s[2]];}
+        ei ?o==17{oc[q,s[1]];oc[q,s[2]];oc[q,s[3]];}
+        ei ?o==18{oc[q,s[1]];oc[q,s[3]];}
+        ei ?o==23{oc[q,s[1]];}
+        ei ?o==25{ec[q,s[1]];ec[q,s[2]];}
+        ei ?o==26{ec[q,s[1]];j:=0;k:=ln[s[2]];wl ?j<k{ec[q,s[2][j]];j=j 1 +;}ec[q,s[3]];}
+        ei ?o==27{ec[q,s[1]];}
+        ei ?o==19{bc[q,s[1]];ec[q,s[2]];}
+        ei ?o==20{bc[q,s[1]];ec[q,s[2]];sc[q,s[3]];bc[q,s[4]];bc[q,s[5]];}
+        ei ?o==21{ec[q,s[1]];sc[q,s[2]];bc[q,s[3]];bc[q,s[4]];}
+        ei ?o==22{bc[q,s[1]];ec[q,s[2]];ec[q,s[3]];sc[q,s[4]];bc[q,s[5]];bc[q,s[6]];}
+        i=i 1 +;
+    }
+    rv q;
+}
+
+##! Return [logical-name -> physical-slot mapping, used-slot-count].
+##! Tie order preserves a..z first, then extended identifiers in deterministic first-use order.
+~mk q {
+    c:=q[0];n:=q[1];m:=[:];p:=1;z:=1;
+    wl ?z>0 {
+        s:='';v:=0;i:=0;h:=ln[n];
+        wl ?i<h {k:=n[i];if ?c[k]>v{s=k;v=c[k];}i=i 1 +;}
+        if ?v==0{z=0;}
+        ee {m[s]:=p;p=p 1 +;c[s]=0;}
+    }
+    rv [m,p 1 -];
+}
+
+~wo m o { ?o[0]==2{o[1]=gm[m,o[1]];}ei ?o[0]==3{we[m,o[1]];}ei ?o[0]==4{we[m,o[1]];}rv o; }
+
+~we m e {
+    i:=0;n:=ln[e];
+    wl ?i<n {
+        t:=e[i];o:=t[0];
+        if ?o==2{t[1]=gm[m,t[1]];}
+        ei ?o==6{j:=0;k:=ln[t[2]];wl ?j<k {we[m,t[2][j]];j=j 1 +;}}
+        ei ?o==7{wo[m,t[2]];}
+        ei ?o==8{t[1]=gm[m,t[1]];}
+        ei ?o==9{wo[m,t[2]];}
+        ei ?o==10{wo[m,t[2]];}
+        ei ?o==16{wo[m,t[1]];}
+        ei ?o==17{j:=0;k:=ln[t[1]];wl ?j<k {wo[m,t[1][j]];j=j 1 +;}}
+        ei ?o==18{wo[m,t[1]];}
+        ei ?o==19{wo[m,t[1]];wo[m,t[2]];}
+        ei ?o==21{wo[m,t[1]];wo[m,t[2]];}
+        ei ?o==22{wo[m,t[1]];wo[m,t[2]];}
+        ei ?o==23{wo[m,t[1]];wo[m,t[2]];}
+        ei ?o==24{wo[m,t[1]];wo[m,t[2]];}
+        ei ?o==25{j:=0;k:=ln[t[1]];wl ?j<k {wo[m,t[1][j][1]];j=j 1 +;}}
+        ei ?o==26{wo[m,t[1]];}
+        ei ?o==27{wo[m,t[1]];we[m,t[2]];we[m,t[3]];}
+        ei ?o==28{we[m,t[1]];we[m,t[2]];}
+        ei ?o==29{wo[m,t[1]];}
+        ei ?o==30{j:=0;k:=ln[t[1]];wl ?j<k {we[m,t[1][j]];j=j 1 +;}}
+        ei ?o==31{we[m,t[1]];}
+        i=i 1 +;
+    }
+    rv e;
+}
+
+~wd m d {wo[m,d[1]];wo[m,d[2]];rv d;}
+
+~ws m a {
+    i:=0;n:=ln[a];
+    wl ?i<n {
+        s:=a[i];o:=s[0];
+        if ?o==1{s[1]=gm[m,s[1]];we[m,s[2]];}
+        ei ?o==2{s[1]=gm[m,s[1]];we[m,s[2]];}
+        ei ?o==4{wd[m,s[1]];ws[m,s[2]];ws[m,s[3]];}
+        ei ?o==5{wd[m,s[1]];ws[m,s[2]];}
+        ei ?o==6{wo[m,s[2]];wo[m,s[3]];}
+        ei ?o==7{wo[m,s[2]];j:=0;k:=ln[s[3]];wl ?j<k {wo[m,s[3][j]];j=j 1 +;}s[4]=gm[m,s[4]];}
+        ei ?o==9{wo[m,s[1]];}
+        ei ?o==10{wo[m,s[1]];}
+        ei ?o==11{wo[m,s[1]];wo[m,s[2]];}
+        ei ?o==12{we[m,s[1]];}
+        ei ?o==13{t:=s[1];j:=0;k:=ln[t[2]];wl ?j<k {we[m,t[2][j]];j=j 1 +;}}
+        ei ?o==16{wo[m,s[1]];wo[m,s[2]];}
+        ei ?o==17{wo[m,s[1]];wo[m,s[2]];wo[m,s[3]];}
+        ei ?o==18{wo[m,s[1]];wo[m,s[3]];}
+        ei ?o==23{wo[m,s[1]];}
+        ei ?o==25{we[m,s[1]];we[m,s[2]];}
+        ei ?o==26{we[m,s[1]];j:=0;k:=ln[s[2]];wl ?j<k{we[m,s[2][j]];j=j 1 +;}we[m,s[3]];}
+        ei ?o==27{we[m,s[1]];}
+        ei ?o==19{s[1]=gm[m,s[1]];we[m,s[2]];}
+        ei ?o==20{s[1]=gm[m,s[1]];we[m,s[2]];ws[m,s[3]];s[4]=gm[m,s[4]];s[5]=gm[m,s[5]];}
+        ei ?o==21{we[m,s[1]];ws[m,s[2]];s[3]=gm[m,s[3]];s[4]=gm[m,s[4]];}
+        ei ?o==22{s[1]=gm[m,s[1]];we[m,s[2]];we[m,s[3]];ws[m,s[4]];s[5]=gm[m,s[5]];s[6]=gm[m,s[6]];}
+        i=i 1 +;
+    }
+    rv a;
+}
+
+##! Functions have independent local scopes; compact each separately and append its physical-slot count.
+~pf g {
+    i:=0;n:=ln[g];
+    wl ?i<n {
+        u:=g[i];q:=nc[];j:=0;k:=ln[u[1]];wl ?j<k {bc[q,u[1][j]];j=j 1 +;}sc[q,u[2]];z:=mk[q];m:=z[0];
+        j=0;wl ?j<k {u[1][j]=gm[m,u[1][j]];j=j 1 +;}ws[m,u[2]];LI.ap[u,z[1]];i=i 1 +;
+    }
+    rv g;
+}
+
+##! Mutate program IR to physical slots and return [program,root-slot-count].
+~pk p {
+    p=SR.rs[p];q:=nc[];sc[q,p[1]];z:=mk[q];ws[z[0],p[1]];pf[p[0]];rv [p,z[1]];
+}

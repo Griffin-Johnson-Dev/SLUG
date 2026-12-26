@@ -1,0 +1,4 @@
+>'n2_parser.slg':PA
+>'scope_resolve.slg':SR
+>'@std/sys':SY
+a:=SY.av[];r:=PA.pa[a[0]];x:=SR.rs[r];co[x[1]];

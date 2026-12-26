@@ -1,0 +1,9 @@
+##! First linker-free SLUG-generated x86-64 UEFI image format probe.
+>'pe64.slg':PE
+>'bytebuf.slg':BT
+>'@std/fs':FS
+>'@std/sys':SY
+
+a:=SY.av[];?ln[a]!=1{er'usage: uefi_probe <output.efi>';}
+b:=BT.nb[];BT.ab[b,49];BT.ab[b,192];BT.ab[b,195]; ## xor eax,eax; ret
+p:=PE.ue[b];FS.fw[a[0],p];co[ln[p]];

@@ -1,0 +1,7 @@
+>'n2_parser.slg':PA
+>'class_lower.slg':LO
+>'n2_codegen_x86_64.slg':CG
+>'elf64.slg':EL
+>'@std/fs':FS
+>'@std/sys':SY
+a:=SY.av[];?ln[a]!=2{er'usage: c63_flat_compile <linked.slg> <output.elf>';}s:=FS.ft[a[0]];?s==0{er'flat source read failed';}s=LO.lo[s];r:=PA.px[s];c:=CG.cg[r];e:=EL.ex[c];FS.fw[a[1],e];co['C63 FLAT BRIDGE EMIT PASS'];

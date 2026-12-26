@@ -1,0 +1,14 @@
+##! Freestanding x86-64 payloads for SLUG V2 bring-up.
+##! These bytes assume a loader has already entered 64-bit mode and transferred control.
+##! No OS ABI, libc, firmware call, assembler, or linker is required by the payload.
+>'bytebuf.slg':BT
+
+##! cli; hlt; jmp hlt -- inert kernel idle loop after interrupts are disabled.
+~id {
+    b:=BT.nb[];
+    BT.ab[b,250]; ## cli
+    BT.ab[b,244]; ## hlt
+    BT.ab[b,235]; ## jmp rel8
+    BT.ab[b,253]; ## -3 -> hlt
+    rv BT.bb[b];
+}

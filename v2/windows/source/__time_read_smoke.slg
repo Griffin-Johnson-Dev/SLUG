@@ -1,0 +1,7 @@
+>'@std/time':TM
+x:=TM.tm[];
+y:=TM.mt[];
+co[ty[x]];
+co[ty[y]];
+co[x];
+co[y];
