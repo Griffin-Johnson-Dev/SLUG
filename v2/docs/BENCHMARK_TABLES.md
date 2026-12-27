@@ -531,3 +531,143 @@ Separate E447/E450/C runs; raw group keys (0 and 8) retained exactly as recorded
 | 8 | E450 | 101 | 1.233 | 0.141 |
 | 8 | C | 101 | 2.217 | 0.958 |
 | 8 | C-static | 101 | 1.986 | 0.666 |
+
+
+## Historical candidate scorecards (not SLUG 2.1.0)
+
+These archived development builds are **not the published E494 compiler**. Labels “SLUG” and “SLUG baseline” refer only to the candidates identified below. Rust, Go, Zig ReleaseSafe and Nim checked were available on the earlier host. The original and systems suites compare E450 against E447; practical compares E454 against baseline cca463bb. No mixed-host or mixed-version ranking is valid.
+
+<details>
+<summary>Earlier E450 systems — including Rust, Go and Nim</summary>
+
+#### Combined E450 review candidate: same-machine systems scorecard
+
+40/40 workloads/configurations passed, 15 shuffled measured repetitions. Every transfer payload matched the independent SHA-256, HTTP handshakes and transactions verified. Runtime score is the geometric mean of best measured / measured per workload, not a universal language rank.
+
+|Language|TCP whole ms|TCP stream ms|File txn ms|HTTP ms|Spawn ms|Wall score|CPU score|
+|---|---:|---:|---:|---:|---:|---:|---:|
+|C static|15.852|14.361|7.303|6.582|48.946|86.5|90.3|
+|Rust|19.555|12.290|7.741|7.856|41.988|84.2|82.0|
+|SLUG|15.216|9.632|16.384|5.834|48.910|82.4|67.7|
+|C|19.709|14.873|8.843|7.295|48.485|77.7|75.1|
+|Go|19.913|13.604|13.425|10.181|47.690|68.2|48.6|
+|Nim checked|29.096|17.920|9.717|8.302|45.230|67.2|50.0|
+|SLUG baseline|194.978|86.709|16.830|5.783|43.896|32.5|24.8|
+|Python|80.390|62.508|62.827|56.078|104.038|17.0|10.7|
+
+SLUG baseline is E447 (qualified correctness baseline); SLUG is E450 (qualified review-only).
+
+</details>
+<details>
+<summary>Earlier E450 original — full peer scores</summary>
+
+#### SLUG language benchmark
+
+Expanded competitor track; identical 9 frozen common workloads. Scores relative to best measured complete language on this machine only. Unavailable, failed or incomplete tools are not ranked.
+
+##### Cross-language (wall runtime)
+
+|Language|runtime|memory|startup|source|overall|
+|---|---:|---:|---:|---:|---:|
+|SLUG|91.9|99.8|100.0|95.3|95.6|
+|SLUG baseline|85.4|98.7|100.0|95.3|92.4|
+|C static|32.3|22.8|57.0|42.2|35.1|
+|Nim checked|22.4|24.1|39.7|78.6|33.8|
+|C|31.6|25.8|44.8|42.2|33.7|
+|Rust|30.6|19.6|31.7|47.6|30.6|
+|Zig safe|31.0|19.6|35.9|22.9|27.7|
+|Go|24.8|12.1|21.3|56.3|25.8|
+|C++|26.0|14.9|17.5|49.9|25.6|
+|Python|0.8|5.8|2.9|82.9|14.7|
+|JavaScript|3.4|1.1|0.5|69.6|12.3|
+
+##### Native toolchains (wall runtime)
+
+|Language|runtime|memory|startup|build|binary|source|overall|
+|---|---:|---:|---:|---:|---:|---:|---:|
+|SLUG|91.9|99.8|100.0|87.3|81.0|100.0|92.4|
+|SLUG baseline|85.4|98.7|100.0|95.2|81.1|100.0|91.1|
+|C|31.6|25.8|44.8|22.6|82.2|44.3|38.7|
+|C++|26.0|14.9|17.5|3.3|81.8|52.4|29.2|
+|C static|32.3|22.8|57.0|14.0|1.5|44.3|26.1|
+|Nim checked|22.4|24.1|39.7|1.6|16.3|82.5|23.4|
+|Rust|30.6|19.6|31.7|7.9|3.4|49.9|22.0|
+|Zig safe|31.0|19.6|35.9|0.4|4.7|24.0|20.3|
+|Go|24.8|12.1|21.3|9.1|0.7|59.0|17.7|
+
+##### CPU runtime only (secondary)
+
+|Language|runtime|overall|
+|---|---:|---:|
+|SLUG|90.8|90.8|
+|SLUG baseline|88.6|88.6|
+|C static|27.6|27.6|
+|C|26.5|26.5|
+|Rust|25.8|25.8|
+|Zig safe|25.3|25.3|
+|C++|21.4|21.4|
+|Go|18.4|18.4|
+|Nim checked|18.2|18.2|
+|JavaScript|2.4|2.4|
+|Python|0.6|0.6|
+
+Detailed measurements in results.csv and results.json.
+
+</details>
+<details>
+<summary>Earlier E454 practical — full peer scores</summary>
+
+#### SLUG language benchmark
+
+Separate practical workload track; graph, hashing, compression, text, software graphics. Scores relative to best measured complete language on this machine only. Unavailable, failed or incomplete tools are not ranked.
+
+##### Cross-language (wall runtime)
+
+|Language|runtime|memory|source|overall|
+|---|---:|---:|---:|---:|
+|C static|86.1|71.0|49.4|76.1|
+|C|76.9|75.9|49.4|72.5|
+|Rust|77.2|64.8|53.6|69.9|
+|SLUG|55.8|85.5|87.3|69.4|
+|Zig safe|82.0|64.9|32.2|69.4|
+|SLUG baseline|51.8|85.5|87.3|67.2|
+|Nim checked|59.2|61.9|83.6|63.7|
+|Go|55.1|45.2|63.1|53.3|
+|C++|53.7|46.5|56.4|52.0|
+|Python|1.7|20.5|99.5|22.0|
+|JavaScript|4.7|4.6|76.1|15.4|
+
+##### Native toolchains (wall runtime)
+
+|Language|runtime|memory|build|binary|source|overall|
+|---|---:|---:|---:|---:|---:|---:|
+|SLUG|55.8|85.5|98.4|66.4|99.1|73.3|
+|SLUG baseline|51.8|85.5|91.0|66.7|99.1|70.7|
+|C|76.9|75.9|25.2|90.8|56.2|70.0|
+|C static|86.1|71.0|16.5|1.7|56.2|57.7|
+|Rust|77.2|64.8|10.9|3.8|60.9|52.3|
+|Zig safe|82.0|64.9|0.6|5.2|36.6|51.7|
+|C++|53.7|46.5|4.4|90.2|64.1|50.5|
+|Nim checked|59.2|61.9|2.1|17.8|95.0|46.9|
+|Go|55.1|45.2|13.6|0.8|71.6|39.1|
+
+##### CPU runtime only (secondary)
+
+|Language|runtime|overall|
+|---|---:|---:|
+|C static|86.4|86.4|
+|Zig safe|80.5|80.5|
+|C|77.3|77.3|
+|Rust|76.7|76.7|
+|Nim checked|58.8|58.8|
+|SLUG|55.5|55.5|
+|C++|54.0|54.0|
+|SLUG baseline|51.7|51.7|
+|Go|46.2|46.2|
+|JavaScript|3.8|3.8|
+|Python|1.7|1.7|
+
+Detailed measurements in results.csv and results.json.
+
+</details>
+
