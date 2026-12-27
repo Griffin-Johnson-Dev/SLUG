@@ -5,6 +5,16 @@
     "sha256": "dcb7d9f40b725d93b4e22dca3948a7a771f4755a6a2ee6330390055c05d5a336"
   },
   {
+    "path": "BENCHMARK_SOURCES.zip",
+    "bytes": 143343,
+    "sha256": "0ad4abb593418b12eae78fba96ac619475fc3e7e44601fff2e1c73ffbc220ab1"
+  },
+  {
+    "path": "BENCHMARK_TABLES.md",
+    "bytes": 43759,
+    "sha256": "2da96fc5af44f2d85c7e677dfdf9947c3cb24143424421606c1b17bee6d86329"
+  },
+  {
     "path": "DIAGNOSTICS_GUIDE.md",
     "bytes": 7404,
     "sha256": "e3cd25aec4a16d99638806c5ebf612154c7d36f0a54cb8131a9fb250898401bd"
