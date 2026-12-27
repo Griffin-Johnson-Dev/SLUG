@@ -1,9 +1,0 @@
-##! Shared N2 frontend -> Windows x86-64 PE32+ hosted executable.
->'n2_parser.slg':PA
->'n2_codegen_windows_x86_64.slg':WG
->'pe64_windows.slg':PE
->'@std/fs':FS
->'@std/sys':SY
-
-a:=SY.av[];?ln[a]!=2{er'usage: n2_windows_compile <input.slg> <output.exe>';}
-s:=FS.ft[a[0]];r:=PA.pa[s];q:=WG.cg[r];e:=PE.pg[q[0],q[1]];FS.fw[a[1],e];co[ln[e]];

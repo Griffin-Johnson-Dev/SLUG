@@ -1,0 +1,202 @@
+[
+  {
+    "name": "unterminated-string",
+    "stderr": "ER(kind='user', message='user error', payload='C:/Users/Example User/Downloads/SLUG_V201_R145_WINDOWS_NATIVE_VALIDATION/SLUG_V201_R145_NATIVE_VALIDATION/results-20261226-112712/tmpfuf4e6g2/source.slg:1:4: SLUG L001: Unterminated string. Close the string with a single quote; escape an embedded quote with a backslash.', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "unterminated-string",
+    "stderr": "ER(kind='user', message='user error', payload='C:/Users/Example User/Downloads/SLUG_V201_R145_WINDOWS_NATIVE_VALIDATION/SLUG_V201_R145_NATIVE_VALIDATION/results-20261226-112712/tmpfuf4e6g2/source.slg:3:4: SLUG L001: Unterminated string. Close the string with a single quote; escape an embedded quote with a backslash.', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "multiline-string",
+    "stderr": "ER(kind='user', message='user error', payload='C:/Users/Example User/Downloads/SLUG_V201_R145_WINDOWS_NATIVE_VALIDATION/SLUG_V201_R145_NATIVE_VALIDATION/results-20261226-112712/tmpfuf4e6g2/source.slg:2:4: SLUG L001: Unterminated string. Close the string with a single quote; escape an embedded quote with a backslash.', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "multiline-string",
+    "stderr": "ER(kind='user', message='user error', payload='C:/Users/Example User/Downloads/SLUG_V201_R145_WINDOWS_NATIVE_VALIDATION/SLUG_V201_R145_NATIVE_VALIDATION/results-20261226-112712/tmpfuf4e6g2/source.slg:4:4: SLUG L001: Unterminated string. Close the string with a single quote; escape an embedded quote with a backslash.', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "quoted-delimiter-and-comment",
+    "stderr": "ER(kind='user', message='user error', payload='C:/Users/Example User/Downloads/SLUG_V201_R145_WINDOWS_NATIVE_VALIDATION/SLUG_V201_R145_NATIVE_VALIDATION/results-20261226-112712/tmpfuf4e6g2/source.slg:3:1: SLUG L002: Unterminated block comment. Close each opening #* with *#.', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "quoted-delimiter-and-comment",
+    "stderr": "ER(kind='user', message='user error', payload='C:/Users/Example User/Downloads/SLUG_V201_R145_WINDOWS_NATIVE_VALIDATION/SLUG_V201_R145_NATIVE_VALIDATION/results-20261226-112712/tmpfuf4e6g2/source.slg:5:1: SLUG L002: Unterminated block comment. Close each opening #* with *#.', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "extra-square",
+    "stderr": "ER(kind='user', message='user error', payload='C:/Users/Example User/Downloads/SLUG_V201_R145_WINDOWS_NATIVE_VALIDATION/SLUG_V201_R145_NATIVE_VALIDATION/results-20261226-112712/tmpfuf4e6g2/source.slg:1:4: SLUG L003: Unexpected closing delimiter. Remove it or add the matching opening bracket or brace.', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "extra-square",
+    "stderr": "ER(kind='user', message='user error', payload='C:/Users/Example User/Downloads/SLUG_V201_R145_WINDOWS_NATIVE_VALIDATION/SLUG_V201_R145_NATIVE_VALIDATION/results-20261226-112712/tmpfuf4e6g2/source.slg:3:4: SLUG L003: Unexpected closing delimiter. Remove it or add the matching opening bracket or brace.', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "mismatched-close",
+    "stderr": "ER(kind='user', message='user error', payload='C:/Users/Example User/Downloads/SLUG_V201_R145_WINDOWS_NATIVE_VALIDATION/SLUG_V201_R145_NATIVE_VALIDATION/results-20261226-112712/tmpfuf4e6g2/source.slg:1:5: SLUG L004: Mismatched closing delimiter. Close the innermost explicitly opened bracket or brace first.', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "mismatched-close",
+    "stderr": "ER(kind='user', message='user error', payload='C:/Users/Example User/Downloads/SLUG_V201_R145_WINDOWS_NATIVE_VALIDATION/SLUG_V201_R145_NATIVE_VALIDATION/results-20261226-112712/tmpfuf4e6g2/source.slg:3:5: SLUG L004: Mismatched closing delimiter. Close the innermost explicitly opened bracket or brace first.', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "unclosed-square",
+    "stderr": "ER(kind='user', message='user error', payload='C:/Users/Example User/Downloads/SLUG_V201_R145_WINDOWS_NATIVE_VALIDATION/SLUG_V201_R145_NATIVE_VALIDATION/results-20261226-112712/tmpfuf4e6g2/source.slg:1:3: SLUG L005: Unclosed square bracket. Add its matching ] or omit the entire optional bracket pair where SLUG allows it.', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "unclosed-square",
+    "stderr": "ER(kind='user', message='user error', payload='C:/Users/Example User/Downloads/SLUG_V201_R145_WINDOWS_NATIVE_VALIDATION/SLUG_V201_R145_NATIVE_VALIDATION/results-20261226-112712/tmpfuf4e6g2/source.slg:3:3: SLUG L005: Unclosed square bracket. Add its matching ] or omit the entire optional bracket pair where SLUG allows it.', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "unclosed-brace",
+    "stderr": "ER(kind='user', message='user error', payload='C:/Users/Example User/Downloads/SLUG_V201_R145_WINDOWS_NATIVE_VALIDATION/SLUG_V201_R145_NATIVE_VALIDATION/results-20261226-112712/tmpfuf4e6g2/source.slg:1:6: SLUG L006: Unclosed brace. Add its matching closing brace to finish the explicit block.', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "unclosed-brace",
+    "stderr": "ER(kind='user', message='user error', payload='C:/Users/Example User/Downloads/SLUG_V201_R145_WINDOWS_NATIVE_VALIDATION/SLUG_V201_R145_NATIVE_VALIDATION/results-20261226-112712/tmpfuf4e6g2/source.slg:3:6: SLUG L006: Unclosed brace. Add its matching closing brace to finish the explicit block.', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "missing-provider",
+    "stderr": "ER(kind='user', message='user error', payload='SLUG M001: Cannot open source file for reading: C:/Users/Example User/Downloads/SLUG_V201_R145_WINDOWS_NATIVE_VALIDATION/SLUG_V201_R145_NATIVE_VALIDATION/results-20261226-112712/tmpfuf4e6g2/missing.slg', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "missing-provider",
+    "stderr": "ER(kind='user', message='user error', payload='SLUG M001: Cannot open source file for reading: C:/Users/Example User/Downloads/SLUG_V201_R145_WINDOWS_NATIVE_VALIDATION/SLUG_V201_R145_NATIVE_VALIDATION/results-20261226-112712/tmpfuf4e6g2/missing.slg', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "undefined-local",
+    "stderr": "ER(kind='user', message='user error', payload='SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "undefined-local",
+    "stderr": "ER(kind='user', message='user error', payload='SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "undefined-extended-local",
+    "stderr": "ER(kind='user', message='user error', payload='SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: _fizz_', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "undefined-extended-local",
+    "stderr": "ER(kind='user', message='user error', payload='SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: _fizz_', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "empty-expression",
+    "stderr": "ER(kind='user', message='user error', payload='SLUG P122: Condition is empty. Supply a value or comparison after ?.', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "empty-expression",
+    "stderr": "ER(kind='user', message='user error', payload='SLUG P122: Condition is empty. Supply a value or comparison after ?.', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "extra-console-comma",
+    "stderr": "ER(kind='user', message='user error', payload='SLUG P164: Console output expected a closing ] after one expression. Check for extra commas or operands; co42 is also valid without brackets. Linked-source offset (zero-based): 167', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "extra-console-comma",
+    "stderr": "ER(kind='user', message='user error', payload='SLUG P164: Console output expected a closing ] after one expression. Check for extra commas or operands; co42 is also valid without brackets. Linked-source offset (zero-based): 169', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "multiple-results",
+    "stderr": "ER(kind='user', message='user error', payload='SLUG P006: Console expression must yield exactly one value. Check operands and postfix operators; use $ to separate adjacent integer operands. Linked-source offset (zero-based): 165', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "multiple-results",
+    "stderr": "ER(kind='user', message='user error', payload='SLUG P006: Console expression must yield exactly one value. Check operands and postfix operators; use $ to separate adjacent integer operands. Linked-source offset (zero-based): 167', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "missing-call-argument",
+    "stderr": "ER(kind='user', message='user error', payload='SLUG P182: A required function argument is missing. Supply its value or use xx only when that parameter has a default. Received: 0. Required: 1. Maximum: 1.', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "missing-call-argument",
+    "stderr": "ER(kind='user', message='user error', payload='SLUG P182: A required function argument is missing. Supply its value or use xx only when that parameter has a default. Received: 0. Required: 1. Maximum: 1.', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "excess-call-argument",
+    "stderr": "ER(kind='user', message='user error', payload='SLUG P167: Wrong number of function arguments. Compare the call with the function declaration and any defaults or variadic capture. Received: 2. Required: 1. Maximum: 1.', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "excess-call-argument",
+    "stderr": "ER(kind='user', message='user error', payload='SLUG P167: Wrong number of function arguments. Compare the call with the function declaration and any defaults or variadic capture. Received: 2. Required: 1. Maximum: 1.', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "immutable-write",
+    "stderr": "ER(kind='user', message='user error', payload='SLUG S173: Cannot update an immutable binding declared with ::=. Declare it with := if it must change.', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "immutable-write",
+    "stderr": "ER(kind='user', message='user error', payload='SLUG S173: Cannot update an immutable binding declared with ::=. Declare it with := if it must change.', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "break-outside-loop",
+    "stderr": "ER(kind='user', message='user error', payload='SLUG P232: Loop control used outside a loop. Move bl or cl into a loop body.', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "break-outside-loop",
+    "stderr": "ER(kind='user', message='user error', payload='SLUG P232: Loop control used outside a loop. Move bl or cl into a loop body.', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "ci-extra-arguments",
+    "stderr": "ER(kind='user', message='user error', payload='SLUG P206: Console input ci accepts zero or one text prompt. Remove extra arguments; ci[] reads without a prompt.', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "ci-extra-arguments",
+    "stderr": "ER(kind='user', message='user error', payload='SLUG P206: Console input ci accepts zero or one text prompt. Remove extra arguments; ci[] reads without a prompt.', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "bad-index",
+    "stderr": "ER(kind='user', message='user error', payload='SLUG S167: Cannot index this value. Use an indexable list, text, bytes or map with an appropriate index or key.', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "bad-index",
+    "stderr": "ER(kind='user', message='user error', payload='SLUG S167: Cannot index this value. Use an indexable list, text, bytes or map with an appropriate index or key.', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "error-record-list-index",
+    "stderr": "ER(kind='user', message='user error', payload='SLUG S003: Cannot index a structured error record with list or map syntax. Use co[e] to inspect the error or convert it to text with @s.', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "error-record-list-index",
+    "stderr": "ER(kind='user', message='user error', payload='SLUG S003: Cannot index a structured error record with list or map syntax. Use co[e] to inspect the error or convert it to text with @s.', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "error-record-map-index",
+    "stderr": "ER(kind='user', message='user error', payload='SLUG S003: Cannot index a structured error record with list or map syntax. Use co[e] to inspect the error or convert it to text with @s.', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "error-record-map-index",
+    "stderr": "ER(kind='user', message='user error', payload='SLUG S003: Cannot index a structured error record with list or map syntax. Use co[e] to inspect the error or convert it to text with @s.', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "error-record-literal-key",
+    "stderr": "ER(kind='user', message='user error', payload='SLUG S003: Cannot index a structured error record with list or map syntax. Use co[e] to inspect the error or convert it to text with @s.', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "error-record-literal-key",
+    "stderr": "ER(kind='user', message='user error', payload='SLUG S003: Cannot index a structured error record with list or map syntax. Use co[e] to inspect the error or convert it to text with @s.', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "CR-only-location",
+    "stderr": "ER(kind='user', message='user error', payload='C:/Users/Example User/Downloads/SLUG_V201_R145_WINDOWS_NATIVE_VALIDATION/SLUG_V201_R145_NATIVE_VALIDATION/results-20261226-112712/tmpfuf4e6g2/source.slg:2:3: SLUG L005: Unclosed square bracket. Add its matching ] or omit the entire optional bracket pair where SLUG allows it.', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "CR-only-location",
+    "stderr": "ER(kind='user', message='user error', payload='C:/Users/Example User/Downloads/SLUG_V201_R145_WINDOWS_NATIVE_VALIDATION/SLUG_V201_R145_NATIVE_VALIDATION/results-20261226-112712/tmpfuf4e6g2/source.slg:4:3: SLUG L005: Unclosed square bracket. Add its matching ] or omit the entire optional bracket pair where SLUG allows it.', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "CRLF-location",
+    "stderr": "ER(kind='user', message='user error', payload='C:/Users/Example User/Downloads/SLUG_V201_R145_WINDOWS_NATIVE_VALIDATION/SLUG_V201_R145_NATIVE_VALIDATION/results-20261226-112712/tmpfuf4e6g2/source.slg:2:3: SLUG L005: Unclosed square bracket. Add its matching ] or omit the entire optional bracket pair where SLUG allows it.', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "CRLF-location",
+    "stderr": "ER(kind='user', message='user error', payload='C:/Users/Example User/Downloads/SLUG_V201_R145_WINDOWS_NATIVE_VALIDATION/SLUG_V201_R145_NATIVE_VALIDATION/results-20261226-112712/tmpfuf4e6g2/source.slg:4:3: SLUG L005: Unclosed square bracket. Add its matching ] or omit the entire optional bracket pair where SLUG allows it.', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "unicode-location",
+    "stderr": "ER(kind='user', message='user error', payload='C:/Users/Example User/Downloads/SLUG_V201_R145_WINDOWS_NATIVE_VALIDATION/SLUG_V201_R145_NATIVE_VALIDATION/results-20261226-112712/tmpfuf4e6g2/source.slg:1:11: SLUG L005: Unclosed square bracket. Add its matching ] or omit the entire optional bracket pair where SLUG allows it.', cause=nn, suppressed=[])\n"
+  },
+  {
+    "name": "unicode-location",
+    "stderr": "ER(kind='user', message='user error', payload='C:/Users/Example User/Downloads/SLUG_V201_R145_WINDOWS_NATIVE_VALIDATION/SLUG_V201_R145_NATIVE_VALIDATION/results-20261226-112712/tmpfuf4e6g2/source.slg:3:11: SLUG L005: Unclosed square bracket. Add its matching ] or omit the entire optional bracket pair where SLUG allows it.', cause=nn, suppressed=[])\n"
+  }
+]

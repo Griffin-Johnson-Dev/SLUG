@@ -1,7 +1,0 @@
->'n2_parser.slg':PA
-r:=PA.pa['f:=lbx\{rvx\}co!f[1];'];
-a:=r[1];co[ln[a]];
-b:=a[0];co[b[0]];
-c:=b[2];d:=c[0];co[d[0]];
-e:=a[1];co[e[0]];
-g:=e[1];h:=g[0];co[h[0]];

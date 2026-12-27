@@ -1,2 +1,0 @@
->'@std/time':TM
-x:=0.01;TM.wt[x];co['local-float-ok'];

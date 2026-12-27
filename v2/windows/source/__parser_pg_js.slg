@@ -1,2 +1,0 @@
->'n2_parser.slg':PA
-q:=PA.pg['co[42];',0,0,0,0];a:=q[0];co[ln[a]];PA.js[a,[]];co['OK'];

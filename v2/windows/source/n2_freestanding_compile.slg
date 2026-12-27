@@ -1,8 +1,0 @@
-##! SLUG V2 N2 freestanding raw x86-64 compiler driver.
->'n2_parser.slg':PA
->'n2_codegen_x86_64.slg':CG
->'@std/fs':FS
->'@std/sys':SY
-
-a:=SY.av[];?ln[a]!=2{er'usage: n2_freestanding_compile <input.slg> <output.bin>';}
-s:=FS.ft[a[0]];r:=PA.pa[s];b:=CG.cf[r];FS.fw[a[1],b];co[ln[b]];

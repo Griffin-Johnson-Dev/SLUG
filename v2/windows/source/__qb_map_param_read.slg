@@ -1,1 +1,0 @@
-~get m k{rv mg[m,k];}m:=[:];mu[m,'a',42];co[get[m,'a']];

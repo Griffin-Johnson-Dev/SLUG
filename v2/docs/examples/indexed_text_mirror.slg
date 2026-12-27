@@ -1,0 +1,1 @@
+~aa a {if ?'xy'==a[0]{rv 42;}rv 0;}co[aa[['xy']]];

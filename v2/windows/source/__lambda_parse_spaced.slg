@@ -1,2 +1,0 @@
->'n2_parser.slg':PA
-r:=PA.pa['f := lb x \{ rv x; \}; co !f[1];'];co[ln[r]];

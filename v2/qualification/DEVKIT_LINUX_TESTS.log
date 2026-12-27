@@ -1,0 +1,35 @@
+✔ compiler discovery uses a real absolute native file and refuses missing explicit paths (2.089679ms)
+✔ structured diagnostics: physical coordinates, names, quotes, linked source offsets, timeouts (1.760037ms)
+✔ lexical helpers do not return comments or quoted fake declarations (1.271932ms)
+✔ safe indentation preserves quote contents and nested comments (0.751925ms)
+✔ process invocation uses exact argument boundaries and cancel/timeout (298.300428ms)
+✔ real reviewed native V2 compiler check, output creation, diagnostic locations & safe formatter (77.022977ms)
+✔ all available documented examples stay byte identical after formatting (1198.708838ms)
+✔ real output testing passes stdin and compares exact output, executable inspection (36.36321ms)
+✔ all 50 observed native Windows structured error messages retain their stable codes (1.948985ms)
+✔ signature context respects nested calls and quoted commas (0.660819ms)
+✔ V2 menus and shortcuts work before configuration context initialization (0.641072ms)
+✔ infer declaration location only when uniquely supported and no imported source ambiguity (6.014455ms)
+✔ actual parser codes map to malformed colon across diverse whitespace layouts (416.43209ms)
+✔ fresh invalid conditionals and loops point at missing grammar without previous source (267.00045ms)
+✔ recent-edit hints are labeled and do not guess for first, large, unrelated or imported errors (0.622276ms)
+✔ split tokens map only their original characters, never comments or literal characters (7.280808ms)
+✔ split-token layout variants produce identical native executable bytes (142.788871ms)
+✔ activation and editor commands, module navigation, real build/check/run integration (338.561443ms)
+✔ a single deleted closer identifies its edit separately from the compiler unmatched opener (4.599321ms)
+✔ real lexical error plus fresh source and previous source across arbitrary layouts (725.173359ms)
+✔ missing square closer before a statement boundary marks the earlier edit and retains mismatch provenance (1.228562ms)
+✔ real compiler L004 mismatch after deleted bracket, with layout variants and fresh first checks (504.509254ms)
+✔ reference entries have actionable explanations, examples and no placeholder detail (5.422273ms)
+✔ each interactive language reference example compiles and runs using native V2 (846.436786ms)
+✔ stable temporary path, concurrent-run guard and exact cleanup preserve explicit builds (3.865477ms)
+✔ loose-file terminal preserves input, cwd, exit status and does not invoke a shell (139.685444ms)
+✔ real native SLUG console input works in loose-file terminal (34.571202ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1777.453464

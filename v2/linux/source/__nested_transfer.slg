@@ -1,3 +1,0 @@
-~je e h {i:=0;n:=ln[e];wl ?i<n{co[ln[e]];co[i];t:=e[i];co[ln[t]];i=i 1 +;}rv 0;}
-~js a h {i:=0;n:=ln[a];wl ?i<n{t:=a[i];o:=t[0];?o==1{je[t[2],h];}i=i 1 +;}rv 0;}
-a:=[[1,'co',[[1,42]]]];h:=[];js[a,h];

@@ -1,3 +1,0 @@
->'@std/time':TM
-~zz {x:=TM.tm[];y:=TM.mt[];co[ty[x]];co[ty[y]];rv 1;}
-co[zz[]];

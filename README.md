@@ -1,223 +1,76 @@
-# SLUG
+# SLUG (Symbolic Low-Overhead Unified Grammar)
 
-**Symbolic Low-Overhead Unified Grammar**
+A compact, self-hosted compiled programming language for native x86-64 executables. SLUG favors terse syntax, deterministic parsing and whitespace invariance, rather than a mandatory formatting style.
 
-A compact, compiled programming language designed around dense syntax, deterministic ambiguity resolution, built-in terseness, postfix arithmetic and native machine-code generation. SLUG V2 is written in SLUG and can rebuild its own compiler without an external compiler toolchain.
+**[Download SLUG](https://github.com/Griffin-Johnson-Dev/SLUG/releases)** · [Installation](v2/docs/INSTALL.md) · [Language documentation](v2/docs/SLUG_V2_DOCUMENTATION_MASTER.md) · [Source & qualification](v2/README.md) · [2.1.0 release notes](v2/RELEASE_NOTES.md)
 
-[![Release](https://img.shields.io/badge/release-2.0.0-blue)](https://github.com/Griffin-Johnson-Dev/SLUG/releases/tag/2.0.0)
-[![License](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE)
-[![Linux](https://img.shields.io/badge/Linux-x86__64-blue)](https://github.com/Griffin-Johnson-Dev/SLUG/releases/tag/2.0.0)
-[![Windows](https://img.shields.io/badge/Windows-x86__64-blue)](https://github.com/Griffin-Johnson-Dev/SLUG/releases/tag/2.0.0)
+## SLUG 2.1.0
 
-**[Download](#download)** · **[Installation guide](v2/INSTALL.md)** · **[Your first program](#your-first-program)** · **[Language guide](v2/DOCUMENTATION_MASTER.md)** · **[How to rebuild](#build-and-verify-the-compiler)** · **[Release notes](https://github.com/Griffin-Johnson-Dev/SLUG/releases/tag/2.0.0)**
+| Platform | Compiler | Size | Qualification |
+|---|---|---:|---|
+| Linux x86-64 | E494 | 1,631,673 bytes | 19,199/19,199 native regression groups passed |
+| Windows x86-64 | R164 | 7,761,920 bytes | 19,199/19,199 native regression groups passed |
 
-## Why SLUG?
+The native compiler emits machine code directly. No Python interpreter, C compiler, LLVM, or Node.js runtime is required to compile or run ordinary SLUG programs. The optional qualification harness uses Python for test orchestration.
 
-SLUG explores how much expressive power a compact language and toolchain can provide without unnecessary runtime or compiler dependencies. Its objectives are:
+## Get started
 
-- **Native by design.** Compile directly to x86-64 executable machine code: ELF64 on Linux, PE32+ on Windows.
-- **Self-hosted.** The compiler is a SLUG program; successive native compiler builds reproduce identical bytes at the qualified fixed point.
-- **Compact.** The optimized Linux V2 compiler occupies only 721,211 bytes, and a minimal program compiles to a 148-byte ELF.
-- **Built-in terseness.** Unnecessary call brackets, statement semicolons and layout whitespace can often be omitted; the compiler resolves token and expression boundaries using deterministic rules. Write expanded or crushed source according to preference.
-- **Expressive.** Use variables, typed values, lists, maps, functions, closures, conditionals and loops.
-- **Auditable.** Release source, executable hashes, test cases, native bootstrap evidence and reproducible validation scripts are publicly available.
+Download the matching platform ZIP from Releases and extract it. Verify SHA-256 checksums; on Windows scan the folder before launching and leave Defender enabled. Create a file named `hello.slg` containing:
 
-You do not need Python, Node.js, GCC, Clang or LLVM to compile and run an ordinary SLUG V2 program. Python and PowerShell are used only by separate qualification tooling.
-
-## Download
-
-Choose the compiler for the system where you will run it. No source build is required.
-
-| Platform | Ready-to-use release | Native compiler size | Output |
-| --- | --- | ---: | --- |
-| Windows x86-64 (64-bit Intel/AMD) | [Download Windows ZIP](https://github.com/Griffin-Johnson-Dev/SLUG/releases/download/2.0.0/SLUG-V2-windows-x86_64.zip) | 49,418,240 B (R23) | PE32+ .exe |
-| Linux x86-64 / WSL | [Download Linux ZIP](https://github.com/Griffin-Johnson-Dev/SLUG/releases/download/2.0.0/SLUG-V2-linux-x86_64.zip) | 721,211 B (OPT117) | ELF64 |
-
-[All release assets](https://github.com/Griffin-Johnson-Dev/SLUG/releases/tag/2.0.0) · [SHA-256 checksums](https://github.com/Griffin-Johnson-Dev/SLUG/releases/download/2.0.0/SHA256SUMS.txt) · [Source archive](https://github.com/Griffin-Johnson-Dev/SLUG/releases/download/2.0.0/SLUG-V2-source.zip)
-
-The qualified release targets are x86-64 Linux (validated under WSL) and x86-64 Windows. Native macOS, ARM, 32-bit and other targets are not certified. Windows compiler-size optimization remains a separate development track.
-
-## Installation
-
-There is no installer needed: extract the ZIP into a folder you can write to. It contains the native compiler, a hello program, the license, and internal file hashes.
-
-### Windows
-
-1. Download the Windows ZIP above. Right-click it in File Explorer and choose **Extract All**.
-2. Open the extracted folder (the one containing **slug.exe** and **hello.slg**).
-3. Click File Explorer's address bar, type **powershell**, and press Enter.
-4. Run:
-
-```powershell
-.\slug.exe hello.slg hello.exe
-if ($LASTEXITCODE -ne 0) { throw 'Compilation failed' }
-.\hello.exe
+```slug
+co42
 ```
 
-The generated program should print `42`. You have compiled and executed your first SLUG program.
+Linux:
 
-### Linux (or WSL)
-
-1. Download and extract the Linux ZIP.
-2. Open a shell in the extracted directory.
-
-```bash
+```sh
 chmod +x slug
 ./slug hello.slg hello
 chmod +x hello
 ./hello
 ```
 
-Expected program output: `42`.
+Windows (PowerShell):
 
-For installation into your personal command path, keeping V1 and V2 side by side, checksum verification, project layout and troubleshooting, follow the **[complete installation guide](v2/INSTALL.md)**.
+```powershell
+.\slug.exe hello.slg hello.exe
+.\hello.exe
+```
 
-## Your first program
+Expected stdout: 42. For persistent user-local installation and PATH setup, see the [installation guide](v2/docs/INSTALL.md).
 
-Create a plain-text file named `hello.slg` (not `hello.slg.txt`) with:
+## Terse, but not whitespace-dependent
+
+SLUG's native V2 compiler uses compact forms such as `co42` and explicit forms such as `co[42];`. Brackets and semicolons are not mandatory for every construct; the compiler resolves grammar-defined boundaries. Use them when the construct requires them, for explicit grouping, or for clarity. Outside meaningful literal and comment boundaries, ordinary whitespace is insignificant, not a separator between integer digits.
 
 ```slug
-co[42];
+co2475-;
+co24$75-;
+co12$-;
 ```
 
-SLUG's console-output operation accepts explicit and inferred argument expressions. In this example both the brackets and semicolon are optional: `co42` and `co 42` generate exactly the same native executable as `co[42];` in each tested target. The two-argument compiler interface takes the input source file and the output executable path.
+Prints 242, -51, -12. Arithmetic is postfix; the explicit integer delimiter is `$`. An unmarked integer run in the nearest-operator rule associates the last digit with the closest binary operator. See the documentation for precise boundaries and examples.
 
-```text
-slug <input.slg> <output-executable>
-```
+## What's new in 2.1.0
 
-Use `./slug` on Linux or `.\slug.exe` on Windows when invoking it in the extracted directory. Compilation and execution are separate operations; the compiler's progress messages are not the generated program's output.
+- Correctness repairs across console input, typed floats, filesystem reads, dynamic list arithmetic and indexed text comparisons.
+- Linux native text-key maps have a collision-safe lazy index for larger maps, without changing public syntax or entry order. Windows uses its separately tested target backend.
+- Stronger typed argument contracts, including runtime checks for values with dynamic kinds.
+- Improved source-position diagnostics and VS Code run/debug integration.
+- Linux checked loop specialization and lazy zero initialization of newly reserved native list storage.
 
-## Built-in terseness
+[Performance and qualification evidence](v2/docs/PERFORMANCE.md) includes exact compiler hashes, raw measurements and the historical 2.0.0 failure analysis. Scores describe tested workloads and configurations only; no universal superiority or formal safety claim is made.
 
-SLUG does not force a rigid punctuation-heavy style. Its deterministic parser identifies token and statement boundaries and supports unbracketed expressions and omitted semicolons in many contexts. These two programs produce the same result and byte-identical native output within each tested target:
+## Documentation and diagnostics
 
-```slug
-a:=20;
-b:=22;
-co[a b +];
-```
+- [Language guide and verified examples](v2/docs/SLUG_V2_DOCUMENTATION_MASTER.md)
+- [Installation](v2/docs/INSTALL.md)
+- [Diagnostics guide](v2/docs/DIAGNOSTICS_GUIDE.md) and [614-code catalog](v2/docs/DIAGNOSTIC_CATALOG.json)
+- [Certification evidence and source](v2/README.md)
+- [V1.0.2 historical release](https://github.com/Griffin-Johnson-Dev/SLUG/releases/tag/1.0.2)
 
-```slug
-a:=20b:=22coab+
-```
-
-Both print `42`. A short function also works as `~abx{rvx}coab22` (prints `22`). You can keep spacing or explicit delimiters wherever they make the code easier to read. Structural punctuation and true ambiguities still matter. For example, `co20$22+` prints 42: the numeric terminator `$` explicitly separates adjacent numeric values rather than relying on spaces.
-
-Read **[Terseness and inferred syntax](v2/TERSE_SYNTAX.md)** for verified examples, whitespace behavior, deterministic ambiguity resolution and the exact 2.0.0 edge cases.
-
-## A taste of the language
-
-SLUG combines compact notation with familiar programming constructs. The following examples are drawn from the checked V2 documentation suite.
-
-**Variables, lists and postfix arithmetic**
-
-```slug
-l:=[7];
-k:=l[0];
-co[k 1 +];
-```
-
-Output: `8`. A list starts at index zero, `:=` initializes a variable, and `k 1 +` adds 1 using postfix notation.
-
-**Functions and returned values**
-
-```slug
-~ab x { rv x; }
-co[ab[22]];
-```
-
-Output: `22`. Define a function with `~`, use `rv` to return, and call it with bracketed arguments.
-
-**Closures**
-
-```slug
-~mk x { rv lb z { rv x z +; }; }
-f:=mk[2];
-co!f[4];
-```
-
-Output: `6`. A lambda captures `x`; the returned callable remains usable after the enclosing function returns.
-
-**Conditional control**
-
-```slug
-~aa i {
-    if ?i==1 { rv 1; }
-    ei ?i==2 { rv 2; }
-    ei ?i==3 { rv 3; }
-    ee { rv 0; }
-}
-co[aa[3]];
-```
-
-Output: `3`.
-
-For more syntax, collection operations, floating-point behavior, loops, modules, and practical examples, read the **[V2 Documentation Master](v2/DOCUMENTATION_MASTER.md)**. The [downloadable documentation ZIP](https://github.com/Griffin-Johnson-Dev/SLUG/releases/download/2.0.0/SLUG-V2.0.0-Documentation-Master.zip) contains 48 checked example source files and their verification audit.
-
-## Documentation
-
-| Guide | What it covers |
-| --- | --- |
-| [Installation and project layout](v2/INSTALL.md) | Get the compiler, verify downloads, configure your command path, compile and run your first project |
-| [Terseness and inferred syntax](v2/TERSE_SYNTAX.md) | Optional delimiters, whitespace transparency, contextual parsing and tested compact forms |
-| [V2 Documentation Master](v2/DOCUMENTATION_MASTER.md) | Demonstrated syntax, language examples, native build and qualification instructions |
-| [V2 source overview](v2/README.md) | Release-specific platform source trees and evidence |
-| [Linux qualification](v2/qualification/LINUX.json) | Exact compiler hash, bootstrap identity and test counts |
-| [Windows qualification](v2/qualification/WINDOWS.json) | Exact native PE compiler hash, bootstrap identity and test counts |
-| [Diagnostics roadmap](v2/DIAGNOSTICS_ROADMAP.md) | Known error-reporting limitations and planned compiler/editor improvements |
-| [V1.0.2 documentation and release](https://github.com/Griffin-Johnson-Dev/SLUG/releases/tag/1.0.2) | Frozen V1 reference, older CLI, DevKit and certification |
-
-## Architecture and repository layout
-
-At a high level, V2 reads and links modules, lowers and parses source into internal representations, resolves symbols and runtime kinds, generates native x86-64 instructions and writes the platform executable format.
-
-| Directory | Purpose |
-| --- | --- |
-| `v2/linux/source/` | Exact 619-file OPT117 Linux source checkpoint |
-| `v2/windows/source/` | Exact 621-file R23 Windows source checkpoint |
-| `v2/qualification/` | Human- and machine-readable native qualification reports |
-| `v2/examples/` | Minimal user-facing V2 source |
-| `v2/linux/SOURCE_SHA256.json`, `v2/windows/SOURCE_SHA256.json` | Exact source manifests |
-
-The V2 checkpoints contain retained historical probes as well as the production compiler. The rest of the repository retains V1 material; it is not the V2 compiler or an authoritative V2 language specification. The platform source trees are distinct and should not be mixed.
-
-## Build and verify the compiler
-
-Ordinary users should use the ready-to-run binary packages. Compiler developers and auditors can instead reproduce and verify the native fixed-point build with the release validation kits.
-
-| Host | Native fixed-point validation kit | How to start |
-| --- | --- | --- |
-| Linux / WSL x86-64 | [OPT117 Linux qualification](https://github.com/Griffin-Johnson-Dev/SLUG/releases/download/2.0.0/SLUG-V2-OPT117-linux-qualification.zip) | Extract the outer archive, then the inner validation ZIP; run `python3 run_native.py` on Linux |
-| Windows x86-64 | [R23 Windows qualification](https://github.com/Griffin-Johnson-Dev/SLUG/releases/download/2.0.0/SLUG-V2-R23-windows-qualification.zip) | Extract the outer archive, then the inner validation ZIP; run `RUN_WINDOWS_VALIDATION.cmd` |
-
-The Linux compiler entry point is `n2_module_compile.slg`; the Windows entry point is `n2_windows_module_compile.slg`. The kits contain the exact input seed, source manifests, test cases, original results and scripts that control the source paths and native build steps. The published compiler binaries are the verified native fixed-point artifacts.
-
-**What was qualified?**
-
-| Qualification | Linux OPT117 | Windows R23 |
-| --- | --- | --- |
-| Native self-hosting | C = D = E = F, byte-for-byte | Gen1 = Gen2 = Gen3, byte-for-byte |
-| Functional corpus | 10,000 semantic + 792 practical + 180 cross-feature per native generation | 10,000 semantic + 792 practical + 180 cross-feature on final compiler |
-| Additional evidence | 10,972 byte-identical core outputs against OPT98, 1,600 whitespace variants, all archived and focused checks | 480 focused cases per compiler, 160 whitespace groups per compiler, 53 preflight cases |
-| Combined reported checks | 25,824 executions/checks/comparisons per D/E/F | 12,945 native test executions |
-
-For the exact test records and compiler hashes, see [release evidence](https://github.com/Griffin-Johnson-Dev/SLUG/releases/download/2.0.0/SLUG-V2_RELEASE_EVIDENCE.json) and [publication manifest](https://github.com/Griffin-Johnson-Dev/SLUG/releases/download/2.0.0/SLUG-V2_PUBLICATION_MANIFEST.json). Qualification is project-authored and limited to the included tests, not a formal correctness proof or independent certification.
-
-## Editor support and known limitations
-
-SLUG V2 currently works with any plain-text editor and a terminal. The existing VS Code **SLUG Lang DevKit** is available with V1.0.2, but that extension's compiler integration and diagnostics are not V2-qualified.
-
-V2 uses a new two-path compilation interface rather than V1's `slug build` and `slug run` CLI. Do not assume full compatibility with the old standard-module registry, project tooling, or editor features. Error messages may be misleading in some circumstances; in particular, an internal failure can be reported as a `ci` prompt error or an incomplete program. See the [diagnostics roadmap](v2/DIAGNOSTICS_ROADMAP.md) and the documentation's compatibility notes. Pre-existing indexed-text comparison and numeric-terminator whitespace differences across the Linux and Windows checkpoints are documented. See the [terse syntax guide](v2/TERSE_SYNTAX.md).
-
-The next priorities are accurate diagnostics and editor integration, then continued compiler improvements. Any changed compiler binary needs new qualification before a stable release.
-
-## Security and contributing
-
-SLUG is a native compiler, not a sandbox. Generated programs execute with your operating-system permissions; do not build or run untrusted source outside an appropriately isolated environment. Verify the release checksums before running any downloaded executable.
-
-To report an issue, open a [GitHub issue](https://github.com/Griffin-Johnson-Dev/SLUG/issues) with your platform, candidate, exact compiler hash, source, command, expected result, actual output and exit status. Keep examples small and avoid including secrets or personal data. For changes to the toolchain, preserve the exact release artifacts and existing test gates.
+The V2 native compiler uses two positional paths, not the V1 slug build/run/check command-line contract. SLUG Lang DevKit 2.0.12 for VS Code supports native V2 checking, building, running, optional debugging, split-token highlighting and hover. Install or update [SLUG Lang DevKit](https://marketplace.visualstudio.com/items?itemName=griffinjohnson.slug-devkit) through VS Code Marketplace. Version 2.0.12 is published separately from the compiler release; older Marketplace releases may not support V2. [DevKit qualification](v2/qualification/DEVKIT.json) records the final automated tests and the maintainer’s installed Windows editor confirmation.
 
 ## License
 
-SLUG is released under the [Apache License 2.0](LICENSE). See [releases](https://github.com/Griffin-Johnson-Dev/SLUG/releases) for version history and exact release artifacts.
+Apache-2.0. See LICENSE. The qualification records are project-authored test evidence and do not imply formal program correctness, third-party certification, or guaranteed antivirus results.

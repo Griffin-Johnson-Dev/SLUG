@@ -1,3 +1,4 @@
+>'bytebuf.slg':BT
 ##! C56 native multi-file compiler driver with scalar-to-text and multi-return ABI.
 >'module_link.slg':ML
 >'n2_parser.slg':PA
@@ -8,4 +9,4 @@
 >'@std/sys':SY
 
 a:=SY.av[];?ln[a]!=2{er'usage: n2_module_compile <input.slg> <output.elf>';}
-s:=ML.zu[a[0]];s=LO.lo[s];r:=PA.px[s];s=nn;c:=CG.cg[r];r=nn;e:=EL.ex[c];c=nn;z:=SY.av[];FS.fw[z[1],e];co['C58 MODULE DRIVER EMIT PASS'];
+s:=ML.zu[a[0]];s=LO.lo[s];ML.dr[s,LO.dm[]];r:=PA.px[s];s=nn;c:=CG.as[r,120];r=nn;e:=EL.hd[c,4194304,120];c=nn;z:=SY.av[];FS.fw[z[1],by[e]];co['C58 MODULE DRIVER EMIT PASS'];

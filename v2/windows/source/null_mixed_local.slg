@@ -1,3 +1,0 @@
-~aa x { ?x==0{rv nn;}rv 1; }
-~bb { q:=aa[0];?q==nn{rv 1;}rv 0; }
-co[bb[]];

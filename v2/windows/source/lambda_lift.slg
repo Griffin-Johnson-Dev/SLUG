@@ -3,55 +3,14 @@
 ##! and are deliberately rejected until the cell runtime is implemented.
 >'@std/list':LI
 +:_lamseq_:=0;
++:_boxseq_:=0;
 
 ~nm n {s:='L';wl ?n>0{q@i:=0;w:=n;wl ?w>26{w=w 26 -;q=q 1 +;}d:='A';?w==2{d='B';}?w==3{d='C';}?w==4{d='D';}?w==5{d='E';}?w==6{d='F';}?w==7{d='G';}?w==8{d='H';}?w==9{d='I';}?w==10{d='J';}?w==11{d='K';}?w==12{d='L';}?w==13{d='M';}?w==14{d='N';}?w==15{d='O';}?w==16{d='P';}?w==17{d='Q';}?w==18{d='R';}?w==19{d='S';}?w==20{d='T';}?w==21{d='U';}?w==22{d='V';}?w==23{d='W';}?w==24{d='X';}?w==25{d='Y';}?w==26{d='Z';}s=s d +;n=q;}rv s;}
 
 ##! PROTOTYPE ONLY: replace captured local reads with environment-list indexing.
 ##! Environment cells are not yet boxed; mutation-after-creation is not valid.
-~rw e c {?ln[c]==0{rv e;}
- i@i:=0;n@i:=ln[e];wl ?i<n{t:=e[i];o:=t[0];
-  if ?o==2{j@i:=0;k:=ln[c];wl ?j<k{?t[1]==c[j]{t[0]=28;t[1]=[[28,[[2,'_lambda_env_']],[[1,j]],14]];LI.ap[t,[[1,0]]];LI.ap[t,14];bl;}j=j 1 +;}}
-  ei ?o==19{_b_:=t[1];_ix_:=t[2];wl ?ln[t]>3{LI.pp[t];}t[0]=28;t[1]=[_b_];t[2]=[_ix_];LI.ap[t,14];rw[t[1],c];rw[t[2],c];}
-  ei ?o==18{_b_:=t[1];wl ?ln[t]>2{LI.pp[t];}t[0]=31;t[1]=[_b_];rw[t[1],c];}
-  ei ?o==6{j@i:=0;k:=ln[t[2]];wl ?j<k{rw[t[2][j],c];j=j 1 +;}}
-  ei ?o==91{rw[t[1],c];j@i:=0;k:=ln[t[2]];wl ?j<k{rw[t[2][j],c];j=j 1 +;}}
-  ei ?o==30{
-     _isc_:=0;?ln[t[1]]==2{_a_:=t[1][0];if ?ln[_a_]==1{?_a_[0][0]==92{_isc_=1;}}}
-     if ?_isc_==1{
-       _env_:=t[1][1][0];if ?_env_[0]==30{
-         _sj_:=0;_sk_:=ln[_env_[1]];wl ?_sj_<_sk_{_ce_:=_env_[1][_sj_];
-           if ?ln[_ce_]==1{_ct_:=_ce_[0];if ?_ct_[0]==2{
-             _jj_:=0;_nn_:=ln[c];wl ?_jj_<_nn_{if ?_ct_[1]==c[_jj_]{
-               _ct_[0]=28;_ct_[1]=[[2,'_lambda_env_']];LI.ap[_ct_,[[1,_jj_]]];LI.ap[_ct_,14];bl;
-             }_jj_=_jj_ 1 +;}
-           }}
-           _sj_=_sj_ 1 +;
-         }
-       }
-     }
-     ee{j@i:=0;k:=ln[t[1]];wl ?j<k{rw[t[1][j],c];j=j 1 +;}}
-   }
-  ei ?o==28{rw[t[1],c];rw[t[2],c];}
-  i=i 1 +;
- }rv e;
-}
-~rs a c {
- i@i:=0;n@i:=ln[a];wl ?i<n{t:=a[i];o:=t[0];
-  if ?o==1{rw[t[2],c];}
-  ei ?o==2{rw[t[2],c];_cj_:=0;_ck_:=ln[c];wl ?_cj_<_ck_{if ?t[1]==c[_cj_]{
-     _rhs_:=t[2];wl ?ln[t]>3{LI.pp[t];}t[0]=26;
-     t[1]=[[28,[[2,'_lambda_env_']],[[1,_cj_]],14]];t[2]=[[[1,0]]];
-     LI.ap[t,_rhs_];LI.ap[t,0];LI.ap[t,1];LI.ap[t,0];bl;
-   }_cj_=_cj_ 1 +;}}
-
-  ei ?o==19{rw[t[2],c];}
-  ei ?o==12{j@i:=0;k:=ln[t[1]];wl ?j<k{rw[t[1][j],c];j=j 1 +;}}
-  ei ?o==30{rw[t[1],c];}
-  ei ?o==4{rs[t[2],c];rs[t[3],c];}
-  ei ?o==5{rs[t[2],c];}
-  i=i 1 +;
- }rv a;
-}
+~rw e c {rv cw[e,c,1];}
+~rs a c {rv cx[a,c,1];}
 
 ##! PRIVATE captured-cell prototype: find free-variable identities,
 ##! box captured root bindings as one-element managed list cells, and
@@ -64,61 +23,58 @@
   ei ?o==6{j@i:=0;k:=ln[t[2]];wl ?j<k{ge[t[2][j],c];j=j 1 +;}}
   ei ?o==91{ge[t[1],c];j@i:=0;k:=ln[t[2]];wl ?j<k{ge[t[2][j],c];j=j 1 +;}}
   ei ?o==30{j@i:=0;k:=ln[t[1]];wl ?j<k{ge[t[1][j],c];j=j 1 +;}}
+  ei ?o==25{j@i:=0;k:=ln[t[1]];wl ?j<k{q:=t[1][j];?ln[q]>2{ge[q[0],c];ge[q[1],c];}j=j1+;}}
+  ei ?o==27{ge[t[2],c];ge[t[3],c];?ln[t]>5{ge[t[5],c];}}
+  ei ?[o==38]/[o==57]/[o==69]/[o==70]/[o==33]{ge[t[1],c];ge[t[2],c];}
+  ei ?o==43{ge[t[1],c];ge[t[2],c];ge[t[3],c];}
+  ei ?[o==34]/[o==36]/[o==41]/[o==45]/[o==47]/[o==49]/[o==50]/[o==51]/[o==52]/[o==53]/[o==54]/[o==56]/[o==59]/[o==60]/[o==61]/[o==63]/[o==66]/[o==67]/[o==72]/[o==73]/[o==76]{ge[t[1],c];}
+  ei ?[[o>=80]+[o<=88]]/[o==96]{j@i:=0;k:=ln[t[1]];wl ?j<k{ge[t[1][j],c];j=j1+;}}
+
+  ei ?[o==28]/[o==102]{ge[t[1],c];ge[t[2],c];}
+  ei ?o==103{ge[t[1],c];ge[t[2],c];ge[t[3],c];}
+  ei ?[o==98]/[o==99]/[o==101]{ge[t[1],c];}
+
   i=i 1 +;
  }rv c;
 }
 ~gs a c {i@i:=0;n@i:=ln[a];wl ?i<n{t:=a[i];o:=t[0];
  if ?[o==1]/[o==2]/[o==19]{ge[t[2],c];}
+ ei ?o==34{ge[t[4],c];}
  ei ?o==30{ge[t[1],c];}
  ei ?o==12{j@i:=0;k:=ln[t[1]];wl ?j<k{ge[t[1][j],c];j=j 1 +;}}
  ei ?o==4{gs[t[2],c];gs[t[3],c];}
  ei ?o==5{gs[t[2],c];}
+ ei ?o==20{ge[t[2],c];gs[t[3],c];}
+ ei ?o==21{ge[t[1],c];gs[t[2],c];}
+ ei ?o==22{ge[t[2],c];ge[t[3],c];gs[t[4],c];}
+ ei ?o==37{ge[t[2],c];ge[t[3],c];ge[t[4],c];ge[t[5],c];gs[t[6],c];}
+ ei ?o==32{gs[t[1],c];?t[3]!=nn{gs[t[3],c];}?t[4]!=nn{gs[t[4],c];}}
+
+  ei ?[o==25]/[o==28]{ge[t[1],c];ge[t[2],c];}
+  ei ?o==26{ge[t[1],c];j@i:=0;k:=ln[t[2]];wl ?j<k{ge[t[2][j],c];j=j1+;}ge[t[3],c];}
+  ei ?[o==29]/[o==68]{ge[t[1],c];ge[t[2],c];ge[t[3],c];}
+  ei ?[o==13]/[o==35]{j@i:=0;k:=ln[t[1][2]];wl ?j<k{ge[t[1][2][j],c];j=j1+;}}
+  ei ?[o==27]/[o==33]/[o==36]/[o==72]/[o==73]/[o==76]{ge[t[1],c];}
+  ei ?o==31{ge[t[2],c];}
+  ei ?[[o>=80]+[o<=88]]/[o==96]{j@i:=0;k:=ln[t[1]];wl ?j<k{ge[t[1][j],c];j=j1+;}}
+
  i=i 1 +;
  }rv c;}
-~bw e c {?ln[c]==0{rv e;}
- i@i:=0;n@i:=ln[e];wl ?i<n{t:=e[i];o:=t[0];
- if ?o==2{?ha[c,t[1]]==1{_name_:=t[1];t[0]=28;t[1]=[[2,_name_]];LI.ap[t,[[1,0]]];LI.ap[t,14];}}
- ei ?o==19{_b_:=t[1];_ix_:=t[2];wl ?ln[t]>3{LI.pp[t];}t[0]=28;t[1]=[_b_];t[2]=[_ix_];LI.ap[t,14];bw[t[1],c];bw[t[2],c];}
-  ei ?o==18{_b_:=t[1];wl ?ln[t]>2{LI.pp[t];}t[0]=31;t[1]=[_b_];bw[t[1],c];}
-  ei ?o==6{j@i:=0;k:=ln[t[2]];wl ?j<k{bw[t[2][j],c];j=j 1 +;}}
- ei ?o==91{bw[t[1],c];j@i:=0;k:=ln[t[2]];wl ?j<k{bw[t[2][j],c];j=j 1 +;}}
- ei ?o==30{j@i:=0;k:=ln[t[1]];wl ?j<k{bw[t[1][j],c];j=j 1 +;}}
- ei ?o==28{bw[t[1],c];bw[t[2],c];}
- i=i 1 +;
- }rv e;
-}
-~bb a c {
- i@i:=0;n@i:=ln[a];wl ?i<n{t:=a[i];o:=t[0];
- if ?o==1{bw[t[2],c];if ?ha[c,t[1]]==1{
-    _k_:=0;?ln[t]>3{_k_=t[3];}
-    ?_k_<=0{er'L2 captured cell requires resolved runtime kind';}
-    _old_:=t[2];if ?[_k_==14]/[_k_==11]{t[2]=[[30,[_old_],[0],[0],1,0]];}ee{t[2]=[[30,[_old_],[_k_],[_k_],0,0]];}t[3]=3;
- }}
- ei ?o==2{bw[t[2],c];if ?ha[c,t[1]]==1{
-    _nm_:=t[1];_rhs_:=t[2];wl ?ln[t]>3{LI.pp[t];}t[0]=26;t[1]=[[2,_nm_]];t[2]=[[[1,0]]];LI.ap[t,_rhs_];LI.ap[t,0];LI.ap[t,1];LI.ap[t,0];
- }}
- ei ?o==19{bw[t[2],c];if ?ha[c,t[1]]==1{
-    _k_:=0;?ln[t]>3{_k_=t[3];}?_k_<=0{er'L2 immutable captured cell requires resolved runtime kind';}
-    _old_:=t[2];t[0]=1;t[2]=[[30,[_old_],[_k_],[_k_],0,0]];t[3]=3;
- }}
- ei ?o==30{bw[t[1],c];}
- ei ?o==12{j@i:=0;k:=ln[t[1]];wl ?j<k{bw[t[1][j],c];j=j 1 +;}}
- ei ?o==4{bb[t[2],c];bb[t[3],c];}
- ei ?o==5{bb[t[2],c];}
- i=i 1 +;
- }rv a;
-}
+~bw e c {rv cw[e,c,0];}
+~bb a c {rv cx[a,c,0];}
 
 ##! Collect local bindings declared within this function body, excluding
 ##! declarations inside nested lambda bodies (which are separate scopes).
 ~ld a c {i@i:=0;n@i:=ln[a];wl ?i<n{t:=a[i];o:=t[0];
- if ?o==1{?ha[c,t[1]]==0{LI.ap[c,t[1]];}}
+ if ?[o==1]/[o==19]{?ha[c,t[1]]==0{LI.ap[c,t[1]];}}
+ ei ?o==34{if ?[t[1]==1]/[t[1]==3]{j@i:=0;k:=ln[t[2]];wl ?j<k{q:=t[2][j];?q[0]==2{?ha[c,q[1]]==0{LI.ap[c,q[1]];}}j=j1+;}}}
  ei ?o==4{ld[t[2],c];ld[t[3],c];}
  ei ?o==5{ld[t[2],c];}
- ei ?o==20{ld[t[3],c];}
+ ei ?o==20{?ha[c,t[1]]==0{LI.ap[c,t[1]];}ld[t[3],c];}
  ei ?o==21{ld[t[2],c];}
- ei ?o==22{ld[t[4],c];}
- ei ?o==32{ld[t[1],c];?t[3]!=nn{ld[t[3],c];}?t[4]!=nn{ld[t[4],c];}}
+ ei ?o==22{?ha[c,t[1]]==0{LI.ap[c,t[1]];}ld[t[4],c];}
+ ei ?o==37{?ha[c,t[1]]==0{LI.ap[c,t[1]];}ld[t[6],c];}
+ ei ?o==32{ld[t[1],c];?t[3]!=nn{?t[2]!=nn{?ha[c,t[2]]==0{LI.ap[c,t[2]];}}ld[t[3],c];}?t[4]!=nn{ld[t[4],c];}}
  i=i 1 +;}rv c;}
 
 ~ex e g {
@@ -133,19 +89,27 @@
       pr[t[2],[2,_arg_,_box_,3]];
    }}
    st[t[2],g];
-   ?ln[t]<4{er'L1 lambda capture analysis missing';}
+   ?ln[t]<4{er'SLUG I100: Lambda capture analysis missing.';}
    _caps_:=t[3];rs[t[2],_caps_];
    _lamseq_=_lamseq_ 1 +;
    _name_:=nm[_lamseq_];
    _params_:=t[1];LI.ap[_params_,'_lambda_env_'];LI.ap[g,[_name_,_params_,t[2],1]];
    _vs_:=[];_ks_:=[];_ci_:=0;wl ?_ci_<ln[_caps_]{LI.ap[_vs_,[[2,_caps_[_ci_]]]];LI.ap[_ks_,3];_ci_=_ci_ 1 +;}
    _env_:=[30,_vs_,_ks_,[3],0,0];
-   t[0]=30;t[1]=[[[92,_name_]],[_env_]];t[2]=[14,3];t[3]=[14,3];LI.ap[t,1];LI.ap[t,0];
+   t[0]=30;t[1]=[[[92,_name_]],[_env_]];t[2]=[14,3];t[3]=[14,3];aa[t];
   }
   ei ?o==91{ex[t[1],g];j@i:=0;k:=ln[t[2]];wl ?j<k{ex[t[2][j],g];j=j 1 +;}}
   ei ?o==6{j@i:=0;k:=ln[t[2]];wl ?j<k{ex[t[2][j],g];j=j 1 +;}}
   ei ?o==30{j@i:=0;k:=ln[t[1]];wl ?j<k{ex[t[1][j],g];j=j 1 +;}}
-  ei ?o==28{ex[t[1],g];ex[t[2],g];}
+  ei ?[o==28]/[o==102]{ex[t[1],g];ex[t[2],g];}ei ?o==103{ex[t[1],g];ex[t[2],g];ex[t[3],g];}
+  ei ?[o==98]/[o==99]/[o==101]{ex[t[1],g];}
+  ei ?o==25{j@i:=0;k:=ln[t[1]];wl ?j<k{q:=t[1][j];?ln[q]>2{ex[q[0],g];ex[q[1],g];}j=j1+;}}
+  ei ?o==27{ex[t[2],g];ex[t[3],g];?ln[t]>5{ex[t[5],g];}}
+  ei ?[o==38]/[o==57]/[o==69]/[o==70]/[o==33]{ex[t[1],g];ex[t[2],g];}
+  ei ?o==43{ex[t[1],g];ex[t[2],g];ex[t[3],g];}
+  ei ?[o==34]/[o==36]/[o==41]/[o==45]/[o==47]/[o==49]/[o==50]/[o==51]/[o==52]/[o==53]/[o==54]/[o==56]/[o==59]/[o==60]/[o==61]/[o==63]/[o==66]/[o==67]/[o==72]/[o==73]/[o==76]{ex[t[1],g];}
+  ei ?[[o>=80]+[o<=88]]/[o==96]{j@i:=0;k:=ln[t[1]];wl ?j<k{ex[t[1][j],g];j=j1+;}}
+
   i=i 1 +;
  }rv e;
 }
@@ -153,6 +117,7 @@
 ~st a g {
  i@i:=0;n@i:=ln[a];wl ?i<n{t:=a[i];o:=t[0];
   if ?[o==1]/[o==2]/[o==19]{ex[t[2],g];}
+  ei ?o==34{ex[t[4],g];}
   ei ?o==12{j@i:=0;k:=ln[t[1]];wl ?j<k{ex[t[1][j],g];j=j 1 +;}}
   ei ?o==30{ex[t[1],g];}
   ei ?o==4{st[t[2],g];st[t[3],g];}
@@ -160,13 +125,22 @@
   ei ?o==20{ex[t[2],g];st[t[3],g];}
   ei ?o==21{ex[t[1],g];st[t[2],g];}
   ei ?o==22{ex[t[2],g];ex[t[3],g];st[t[4],g];}
+  ei ?o==37{ex[t[2],g];ex[t[3],g];ex[t[4],g];ex[t[5],g];st[t[6],g];}
   ei ?o==32{st[t[1],g];?t[3]!=nn{st[t[3],g];}?t[4]!=nn{st[t[4],g];}}
+  ei ?[o==25]/[o==28]{ex[t[1],g];ex[t[2],g];}
+  ei ?o==26{ex[t[1],g];j@i:=0;k:=ln[t[2]];wl ?j<k{ex[t[2][j],g];j=j1+;}ex[t[3],g];}
+  ei ?[o==29]/[o==68]{ex[t[1],g];ex[t[2],g];ex[t[3],g];}
+  ei ?[o==13]/[o==35]{j@i:=0;k:=ln[t[1][2]];wl ?j<k{ex[t[1][2][j],g];j=j1+;}}
+  ei ?[o==27]/[o==33]/[o==36]/[o==72]/[o==73]/[o==76]{ex[t[1],g];}
+  ei ?o==31{ex[t[2],g];}
+  ei ?[[o>=80]+[o<=88]]/[o==96]{j@i:=0;k:=ln[t[1]];wl ?j<k{ex[t[1][j],g];j=j1+;}}
+
   i=i 1 +;
  }rv a;
 }
 
 ~pm p {
- g:=p[0];n@i:=ln[g];i@i:=0;wl ?i<n{
+ _boxseq_=0;g:=p[0];n@i:=ln[g];i@i:=0;wl ?i<n{
   _f_:=g[i];_cap_:=[];gs[_f_[2],_cap_];bb[_f_[2],_cap_];
   _j_:=ln[_f_[1]];wl ?_j_>0{_j_=_j_ 1 -;_arg_:=_f_[1][_j_];
     ?ha[_cap_,_arg_]==1{_value_:=[[2,_arg_]];_box_:=[[30,[_value_],[0],[0],1,0]];pr[_f_[2],[2,_arg_,_box_,3]];}
@@ -175,3 +149,147 @@
  }
  _captured_:=[];gs[p[1],_captured_];bb[p[1],_captured_];st[p[1],g];rv p;
 }
+
+##! Private repeated pure call-sequence helpers.
+~aa t{LI.ap[t,1];LI.ap[t,0];rv 0;}
+
+##! Insert a synthetic statement immediately after the typed assignment.
+~by a i@i v {n@i:=ln[a];LI.ap[a,v];wl ?n>i{a[n]=a[n1-];n=n1-;}a[i]=v;rv 0;}
+~bx a i@i t c m@i {
+  j@i:=0;n@i:=ln[t[2]];_added_@i:=0;_mode_@i:=t[1];
+  wl ?j<n{
+    q:=t[2][j];if ?q[0]==2{
+      _id_:=q[1];_ci_@i:=0;_found_@i:=0;wl ?_ci_<ln[c]{if ?c[_ci_]==_id_{_found_=1;bl;}_ci_=_ci_1+;}
+      if ?_found_==1{
+        if ?[_mode_==1]/[_mode_==3]{
+          if ?m==0{
+            _k_@i:=t[3][j];_value_:=[[2,_id_]];_box_:=nn;
+            if ?_k_>0{_box_=[[30,[_value_],[_k_],[_k_],0,0]];}
+            ee{_box_=[[30,[_value_],[0],[0],1,0]];}
+            _added_=_added_1+;by[a,i _added_ +,[2,_id_,_box_,3]];
+          }
+        }
+        ee{
+          _boxseq_=_boxseq_1+;_tmp_:='_lambda_typed_cell_' @s|_boxseq_| + '_'+;t[2][j]=[2,_tmp_];
+          _base_:=[[2,_id_]];if ?m==1{_base_=[[28,[[2,'_lambda_env_']],[[1,_ci_]],14]];}
+          _update_:=[26,_base_,[[[1,0]]],[[2,_tmp_]],0];aa[_update_];
+          _added_=_added_1+;by[a,i _added_ +,_update_];
+        }
+      }
+    }j=j1+;
+  }rv _added_;
+}
+
+##! Preserve condition kind while replacing a captured local operand with
+##! an ordinary cell-index expression. Walk Boolean roots recursively.
+~bz d c m@i {o@i:=d[0];if ?[o==7]/[o==8]{bz[d[1],c,m];bz[d[2],c,m];rv 0;}?o==9{bz[d[1],c,m];rv 0;}ca[d[1],c,m];?o==12{rv 0;}ca[d[2],c,m];rv 0;}
+~ca a c m@i {
+  o@i:=a[0];k@i:=0;
+  if ?[o==2]/[o==21]{k=3;}ei ?o==5{k=4;}ei ?o==6{k=10;}ei ?o==8{k=9;}ei ?o==11{k=12;}ei ?[o>=13]+[o<=16]{k=o4+;}ei ?o==23{k=24;}
+  if ?k>0{
+    x:=a[1];j@i:=0;wl ?j<ln[c]{if ?x==c[j]{
+      b:=[[2,x]];if ?m==1{b=[[28,[[2,'_lambda_env_']],[[1,j]],14]];}
+      a[0]=k;a[1]=[[28,b,[[1,0]],14]];wl ?ln[a]>2{LI.pp[a];}rv 0;
+    }j=j1+;}rv 0;
+  }
+  if ?[o==3]/[o==4]/[o==9]/[o==10]/[o==12]/[o==17]/[o==18]/[o==19]/[o==20]/[o==22]/[o==24]{if ?m==0{bw[a[1],c];}ee{rw[a[1],c];}}
+  rv 0;
+}
+
+~cf a d k@i {v:=[[64,d]];q:=nn;if ?k==0{q=[[30,[v],[0],[0],1,0]];}ee{q=[[30,[v],[k],[k],0,0]];}pr[a,[2,d,q,3]];rv 0;}
+~cg a c {if ?[a[0]==2]/[a[0]==64]{rv ha[c,a[1]];}rv 0;}
+
+~ch t c m@i {
+    a:=t[1];i@i:=0;n@i:=ln[a];_promote_@i:=0;
+    if ?t[6]==0{
+        wl ?i<n{q:=a[i];if ?cg[q[1],c]==1{_promote_=1;bl;}i=i1+;}
+        ?_promote_==0{rv 0;}
+        _a2_:=[];_kinds_:=[];i=0;
+        wl ?i<n{q:=a[i];LI.ap[_a2_,[[[20,q[0]]],[q[1]],1]];LI.ap[_kinds_,2];i=i1+;}
+        t[1]=_a2_;t[5]=_kinds_;t[6]=1;a=_a2_;
+    }
+    i=0;wl ?i<n{q:=a[i];if ?m==0{bw[q[0],c];bw[q[1],c];}ee{rw[q[0],c];rw[q[1],c];}i=i1+;}
+    rv 0;
+}
+
+##! Common capture rewrite; mode 0 rewrites a local cell, mode 1 an outer environment cell.
+~cw e c m@i {?ln[c]==0{rv e;}
+ i@i:=0;n@i:=ln[e];wl ?i<n{t:=e[i];o:=t[0];
+  if ?[o==2]/[o==64]{d:=t[1];j@i:=cz[c,d];if ?j>0{t[0]=28;t[1]=cy[d,j1-,m];LI.ap[t,[[1,0]]];LI.ap[t,14];}}
+  ei ?o==19{_b_:=t[1];_ix_:=t[2];wl ?ln[t]>3{LI.pp[t];}t[0]=28;t[1]=[_b_];t[2]=[_ix_];LI.ap[t,14];cw[t[1],c,m];cw[t[2],c,m];}
+  ei ?o==18{_b_:=t[1];wl ?ln[t]>2{LI.pp[t];}t[0]=31;t[1]=[_b_];cw[t[1],c,m];}
+  ei ?o==6{j@i:=0;k:=ln[t[2]];wl ?j<k{cw[t[2][j],c,m];j=j 1 +;}}
+  ei ?o==91{cw[t[1],c,m];j@i:=0;k:=ln[t[2]];wl ?j<k{cw[t[2][j],c,m];j=j 1 +;}}
+  ei ?o==30{
+     if ?m==0{j@i:=0;k:=ln[t[1]];wl ?j<k{cw[t[1][j],c,m];j=j1+;}}
+     ee{
+     _isc_:=0;?ln[t[1]]==2{_a_:=t[1][0];if ?ln[_a_]==1{?_a_[0][0]==92{_isc_=1;}}}
+     if ?_isc_==1{
+       _env_:=t[1][1][0];if ?_env_[0]==30{
+         _sj_:=0;_sk_:=ln[_env_[1]];wl ?_sj_<_sk_{_ce_:=_env_[1][_sj_];
+           if ?ln[_ce_]==1{_ct_:=_ce_[0];if ?_ct_[0]==2{
+             _jj_:=0;_nn_:=ln[c];wl ?_jj_<_nn_{if ?_ct_[1]==c[_jj_]{
+               _ct_[0]=28;_ct_[1]=[[2,'_lambda_env_']];LI.ap[_ct_,[[1,_jj_]]];LI.ap[_ct_,14];bl;
+             }_jj_=_jj_ 1 +;}
+           }}
+           _sj_=_sj_ 1 +;
+         }
+       }
+     }
+     ee{j@i:=0;k:=ln[t[1]];wl ?j<k{cw[t[1][j],c,m];j=j 1 +;}}
+    }
+   }
+  ei ?[o==28]/[o==102]{cw[t[1],c,m];cw[t[2],c,m];}ei ?o==103{cw[t[1],c,m];cw[t[2],c,m];cw[t[3],c,m];}
+  ei ?o==25{ch[t,c,m];}
+  ei ?o==27{
+      q:=t[1];if ?[q[0]==2]/[q[0]==64]{if ?ha[c,q[1]]==1{
+          cw[[q],c,m];t[1]=q;t[4]=11;
+      }}
+      cw[t[2],c,m];cw[t[3],c,m];?ln[t]>5{cw[t[5],c,m];}
+  }
+  ei ?[o==38]/[o==57]/[o==69]/[o==70]{cw[t[1],c,m];cw[t[2],c,m];}
+  ei ?[o==43]{cw[t[1],c,m];cw[t[2],c,m];cw[t[3],c,m];}
+  ei ?[o==34]/[o==36]/[o==41]/[o==45]/[o==47]/[o==49]/[o==50]/[o==51]/[o==52]/[o==53]/[o==54]/[o==56]/[o==59]/[o==60]/[o==61]/[o==63]/[o==66]/[o==67]/[o==72]/[o==73]/[o==76]/[o==98]/[o==99]/[o==101]{cw[t[1],c,m];}
+  ei ?[[o>=80]+[o<=88]]/[o==96]{j@i:=0;k:=ln[t[1]];wl ?j<k{cw[t[1][j],c,m];j=j1+;}}
+  i=i 1 +;
+ }rv e;
+}
+~cx a c m@i {
+ i@i:=0;n@i:=ln[a];wl ?i<n{t:=a[i];o@i:=t[0];
+ if ?o==1{cw[t[2],c,m];if ?m==0{if ?ha[c,t[1]]==1{
+    _k_:=0;?ln[t]>3{_k_=t[3];}
+    ?_k_<=0{er'SLUG I101: Captured cell requires resolved runtime kind.';}
+    _old_:=t[2];if ?[_k_==14]/[_k_==11]{t[2]=[[30,[_old_],[0],[0],1,0]];}ee{t[2]=[[30,[_old_],[_k_],[_k_],0,0]];}t[3]=3;
+ }}}
+ ei ?o==2{cw[t[2],c,m];_nm_:=t[1];_ci_@i:=cz[c,_nm_];if ?_ci_>0{
+    _rhs_:=t[2];wl ?ln[t]>3{LI.pp[t];}t[0]=26;t[1]=cy[_nm_,_ci_1-,m];t[2]=[[[1,0]]];LI.ap[t,_rhs_];LI.ap[t,0];aa[t];
+ }}
+ ei ?o==19{cw[t[2],c,m];if ?m==0{if ?ha[c,t[1]]==1{
+    _k_:=0;?ln[t]>3{_k_=t[3];}?_k_<=0{er'SLUG I102: Immutable captured cell requires resolved runtime kind.';}
+    _old_:=t[2];t[0]=1;t[2]=[[30,[_old_],[_k_],[_k_],0,0]];t[3]=3;
+ }}}
+ ei ?o==34{cw[t[4],c,m];_added_@i:=bx[a,i,t,c,m];i=i _added_ +;n=n _added_ +;}
+ ei ?o==30{cw[t[1],c,m];}
+ ei ?o==12{j@i:=0;k:=ln[t[1]];wl ?j<k{cw[t[1][j],c,m];j=j 1 +;}}
+ ei ?o==4{bz[t[1],c,m];cx[t[2],c,m];cx[t[3],c,m];}
+ ei ?o==5{bz[t[1],c,m];cx[t[2],c,m];}
+  ei ?o==20{cw[t[2],c,m];cx[t[3],c,m];if ?m==0{?ha[c,t[1]]==1{cf[t[3],t[1],0];}}}
+  ei ?o==21{cw[t[1],c,m];cx[t[2],c,m];}
+  ei ?o==22{cw[t[2],c,m];cw[t[3],c,m];cx[t[4],c,m];if ?m==0{?ha[c,t[1]]==1{cf[t[4],t[1],1];}}}
+  ei ?o==37{cw[t[2],c,m];cw[t[3],c,m];cw[t[4],c,m];cw[t[5],c,m];cx[t[6],c,m];if ?m==0{?ha[c,t[1]]==1{cf[t[6],t[1],0];}}}
+  ei ?o==32{cx[t[1],c,m];if ?t[3]!=nn{cx[t[3],c,m];if ?m==0{?t[2]!=nn{?ha[c,t[2]]==1{cf[t[3],t[2],5];}}}}?t[4]!=nn{cx[t[4],c,m];}}
+  ei ?o==16{q:=t[1];v:=t[2];_cq_@i:=cg[q,c];_cv_@i:=cg[v,c];if ?[_cq_==1]/[_cv_==1]{t[0]=25;t[1]=[q];t[2]=[v];LI.ap[t,12];LI.ap[t,1];cw[t[1],c,m];cw[t[2],c,m];}}
+  ei ?o==17{q:=t[1];v:=t[2];w:=t[3];_cq_@i:=cg[q,c];_cv_@i:=cg[v,c];_cw_@i:=cg[w,c];if ?[_cq_==1]/[_cv_==1]/[_cw_==1]{t[0]=26;t[1]=[q];t[2]=[[v]];t[3]=[w];LI.ap[t,12];LI.ap[t,1];cw[t[1],c,m];cw[t[2][0],c,m];cw[t[3],c,m];}}
+  ei ?o==23{q:=t[1];_cq_@i:=cg[q,c];if ?_cq_==1{t[0]=27;t[1]=[q];cw[t[1],c,m];}}
+  ei ?[o==25]/[o==28]{cw[t[1],c,m];cw[t[2],c,m];}
+  ei ?o==26{cw[t[1],c,m];j@i:=0;k:=ln[t[2]];wl ?j<k{cw[t[2][j],c,m];j=j1+;}cw[t[3],c,m];}
+  ei ?[o==29]/[o==68]{cw[t[1],c,m];cw[t[2],c,m];cw[t[3],c,m];}
+  ei ?[o==13]/[o==35]{j@i:=0;k:=ln[t[1][2]];wl ?j<k{cw[t[1][2][j],c,m];j=j1+;}}
+  ei ?[o==27]/[o==33]/[o==36]/[o==72]/[o==73]/[o==76]{cw[t[1],c,m];}
+  ei ?o==31{cw[t[2],c,m];}
+  ei ?[[o>=80]+[o<=88]]/[o==96]{j@i:=0;k:=ln[t[1]];wl ?j<k{cw[t[1][j],c,m];j=j1+;}}
+ i=i 1 +;
+ }rv a;
+}
+~cy d i@i m@i {if ?m==1{rv [[28,[[2,'_lambda_env_']],[[1,i]],14]];}rv [[2,d]];}
+~cz c d {i@i:=0;wl ?i<ln[c]{?c[i]==d{rv i1+;}i=i1+;}rv 0;}

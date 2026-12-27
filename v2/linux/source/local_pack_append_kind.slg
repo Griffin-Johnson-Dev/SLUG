@@ -1,8 +1,0 @@
->'local_pack.slg':LP
-q:=LP.nc[];
-n:=q[1];
-co[n[0]];
-LP.bc[q,'_extra_'];
-co[n[0]];
-co[ln[n]];
-co[n[26]];

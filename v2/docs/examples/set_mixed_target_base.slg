@@ -1,0 +1,1 @@
+~aa a k v {a[k]:=v;rv 0;}a:=[:];aa[a,'x',7];co[mg[a,'x']];b:=[0];aa[b,0,8];co[b[0]];

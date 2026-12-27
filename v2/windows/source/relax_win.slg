@@ -1,0 +1,92 @@
+##! OPT42 private Linux branch relaxation. Keep emission offsets unchanged until all
+##! code/data fixups are resolved. Only explicitly tagged jf/jp branches relax.
+>'bytebuf.slg':BT
+>'@std/list':LI
++:_rxon_:=0;
++:_rxctx_:=0;
+~st {a:=[[],[],[],[],[],[],[]];_rxctx_=a;_rxon_=1;rv 0;}
+~sp {_rxon_=0;_rxctx_=0;rv 0;}
+##! Register explicitly emitted branch; kind=1 Jcc, 2 JMP.
+~br p@i k@i {
+    ?_rxon_==0{rv 0;}
+    a:=_rxctx_;x:=a[0];y:=a[1];LI.ap[x,p];LI.ap[y,k];rv 0;
+}
+##! Record all resolved PC-relative patch locations, not frame displacements.
+~fx p@i t@i w@i {
+    ?_rxon_==0{rv 0;}
+    a:=_rxctx_;x:=a[2];y:=a[3];z:=a[4];LI.ap[x,p];LI.ap[y,t];LI.ap[z,w];rv 0;
+}
+##! Remove all records from code discarded before immutable data is appended.
+~tr n@i {
+    a:=_rxctx_;_gx_:=a[5];_gy_:=a[6];wl ?ln[_gx_]>0{LI.pp[_gx_];LI.pp[_gy_];}x:=a[0];y:=a[1];i@i:=ln[x];
+    wl ?i>0{p@i:=x[i 1 -];?p<n{bl;}LI.pp[x];LI.pp[y];i=i 1 -;}
+    x=a[2];y=a[3];z:=a[4];i=0;j@i:=0;k@i:=ln[x];
+    wl ?i<k{p@i:=x[i];if ?p<n{if ?i!=j{x[j]=p;y[j]=y[i];z[j]=z[i];}j=j 1 +;}i=i 1 +;}
+    wl ?k>j{LI.pp[x];LI.pp[y];LI.pp[z];k=k 1 -;}rv 0;
+}
+##! Lower bound in a sorted integer list.
+~bs a v@i {l@i:=0;r@i:=ln[a];wl ?l<r{m@i:=l r + 2 //;q@i:=a[m];if ?q<v{l=m 1 +;}ee{r=m;}}rv l;}
+##! A surviving old offset maps after all cuts whose old ends are <= offset.
+~mp a s v@i {i:=bs[a,v 3 -];?i==0{rv v;}d@i:=s[i 1 -];rv v d -;}
+~bd b q@i {
+    _v_@i:=0;_v_=b[q] b[q 1 +] 256 * + b[q 2 +] 65536 * + b[q 3 +] 16777216 * +;
+    if ?_v_>2147483647${_v_=_v_ 4294967296$ -;}rv _v_;
+}
+~fn b y {
+    a:=_rxctx_;sp[];p:=a[0];k:=a[1];r:=a[2];t:=a[3];w:=a[4];
+    c:=[];u:=[];s:=[];n@i:=ln[b];i@i:=0;m@i:=ln[p];d@i:=0;q@i:=0;h@i:=0;v@i:=0;o@i:=0;
+    ##! OPT56: iteratively shorten both forward and backward branches.
+    ##! Each pass only adds cuts; every selected branch remains valid.
+    _round_@i:=0;_again_@i:=1;
+    wl ?_again_==1{
+        _nc_:=[];_nu_:=[];_ns_:=[];d=0;i=0;_oldn_@i:=ln[c];_oldi_@i:=0;
+        wl ?i<m{
+            q=p[i];h=k[i];_sh_@i:=3;?h==1{_sh_=4;}
+            _yes_@i:=0;
+            if ?_oldi_<_oldn_{if ?c[_oldi_]==q{_yes_=1;_oldi_=_oldi_ 1 +;}}
+            if ?_yes_==0{if ?q 4 +<=n{
+                _rel_@i:=0;_rel_=bd[b,q];_start_@i:=q 1 -;?h==1{_start_=_start_ 1 -;}
+                _target_@i:=q 4 + _rel_ +;
+                _delta_@i:=0;_delta_=mp[c,s,_target_] mp[c,s,_start_] 2 + -;
+                if ?_target_>=q 4 +{_delta_=_delta_ _sh_ -;}
+                if ?_delta_ 128 +>=0{?_delta_<=127{_yes_=1;}}
+            }}
+            if ?_yes_==1{d=d _sh_ +;LI.ap[_nc_,q];LI.ap[_nu_,h];LI.ap[_ns_,d];}
+            i=i 1 +;
+        }
+        _again_=0;if ?ln[_nc_]>_oldn_{_again_=1;}c=_nc_;u=_nu_;s=_ns_;_round_=_round_ 1 +;?_round_>=6{_again_=0;}
+    }
+    m=ln[c];?m==0{rv b;}
+    ##! Compact in place (read cursor never trails write cursor).
+    i=0;j@i:=0;l@i:=0;f@i:=n;
+    q=c[0];h=u[0];f=q 1 -;?h==1{f=f 1 -;}
+    wl ?i<n{
+        if ?i==f{
+            v=bd[b,q];v=v q 4 + +;v=mp[c,s,v] j 2 + -;
+            if ?v 128 +<0{er'SLUG B195: Backward displacement overflow.';}?v>127{er'SLUG B196: Forward displacement overflow.';}?v<0{v=v 256 +;}
+            o=235;?h==1{o=b[q 1 -] 16 -;}
+            bw[b,j,o];bw[b,j 1 +,v];j=j 2 +;i=q 4 +;
+            l=l 1 +;f=n;?l<m{q=c[l];h=u[l];f=q 1 -;?h==1{f=f 1 -;}}
+        }ee{
+            if ?i!=j{v=b[i];b[j]=v;}i=i 1 +;j=j 1 +;
+        }
+    }
+    wl ?n>j{LI.pp[b];n=n 1 -;}
+    ##! Apply original fixups in original patch order. The relaxed branch's
+    ##! displacement is already emitted above. This also handles duplicate patches.
+    i=0;m=ln[r];l=ln[c];
+    wl ?i<m{
+        q=r[i];h=w[i];v=t[i];f=bs[c,q];o=0;?f<l{?c[f]==q{o=1;}}
+        if ?o==0{
+            q=mp[c,s,q];v=mp[c,s,v] q h + -;
+            if ?h==4{BT.pt[b,q,v];}
+            ee{if ?v 128 +<0{er'SLUG B190: Short backward overflow.';}?v>127{er'SLUG B191: Short forward overflow.';}?v<0{v=v 256 +;}b[q]=v;}
+        }
+        i=i 1 +;
+    }
+    ##! Import displacements are unresolved at this point. Rebase offsets only.
+    i=0;wl ?i<ln[y]{_imp_:=y[i];_imp_[1]=mp[c,s,_imp_[1]];i=i 1 +;}
+    rv b;
+}
+
+~bw b p@i v@i {b[p]=v;rv b;}

@@ -1,0 +1,1 @@
+~aa i {if ?i==1{rv 1;}ei ?i==2{rv 2;}ei ?i==3{rv 3;}ee{rv 0;}}co[aa[3]];

@@ -1,0 +1,28 @@
+{
+  "version": "2.0.12",
+  "compiler_sha256": "5de362b793de66c21a90a54810856c78a83ed26cfa2dc1681621eb43a1771f92",
+  "extension_tests_passed": 27,
+  "extension_tests_total": 27,
+  "documentation_examples_passed": 51,
+  "documentation_examples_total": 51,
+  "platform": "Linux E494 automated 27/27; Windows R164 compiler and installed DevKit 2.0.12 maintainer smoke passed",
+  "vsix_sha256": "9262f7387ff8b047efd4a27ee70e3c9ae7113b24b584e7b69f4a83b8b1a2ac1c",
+  "final_package_test_pending": false,
+  "runtime_code_entries_identical": false,
+  "final_packaged_source_tests": "27/27 pass including 36 L004 layout variants",
+  "test_log_sha256": "6edacb246c78d8de21bbbc5474072f931d6ee55d9577cd5cc156cc6a1a209899",
+  "windows_compiler_native_qualification": "pass R164",
+  "changed_runtime_files": [
+    "extension/extension.js",
+    "extension/src/diagnostic-location.js"
+  ],
+  "windows_installed_editor_smoke": {
+    "status": "pass",
+    "date": "2026-12-27",
+    "method": "maintainer manual trial; report in conversation",
+    "scope": "Windows 2.0.11 run/debug and other reported editor checks passed; missing square-closer defect repaired in 2.0.12. Maintainer tested 2.0.12 errors and confirmed success.",
+    "maintainer_report": "success, I checked all errors I could make and it functioned excellently",
+    "vsix_sha256": "9262f7387ff8b047efd4a27ee70e3c9ae7113b24b584e7b69f4a83b8b1a2ac1c",
+    "note": "Exact installed VSIX bytes and source ZIP unchanged following smoke; external record supersedes the pre-test verification note inside its README."
+  }
+}

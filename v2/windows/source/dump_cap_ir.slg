@@ -1,8 +1,0 @@
->'n2_parser.slg':PA
->'scope_resolve.slg':SR
->'@std/sys':SY
->'@std/fs':FS
-~walk a {
- i:=0;wl ?i<ln[a]{t:=a[i];co['STMT'];co[t[0]];co[ln[t]];if ?t[0]==1{co['NEW KIND'];co[t[3]];}ei ?t[0]==2{co['EXIST KIND'];co[t[3]];}i=i 1 +;}rv 0;
-}
-a:=SY.av[];s:=FS.ft[a[0]];p:=PA.px[s];p=SR.rs[p];f:=p[0];i:=0;wl ?i<ln[f]{co['FUNCTION'];co[f[i][0]];walk[f[i][2]];i=i 1 +;}

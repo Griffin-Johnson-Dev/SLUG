@@ -1,3 +1,0 @@
->'ir.slg':IR
-~qq q {co['PROBE_K'];co[ln[q]];rv 0;}
-x:=IR.fd['a',[],[[1,2]],0];qq[x[2]];

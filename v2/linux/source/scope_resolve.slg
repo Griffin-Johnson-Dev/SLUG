@@ -10,11 +10,30 @@
 ##! Root/function-scope bindings keep source names; nested block bindings receive
 ##! unique negative internal identities so lexical shadowing cannot alias storage.
 >'@std/list':LI
+>'n2_parser.slg':PA
+##! Extract and remove private provenance; normal IR shape remains unchanged.
+~dv a k@i {
+ ?ln[a]!=k 1 +{rv nn;}q:=a[k];?ty[q]!='list'{rv nn;}?ln[q]!=3{rv nn;}?q[0]!='SLUGSRC'{rv nn;}LI.pp[a];rv q;
+}
+~dr @s q m@s {if ?q!=nn{er PA.jt[q[2],m];}er sx[m,''];rv m;}
 
 ##! C41 cross-bootstrap dynamic-map shims. V1.0.2 uses native m[k] semantics;
 ##! deterministic native bundles rewrite only these bodies to explicit mg/mu intrinsics.
 ~gm m k {x:=mg[m,k];rv x;}
 ~sm m k v {mu[m,k,v];rv 0;}
+##! Private deterministic text symbol index (no public map ABI changes).
+##! Each bucket contains [exact text key, integer slot] entries.
+~hx n@i {a:=[];c@i:=1;if ?n>=64{c=64;}?n>=256{c=128;}?n>=512{c=256;}?n>=1024{c=512;}i@i:=0;wl ?i<c{LI.ap[a,[]];i=i1+;}rv a;}
+~hk k@s c@i {?c==1{rv 0;}h@i:=0;i@i:=0;n@i:=ln[k];wl ?i<n{b@i:=bc[k,i];h=h31*b+;h=h c%;i=i1+;}rv h;}
+~hu a k@s v@i {i@i:=hk[k,ln[a]];b:=a[i];j@i:=0;n@i:=ln[b];wl ?j<n{q:=b[j];if ?q[0]==k{q[1]=v;rv 0;}j=j1+;}LI.ap[b,[k,v]];rv 0;}
+~hg a k@s {i@i:=hk[k,ln[a]];b:=a[i];j@i:=0;n@i:=ln[b];wl ?j<n{q:=b[j];if ?q[0]==k{v@i:=q[1];rv v;}j=j1+;}rv 0 1 -;}
+~hz f {n@i:=ln[f];a:=hx[n];i@i:=0;wl ?i<n{hu[a,f[i][0],i];i=i1+;}rv a;}
+~hm m k@s {a:=m[0];i@i:=hg[a,k];?i<0{rv 0;}v@i:=m[1][i];rv v;}
+~hn m k@s {a:=m[0];i@i:=hg[a,k];?i<0{rv nn;}q:=m[1][i];rv q;}
+~ho m k@s {a:=m[0];i@i:=hg[a,k];?i<0{rv nn;}q:=m[1][i];rv q;}
+~hp m k@s v {a:=m[0];i@i:=hg[a,k];b:=m[1];b[i]=v;rv 0;}
+
+
 
 ##! C50 state = [scope-stack, next-id, binding-type-map, global-map]. Type codes are
 ##! 0 unknown/dynamic, 1 integer/raw numeric, 2 text, 3 list, 4 map, 5 structured error, 6 bool, 7 null, 8 nullable text, 9 f64, 12 bytes.
@@ -23,7 +42,7 @@
 
 ##! C59 static string-key map value-type facts. Records are [binding-id,key,type].
 ##! Root binding identities are text objects; nested identities are negative integers.
-~ki a@i b@i {if ?a<0{if ?b<0{?a==b{rv 1;}rv 0;}rv 0;}if ?a<256{if ?b<0{rv 0;}if ?b<256{?a==b{rv 1;}rv 0;}rv 0;}?b<256{rv 0;}n@i:=ln[a];?n!=ln[b]{rv 0;}i:=0;wl ?i<n{?bc[a,i]!=bc[b,i]{rv 0;}i=i 1 +;}rv 1;}
+~ki a b {if ?a===b{rv 1;}rv 0;}
 ~kt s v k {a:=s[5];i:=ln[a] 1 -;wl ?i>=0{q:=a[i];if ?ki[q[0],v]{if ?ki[q[1],k]{rv q[2];}}i=i 1 -;}rv 0;}
 ~ks s v k y {a:=s[5];i:=ln[a] 1 -;wl ?i>=0{q:=a[i];if ?ki[q[0],v]{if ?ki[q[1],k]{q[2]=y;rv y;}}i=i 1 -;}LI.ap[a,[v,k,y]];rv y;}
 
@@ -36,13 +55,13 @@
 ##! are statically typed.
 ##! OPT103 table-driven kind inference. The pre-resolve and annotated
 ##! post-resolve tables intentionally retain their distinct conservative defaults.
-~wh {?_kindready_==1{rv 0;}_kindpre_=[0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,1,0,2,1,2,6,6,4,0,0,0,1,3,1,7,6,12,0,0,0,0,0,0,2,0,0,1,2,6,6,0,1,8,9,6,1,6,0,9,0,0,1,9,6,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];_kindpost_=[255,1,255,255,255,255,255,1,1,1,1,1,1,1,255,255,1,3,1,0,2,1,2,6,6,4,255,255,255,1,3,1,7,6,12,3,0,1,0,255,0,2,255,255,1,2,6,6,255,1,8,9,6,1,6,255,9,255,255,1,9,6,9,2,255,255,12,3,255,1,6,255,255,1,9,9,7,255,5,6,13,7,7,7,13,1,12,7,1,255,255,255,255,255,255,255];_kindready_=1;rv 0;}
+~wh {?_kindready_==1{rv 0;}_kindpre_=[0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,1,0,2,1,2,6,6,4,0,0,0,1,3,1,7,6,12,0,0,0,0,0,0,2,0,0,1,2,6,6,0,1,8,9,6,1,6,0,9,0,0,1,9,6,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,16,16,0,14,1,3,3];_kindpost_=[255,1,255,255,255,255,255,1,1,1,1,1,1,1,255,255,1,3,1,0,2,1,2,6,6,4,255,255,255,1,3,1,7,6,12,3,0,1,0,255,0,2,255,255,1,2,6,6,255,1,8,9,6,1,6,255,9,255,255,1,9,6,9,2,255,255,12,3,255,1,6,255,255,1,9,9,7,255,5,6,13,7,7,7,13,1,12,7,1,255,255,255,255,255,255,255,1,16,16,0,14,1,3,3];_kindready_=1;rv 0;}
 ~ek e m {
     wh[];_table_:=_kindpre_;a:=[];i@i:=0;n@i:=ln[e];_tn_@i:=ln[_table_];
     wl ?i<n{
         t:=e[i];o@i:=t[0];y@i:=0;
         if ?[o==3]/[o==4]/[o==5]/[o==14]/[o==15]/[o==39]/[o==65]/[o==55]{
-            h@i:=ln[a];?h<2{rv 0;}b@i:=a[h 1 -];c@i:=a[h 2 -];LI.pp[a];LI.pp[a];
+            h@i:=ln[a];?h<2{rv 0;}b@i:=a[h 1 -];c@i:=a[h 2 -];ac[a];
             if ?o==3{if ?c==2{?b==2{y=2;}}ei ?b==2{}ee{if ?c==9{y=9;}ei ?b==9{y=9;}ei ?c==1{?b==1{y=1;}}}}
             ei ?[o==4]/[o==5]{if ?c==9{if ?[b==1]/[b==9]{y=9;}}ei ?c==1{if ?b==9{y=9;}ei ?b==1{y=1;}}}
             ei ?[o==14]/[o==15]{?c==1{?b==1{y=1;}}}
@@ -50,7 +69,11 @@
             ei ?o==65{y=12;}
             ei ?o==55{if ?[c==1]/[c==9]{if ?[b==1]/[b==9]{y=9;}}}
         }
-        ei ?o==6{if ?in[t[1],m]{y=gm[m,t[1]];}}
+        ei ?o==6{y=hm[m,t[1]];}
+        ei ?o==50{y=0;}
+        ei ?o==99{y=t[2][0];}
+        ei ?o==96{y=1;if ?[t[3]==2]/[t[3]==8]/[t[3]==9]{y=7;}ei ?t[3]==3{y=15;}ei ?t[3]==4{y=12;}}
+        ei ?o==36{y=2;?ln[t]>3{if ?t[3]==1{y=12;}ei ?t[3]==8{y=4;}ei ?t[3]==9{y=3;}ee{y=6;}}}
         ee{if ?o>=0{if ?o<_tn_{y=_table_[o];}}}
         LI.ap[a,y];i=i 1 +;
     }?ln[a]!=1{rv 0;}rv a[0];
@@ -77,7 +100,7 @@
             ee{?q<=0{rv nn;}?q==8{rv nn;}au[r,q];}
         }
         ei ?o==35{
-            ?_mode_==1{rv nn;}c:=t[1];q=0;?in[c[1],m]{q=gm[m,c[1]];}z=rm[z,q];
+            ?_mode_==1{rv nn;}c:=t[1];q=hm[m,c[1]];z=rm[z,q];
         }
         ee{
             _paths_:=rl[t];j@i:=0;k@i:=ln[_paths_];wl ?j<k{
@@ -93,10 +116,9 @@
 }
 
 ##! Compute a monotonic fixed point of definite single-result function kinds.
-~km f {
-    m:=[:];i@i:=0;n@i:=ln[f];wl ?i<n{sm[m,f[i][0],0];i=i 1 +;}
-    p:=0;wl ?p<n{c@i:=0;i=0;wl ?i<n{u:=f[i];k:=rk[u[2],m];v:=gm[m,u[0]];if ?v==0{if ?k>0{sm[m,u[0],k];c=1;}}i=i 1 +;}?c==0{bl;}p=p 1 +;}
-    rv m;
+~km f x {
+    a:=[];i@i:=0;n@i:=ln[f];wl ?i<n{LI.ap[a,0];i=i1+;}m:=[x,a];
+    p:=0;wl ?p<n{c@i:=0;i=0;wl ?i<n{u:=f[i];j@i:=hg[x,u[0]];v@i:=a[j];if ?v==0{k:=rk[u[2],m];if ?k>0{a[j]=k;c=1;}}i=i1+;}?c==0{bl;}p=p1+;}rv m;
 }
 
 ##! C60-I2 runtime-kind capability sets. Each dm entry is either nn (a return
@@ -105,12 +127,13 @@
 ~au a k {?![in[k,a]]{LI.ap[a,k];}rv a;}
 ~am a b {i@i:=0;n@i:=ln[b];wl ?i<n{au[a,b[i]];i=i 1 +;}rv a;}
 ~dk a m {rv rj[a,m,1];}
-~dm f m {d:=[:];i@i:=0;n@i:=ln[f];wl ?i<n{u:=f[i];sm[d,u[0],dk[u[2],m]];i=i 1 +;}rv d;}
+~dm f m {a:=[];d:=[m[0],a];i@i:=0;n@i:=ln[f];wl ?i<n{u:=f[i];q:=dk[u[2],m];LI.ap[a,q];i=i1+;}rv d;}
 
 ##! Return a dynamic-call kind set for one exact direct call expression, else nn.
 ~cf s e {
-    ?ln[e]!=1{rv nn;}q:=e[0];o@i:=q[0];
-    if ?o==6{?ln[s]<=7{rv nn;}d:=s[7];?![in[q[1],d]]{rv nn;}a:=gm[d,q[1]];?a==nn{rv nn;}?ln[a]==0{rv nn;}rv a;}
+    if ?ln[e]!=1{_ci_:=0;wl ?_ci_<ln[e]{_cq_:=e[_ci_];if ?ln[_cq_]>2{if ?[[_cq_[0]==3]/[_cq_[0]==4]/[_cq_[0]==5]/[_cq_[0]==14]/[_cq_[0]==15]]+[[ _cq_[1]==16]/[_cq_[2]==16]]{rv [1,16];}}_ci_=_ci_ 1 +;}_last_:=e[ln[e] 1 -];_op_:=_last_[0];?_op_==89{rv [0];}if ?ln[_last_]>2{if ?[_last_[1]==0]/[_last_[2]==0]{if ?[_op_==4]/[_op_==5]/[_op_==14]/[_op_==15]/[_op_==55]{rv [0];}if ?_op_==3{rv [0];}}}rv nn;}q:=e[0];o@i:=q[0];
+    if ?o==6{?ln[s]<=7{rv nn;}d:=s[7];a:=ho[d,q[1]];?a==nn{rv nn;}?ln[a]==0{rv nn;}rv a;}
+    ei ?o==40{rv [0];}ei ?o==50{rv [2,7];}
     ei ?o==2{
         if ?ln[s]>9{p:=s[9];if ?in[q[1],p]{rv [gm[p,q[1]]];}}
         ?ln[s]<=8{rv nn;}d:=s[8];?![in[q[1],d]]{rv nn;}a:=gm[d,q[1]];?a==nn{rv nn;}?ln[a]==0{rv nn;}
@@ -122,8 +145,9 @@
     ei ?o==19{?ln[q]>4{if ?q[3]==11{rv q[4];}ei ?q[3]==12{rv [0];}ei ?q[3]==13{rv [0];}}}
     ei ?o==28{?ln[q]>4{if ?q[3]==11{rv q[4];}ei ?q[3]==12{rv [0];}ei ?q[3]==13{rv [0];}}}
     ei ?o==26{?ln[q]>4{?q[3]==11{rv q[4];}}}
+    ei ?o==27{?ln[q]>4{?[q[4]==11]/[q[4]==17]{rv [0];}}}
     ei ?o==38{?ln[q]>4{?q[3]==11{rv q[4];}}rv [0];}
-    ei ?o==43{?ln[q]>6{?q[4]==11{rv q[6];}}}
+    ei ?o==43{?ln[q]>6{? [q[4]==11]/[q[4]==12]{rv q[6];}}}
     rv nn;
 }
 
@@ -149,7 +173,7 @@
 ##! parameter-map placeholder so s[10] is uniform with function states.
 ~cm s {
     n@i:=ln[s];if ?n==9{LI.ap[s,[:]];LI.ap[s,[:]];}ei ?n==10{LI.ap[s,[:]];}
-    ?ln[s]<11{er'C60-I6 collection capability state missing';}rv s[10];
+    ?ln[s]<11{er'SLUG S158: Collection capability state missing. If your source is valid, report this compiler defect with a minimal reproducible program.';}rv s[10];
 }
 ~ca s v a {m:=cm[s];sm[m,v,a];rv a;}
 
@@ -246,12 +270,12 @@
 ~va s e a {
     y:=et[s,e];if ?y>0{au[a,y];rv y;}
     q:=cf[s,e];if ?q==nn{if ?ln[e]==1{q=zq[s,e[0]];}}
-    ?q==nn{er'C60-I6 tagged list mutation requires a kind-carrying value';}am[a,q];rv 11;
+    ?q==nn{er'SLUG S159: Tagged list mutation requires a kind-carrying value.';}am[a,q];rv 11;
 }
 
 ##! C60-I7 tagged-map value capability state. s[11] is pay-for-use and is
 ##! created only after the I6 list capability slot s[10] exists.
-~zm s {cm[s];?ln[s]==11{LI.ap[s,[:]];}?ln[s]<12{er'C60-I7 map capability state missing';}rv s[11];}
+~zm s {cm[s];?ln[s]==11{LI.ap[s,[:]];}?ln[s]<12{er'SLUG S160: Map capability state missing. If your source is valid, report this compiler defect with a minimal reproducible program.';}rv s[11];}
 ~za s v a {m:=zm[s];sm[m,v,a];rv a;}
 ##! Conservative value-kind set for a tagged map expression/local.
 ~ze s e {
@@ -259,8 +283,8 @@
     if ?o==25{?ln[q]>4{?q[4]==1{rv q[3];}}rv nn;}
     ei ?o==2{m:=zm[s];?in[q[1],m]{rv gm[m,q[1]];}rv nn;}
     ei ?o==64{m:=zm[s];?in[q[1],m]{rv gm[m,q[1]];}rv nn;}
-    ei ?o==26{?ln[q]>4{?q[3]==11{rv q[4];}}}
-    ei ?o==38{?ln[q]>4{?q[3]==11{rv q[4];}}}
+    ##! An indexed value may itself be a map, but its internal value kinds are unknown.
+    ei ?[o==26]/[o==38]{rv nn;}
     rv nn;
 }
 ##! Classify one resolved simple operand used as a compact map-literal value.
@@ -302,19 +326,20 @@
 ~ig t d l w {
     o@i:=t[0];
     if ?o==1{rv 1;}
-    ei ?o==6{?![in[t[1],d]]{rv 0;}a:=gm[d,t[1]];?a==nn{rv 0;}?ln[a]!=1{rv 0;}?a[0]<=0{rv 0;}rv a[0];}
+    ei ?o==6{a:=ho[d,t[1]];?a==nn{rv 0;}?ln[a]!=1{rv 0;}?a[0]<=0{rv 0;}rv a[0];}
     ei ?o==2{?![in[t[1],l]]{rv 0;}a:=gm[l,t[1]];?a==nn{rv 0;}?ln[a]!=1{rv 0;}?a[0]<=0{rv 0;}?w==1{t[0]=64;}rv a[0];}
     ei ?o==64{?![in[t[1],l]]{rv 0;}a:=gm[l,t[1]];?a==nn{rv 0;}?ln[a]!=1{rv 0;}?a[0]<=0{rv 0;}rv a[0];}
     ei ?o==17{rv 3;}ei ?o==20{rv 2;}ei ?o==25{rv 4;}ei ?o==30{rv 3;}ei ?o==32{rv 7;}
     ei ?[o==34]/[o==66]{rv 12;}ei ?o==67{rv 3;}ei ?o==44{rv 1;}ei ?o==46{rv 6;}ei ?o==49{rv 1;}ei ?o==51{rv 9;}
-    ei ?o==53{rv 1;}ei ?o==56{rv 9;}ei ?o==59{rv 1;}ei ?o==60{rv 9;}ei ?o==61{rv 6;}ei ?o==62{rv 9;}
+    ei ?o==96{if ?[t[3]==2]/[t[3]==8]/[t[3]==9]{rv 7;}ei ?t[3]==3{rv 15;}ei ?t[3]==4{rv 12;}rv 1;}ei ?o==53{rv 1;}ei ?o==56{rv 9;}ei ?o==59{rv 1;}ei ?o==60{rv 9;}ei ?o==61{rv 6;}ei ?o==62{rv 9;}ei ?[o==97]/[o==98]{rv 16;}ei ?o==99{rv t[2][0];}ei ?o==100{rv 14;}ei ?o==101{rv 1;}ei ?[o==102]/[o==103]{rv 3;}
     rv 0;
 }
 
 ~ie e d l w {
     n@i:=ln[e];?n==0{rv nn;}
     if ?n==1{t:=e[0];o@i:=t[0];
-        if ?o==6{?![in[t[1],d]]{rv nn;}a:=gm[d,t[1]];?a==nn{rv nn;}?ln[a]==0{rv nn;}rv a;}
+        if ?o==6{a:=ho[d,t[1]];?a==nn{rv nn;}?ln[a]==0{rv nn;}rv a;}
+        ei ?o==40{rv [0];}ei ?o==50{rv [2,7];}
         ei ?o==2{?![in[t[1],l]]{rv nn;}a:=gm[l,t[1]];?a==nn{rv nn;}?ln[a]==0{rv nn;}?w==1{t[0]=64;}rv a;}
         ei ?o==64{?![in[t[1],l]]{rv nn;}a:=gm[l,t[1]];?a==nn{rv nn;}?ln[a]==0{rv nn;}rv a;}
         ei ?o==19{
@@ -340,25 +365,27 @@
                 ##! [0] and mixed tracked capability sets still carry a real R10
                 ##! runtime kind.  Preserve that lane and let generic index dispatch
                 ##! decide the actual indexable type at runtime, matching V1 values.
-                if ?w==1{LI.ap[t,13];}rv [0];
+                if ?w==1{_keys_:=ie[t[2],d,l,1];_keyk_:=11;if ?_keys_!=nn{if ?ln[_keys_]==1{?_keys_[0]>0{_keyk_=_keys_[0];}}}LI.ap[t,13];LI.ap[t,_keyk_];}rv [0];
             }
         }
         ei ?o==38{rv [0];}
+        ei ?o==27{?ln[t]>4{?[t[4]==11]/[t[4]==17]{rv [0];}}}
         k:=ig[t,d,l,w];?k>0{rv [k];}rv nn;
     }
     a:=[];i:=0;wl ?i<n{t:=e[i];o@i:=t[0];k:=0;_op_:=0;
         if ?o==3{_op_=1;h:=ln[a];?h<2{rv nn;}b:=a[h 1 -];LI.pp[a];h=ln[a];c:=a[h 1 -];LI.pp[a];if ?c==2{?b==2{k=2;}}ei ?c==12{?b==12{k=12;}}ei ?c==9{if ?[b==1]/[b==9]/[b==0]{k=9;}}ei ?b==9{if ?[c==1]/[c==0]{k=9;}}ei ?c==1{?b==1{k=1;}}}
         ei ?o==4{_op_=1;h:=ln[a];?h<2{rv nn;}b:=a[h 1 -];LI.pp[a];h=ln[a];c:=a[h 1 -];LI.pp[a];if ?c==9{k=9;}ei ?b==9{k=9;}ei ?c==1{?b==1{k=1;}}}
         ei ?o==5{_op_=1;h:=ln[a];?h<2{rv nn;}b:=a[h 1 -];LI.pp[a];h=ln[a];c:=a[h 1 -];LI.pp[a];if ?c==9{k=9;}ei ?b==9{k=9;}ei ?c==1{?b==1{k=1;}}}
-        ei ?o==14{_op_=1;h:=ln[a];?h<2{rv nn;}LI.pp[a];LI.pp[a];k=1;}
-        ei ?o==15{_op_=1;h:=ln[a];?h<2{rv nn;}LI.pp[a];LI.pp[a];k=1;}
-        ei ?o==55{_op_=1;h:=ln[a];?h<2{rv nn;}LI.pp[a];LI.pp[a];k=9;}
-        ei ?o==39{_op_=1;h:=ln[a];?h<2{rv nn;}LI.pp[a];LI.pp[a];k=2;}
-        ei ?o==65{_op_=1;h:=ln[a];?h<2{rv nn;}LI.pp[a];LI.pp[a];k=12;}
+        ei ?o==14{_op_=1;h:=ln[a];?h<2{rv nn;}ac[a];k=1;}
+        ei ?o==15{_op_=1;h:=ln[a];?h<2{rv nn;}ac[a];k=1;}
+        ei ?o==55{_op_=1;h:=ln[a];?h<2{rv nn;}ac[a];k=9;}
+        ei ?o==39{_op_=1;h:=ln[a];?h<2{rv nn;}ac[a];k=2;}
+        ei ?o==65{_op_=1;h:=ln[a];?h<2{rv nn;}ac[a];k=12;}
+        ei ?o==89{_op_=1;h:=ln[a];?h<2{rv nn;}ac[a];k=0;}
         if ?_op_==0{k=ig[t,d,l,w];}
         LI.ap[a,k];i=i 1 +;
     }
-    ?ln[a]!=1{rv nn;}?a[0]<=0{rv nn;}rv [a[0]];
+    ?ln[a]!=1{rv nn;}if ?a[0]<=0{_last_:=e[ln[e] 1 -];_op_:=_last_[0];?_op_==89{rv [0];}if ?ln[_last_]>2{if ?[_last_[1]==0]/[_last_[2]==0]{if ?[_op_==4]/[_op_==5]/[_op_==14]/[_op_==15]/[_op_==55]{rv [0];}if ?_op_==3{rv [0];}}}rv nn;}rv [a[0]];
 }
 ~is a d l r {
     i:=0;n@i:=ln[a];wl ?i<n{t:=a[i];o@i:=t[0];
@@ -377,7 +404,7 @@
     }rv 1;
 }
 ~ix f d {
-    p:=0;n@i:=ln[f];wl ?p<n{c@i:=0;i@i:=0;wl ?i<n{u:=f[i];l:=[:];r:=[];z:=is[u[2],d,l,r];if ?z==1{if ?ln[r]>0{v:=gm[d,u[0]];if ?v==nn{sm[d,u[0],r];c=1;}ee{h:=ln[v];am[v,r];?ln[v]>h{c=1;}}}}i=i 1 +;}?c==0{bl;}p=p 1 +;}rv d;
+    p:=0;n@i:=ln[f];wl ?p<n{c@i:=0;i@i:=0;wl ?i<n{u:=f[i];l:=[:];r:=[];z:=is[u[2],d,l,r];if ?z==1{if ?ln[r]>0{v:=ho[d,u[0]];if ?v==nn{hp[d,u[0],r];c=1;}ee{h:=ln[v];am[v,r];?ln[v]>h{c=1;}}}}i=i 1 +;}?c==0{bl;}p=p 1 +;}rv d;
 }
 
 ##! Once the fixed point is known, retrofit only the previously-conservative local
@@ -391,6 +418,9 @@
         if ?o==1{_ik_:=0;?ln[t]>3{_ik_=t[3];}q:=nn;if ?_ik_>0{if ?_ik_!=11{q=[_ik_];}ee{q=ie[t[2],d,l,1];}}ee{q=ie[t[2],d,l,1];if ?q==nn{q=io[t[2],d,l];}if ?q!=nn{t[3]=11;}}if ?q==nn{q=io[t[2],d,l];if ?q!=nn{t[3]=11;}}iu[l,t[1],q];}
         ei ?o==2{_ik_:=0;?ln[t]>3{_ik_=t[3];}q:=nn;if ?_ik_>0{if ?_ik_!=11{q=[_ik_];}ee{q=ie[t[2],d,l,1];}}ee{q=ie[t[2],d,l,1];if ?q==nn{q=io[t[2],d,l];}if ?q!=nn{t[3]=11;}}if ?q==nn{q=io[t[2],d,l];if ?q!=nn{t[3]=11;}}iu[l,t[1],q];}
         ei ?o==19{_ik_:=0;?ln[t]>3{_ik_=t[3];}q:=nn;if ?_ik_>0{if ?_ik_!=11{q=[_ik_];}ee{q=ie[t[2],d,l,1];}}ee{q=ie[t[2],d,l,1];if ?q==nn{q=io[t[2],d,l];}if ?q!=nn{t[3]=11;}}if ?q==nn{q=io[t[2],d,l];if ?q!=nn{t[3]=11;}}iu[l,t[1],q];}
+        ei ?o==34{_it_:=0;_in_:=ln[t[2]];q:=ie[t[4],d,l,1];if ?ln[t]>5{?t[5]>0{q=[t[5]];}}if ?q==nn{q=[0];}
+            wl ?_it_<_in_{_target_:=t[2][_it_];if ?_target_[0]==2{_tk_:=t[3][_it_];if ?_tk_>0{iu[l,_target_[1],[_tk_]];}ee{iu[l,_target_[1],q];}}_it_=_it_ 1 +;}
+        }
         ei ?o==12{if ?ln[t[1]]==1{_ik_:=t[2];if ?_ik_==0{q:=ie[t[1][0],d,l,1];?q!=nn{t[2]=11;}}ei ?_ik_==11{ie[t[1][0],d,l,1];}}}
         ei ?o==4{ia[t[2],d,l];ia[t[3],d,l];}
         ei ?o==5{ia[t[2],d,l];}
@@ -407,18 +437,18 @@
 ##! Validate every possible runtime source kind for one consumer target.
 ##! t: 1=@i, 2=@s, 6=@b, 9=@f, 30=console output.
 ##! C60-I9 stable scalar map-key capability: i/text/bool/null/f64/bytes only.
-~kw k {if ?[k==1]/[k==2]/[k==6]/[k==7]/[k==9]/[k==12]{rv 1;}rv 0;}
+~kw k {if ?[k==1]/[k==2]/[k==6]/[k==7]/[k==9]/[k==12]/[k==16]{rv 1;}rv 0;}
 ~kx a {i@i:=0;n@i:=ln[a];wl ?i<n{k:=a[i];if ?k>0{?kw[k]==0{rv 0;}}i=i 1 +;}rv 1;}
-~ky s e {k:=et[s,e];if ?k<=0{rv 11;}rv k;}
+~ky s e {k:=et[s,e];if ?k<=0{cf[s,e];rv 11;}rv k;}
 
 ~vc a t {
     i@i:=0;n@i:=ln[a];wl ?i<n{k:=a[i];z@i:=0;
         if ?k<=0{z=1;}
-        ei ?t==1{if ?[k==1]/[k==2]/[k==6]/[k==9]{z=1;}}
-        ei ?t==2{if ?[k==1]/[k==2]/[k==6]/[k==7]/[k==9]{z=1;}}
-        ei ?t==6{if ?[k==1]/[k==2]/[k==3]/[k==4]/[k==5]/[k==6]/[k==7]/[k==9]/[k==12]{z=1;}}
-        ei ?t==9{if ?[k==1]/[k==2]/[k==6]/[k==9]{z=1;}}
-        ei ?t==30{if ?[k==1]/[k==2]/[k==5]/[k==6]/[k==7]/[k==9]{z=1;}}
+        ei ?t==1{if ?[k==1]/[k==2]/[k==6]/[k==9]/[k==16]{z=1;}}
+        ei ?t==2{if ?[k==1]/[k==2]/[k==3]/[k==4]/[k==5]/[k==6]/[k==7]/[k==9]/[k==12]/[k==16]{z=1;}}
+        ei ?t==6{if ?[k==1]/[k==2]/[k==3]/[k==4]/[k==5]/[k==6]/[k==7]/[k==9]/[k==12]/[k==16]{z=1;}}
+        ei ?t==9{if ?[k==1]/[k==2]/[k==6]/[k==9]/[k==16]{z=1;}}
+        ei ?t==30{if ?[k==1]/[k==2]/[k==3]/[k==4]/[k==5]/[k==6]/[k==7]/[k==9]/[k==12]/[k==16]{z=1;}}
         ?z==0{rv 0;}i=i 1 +;
     }rv 1;
 }
@@ -427,7 +457,7 @@
 ##! Each parameter starts unseen (-1). Any unknown or conflicting visible argument
 ##! collapses that parameter to 0; only unanimous known call-site kinds survive.
 ~qu c m p {
-    a:=c[2];n:=c[1];j@i:=0;k@i:=0;if ?in[n,p]{v:=gm[p,n];k=ln[a];?k>ln[v]{k=ln[v];}wl ?j<k{y:=ek[a[j],m];x:=v[j];if ?x<0{v[j]=y;}ei ?x==0{}ei ?y==0{v[j]=0;}ei ?x!=y{v[j]=0;}j=j 1 +;}}
+    a:=c[2];n:=c[1];j@i:=0;k@i:=0;v:=hn[p,n];if ?v!=nn{k=ln[a];?k>ln[v]{k=ln[v];}wl ?j<k{y:=ek[a[j],m];x:=v[j];if ?x<0{v[j]=y;}ei ?x==0{}ei ?y==0{v[j]=0;}ei ?x!=y{v[j]=0;}j=j 1 +;}}
     j=0;k=ln[a];wl ?j<k{qe[a[j],m,p];j=j 1 +;}rv 0;
 }
 
@@ -445,20 +475,20 @@
 ##! even when call-site inference is dynamic. Variadic tails are always fresh lists.
 ~kc c {
     ?c==nn{rv 0;}?ln[c]==0{rv 0;}x:=bc[c,0];
-    if ?[x==105]/[x==117]{rv 1;}ei ?x==102{rv 9;}ei ?x==115{rv 2;}ei ?x==98{rv 6;}rv 0;
+    if ?x==105{rv 1;}ei ?x==117{rv 16;}ei ?x==102{rv 9;}ei ?x==115{rv 2;}ei ?x==98{rv 6;}rv 0;
 }
 ~kh h {
     m:=[:];i@i:=0;n@i:=ln[h];wl ?i<n{q:=h[i];v:=[];c:=q[5];j@i:=0;k@i:=ln[c];wl ?j<k{LI.ap[v,kc[c[j]]];j=j 1 +;}if ?q[4]==1{?ln[v]>0{v[ln[v] 1 -]=3;}}sm[m,q[0],v];i=i 1 +;}rv m;
 }
 ~ko p f c {
-    i@i:=0;n@i:=ln[f];wl ?i<n{u:=f[i];if ?in[u[0],c]{v:=gm[p,u[0]];w:=gm[c,u[0]];j@i:=0;k@i:=ln[v];?ln[w]<k{k=ln[w];}wl ?j<k{?w[j]>0{v[j]=w[j];}j=j 1 +;}i=i 1 +;}ee{i=i 1 +;}}rv p;
+    i@i:=0;n@i:=ln[f];wl ?i<n{u:=f[i];if ?in[u[0],c]{v:=hn[p,u[0]];w:=gm[c,u[0]];j@i:=0;k@i:=ln[v];?ln[w]<k{k=ln[w];}wl ?j<k{?w[j]>0{v[j]=w[j];}j=j 1 +;}i=i 1 +;}ee{i=i 1 +;}}rv p;
 }
 
 ##! Infer whole-program fixed-parameter kinds from all statically visible calls.
 ~pm f a d m c {
-    p:=[:];i@i:=0;n@i:=ln[f];wl ?i<n{u:=f[i];v:=[];j@i:=0;k:=ln[u[1]];wl ?j<k{LI.ap[v,0 1 -];j=j 1 +;}sm[p,u[0],v];i=i 1 +;}
+    _rows_:=[];p:=[m[0],_rows_];i@i:=0;n@i:=ln[f];wl ?i<n{u:=f[i];v:=[];j@i:=0;k:=ln[u[1]];wl ?j<k{LI.ap[v,0 1 -];j=j 1 +;}LI.ap[_rows_,v];i=i 1 +;}
     i=0;wl ?i<n{qs[f[i][2],m,p];i=i 1 +;}qs[a,m,p];i=0;n=ln[d];wl ?i<n{qe[d[i][1],m,p];i=i 1 +;}
-    i=0;n=ln[f];wl ?i<n{v:=gm[p,f[i][0]];j@i:=0;k:=ln[v];wl ?j<k{?v[j]<0{v[j]=0;}j=j 1 +;}i=i 1 +;}ko[p,f,c];rv p;
+    i=0;n=ln[f];wl ?i<n{v:=hn[p,f[i][0]];j@i:=0;k:=ln[v];wl ?j<k{?v[j]<0{v[j]=0;}j=j 1 +;}i=i 1 +;}ko[p,f,c];rv p;
 }
 
 
@@ -468,20 +498,34 @@
 ~ja q c {
     r:=[];i@i:=0;n@i:=ln[q];wl ?i<n{k:=q[i];if ?k>0{au[r,k];}ei ?k==0{rv nn;}ee{x:=0 k - 1 -;?x>=ln[c]{rv nn;}_ji_:=ju[x];a:=c[_ji_];?a==nn{rv nn;}am[r,a];}i=i 1 +;}rv r;
 }
+##! Mark a callee dirty only when its incoming parameter facts change.
+~fm c n {c[0]=1;if ?ln[c]>2{m:=c[2];q:=c[1];j@i:=hg[m,n];q[j]=1;}rv 0;}
 ~jb p n j a c {
-    ?![in[n,p]]{rv 0;}v:=gm[p,n];?j>=ln[v]{rv 0;}x:=v[j];?x==nn{rv 0;}
-    if ?a==nn{v[j]=nn;c[0]=1;rv 0;}h:=ln[x];am[x,a];?ln[x]>h{c[0]=1;}rv 0;
+    v:=hn[p,n];?v==nn{rv 0;}?j>=ln[v]{rv 0;}x:=v[j];?x==nn{rv 0;}
+    if ?a==nn{v[j]=nn;fm[c,n];rv 0;}h:=ln[x];am[x,a];?ln[x]>h{fm[c,n];}rv 0;
 }
 ~jc c n p h {
-    ?ln[c]<=3{rv 0;}f:=c[1];?![in[f,p]]{rv 0;}a:=c[3];q:=[];if ?n!=nn{q=gm[p,n];}i@i:=0;k@i:=ln[a];wl ?i<k{x:=ja[a[i],q];jb[p,f,i,x,h];i=i 1 +;}rv 0;
+    ?ln[c]<=3{rv 0;}f:=c[1];_target_:=hn[p,f];?_target_==nn{rv 0;}a:=c[3];q:=[];if ?n!=nn{q=hn[p,n];}i@i:=0;k@i:=ln[a];wl ?i<k{x:=ja[a[i],q];jb[p,f,i,x,h];i=i 1 +;}rv 0;
 }
 ~jd e n p h {rv wa[e,[3,n,p,h]];}
 ~jn d n p h {rv wb[d,[3,n,p,h]];}
 ~je a n p h {rv wc[a,[3,n,p,h]];}
-~jf f a d k {
-    p:=[:];i@i:=0;n@i:=ln[f];wl ?i<n{u:=f[i];v:=[];j@i:=0;z:=ln[u[1]];wl ?j<z{LI.ap[v,[]];j=j 1 +;}sm[p,u[0],v];i=i 1 +;}
-    c:=[1];wl ?c[0]>0{c[0]=0;i=0;n=ln[f];wl ?i<n{je[f[i][2],f[i][0],p,c];i=i 1 +;}je[a,nn,p,c];i=0;n=ln[d];wl ?i<n{jd[d[i][1],nn,p,c];i=i 1 +;}}
-    i=0;n=ln[f];wl ?i<n{u:=f[i];if ?in[u[0],k]{v:=gm[p,u[0]];w:=gm[k,u[0]];j@i:=0;z:=ln[v];?ln[w]<z{z=ln[w];}wl ?j<z{if ?w[j]>0{v[j]=[w[j]];}j=j 1 +;}}i=i 1 +;}rv p;
+~jf f a d k _sym_ {
+    _rows_:=[];p:=[_sym_,_rows_];i@i:=0;n@i:=ln[f];wl ?i<n{u:=f[i];v:=[];j@i:=0;z:=ln[u[1]];wl ?j<z{LI.ap[v,[]];j=j 1 +;}LI.ap[_rows_,v];i=i 1 +;}
+    ##! Sparse fixed point: retain original function order and propagation
+    ##! order. A body only depends on its own incoming facts; unchanged
+    ##! inputs yield the same already-applied contributions. Root/global
+    ##! contributions have no caller parameter facts and need one visit.
+    c:=[1];_flags_:=[];if ?n>=64{_unique_@i:=1;i=0;wl ?i<n{_name_:=f[i][0];if ?hg[_sym_,_name_]!=i{_unique_=0;}LI.ap[_flags_,1];i=i1+;}?_unique_==1{c=[1,_flags_,_sym_];}}
+    _first_@i:=1;wl ?c[0]>0{
+      c[0]=0;i=0;n=ln[f];wl ?i<n{
+        if ?ln[c]>2{_flags_=c[1];if ?_flags_[i]==1{_flags_[i]=0;je[f[i][2],f[i][0],p,c];}}
+        ee{je[f[i][2],f[i][0],p,c];}i=i1+;
+      }
+      if ?[ln[c]==1]/[_first_==1]{je[a,nn,p,c];i=0;n=ln[d];wl ?i<n{jd[d[i][1],nn,p,c];i=i1+;}}
+      _first_=0;
+    }
+    i=0;n=ln[f];wl ?i<n{u:=f[i];if ?in[u[0],k]{v:=hn[p,u[0]];w:=gm[k,u[0]];j@i:=0;z:=ln[v];?ln[w]<z{z=ln[w];}wl ?j<z{if ?w[j]>0{v[j]=[w[j]];}j=j 1 +;}}i=i 1 +;}rv p;
 }
 
 ##! Resolve dependency markers in one annotation against the caller's final parameter sets.
@@ -506,30 +550,32 @@
 ~jj e d l p {
     i:=0;n@i:=ln[e];wl ?i<n{t:=e[i];o@i:=t[0];
         if ?o==6{j@i:=0;k:=ln[t[2]];wl ?j<k{jj[t[2][j],d,l,p];j=j 1 +;}jh[t,d,l,p];}
-        ei ?o==27{jj[t[2],d,l,p];jj[t[3],d,l,p];?ln[t]>5{jj[t[5],d,l,p];}}ei ?o==28{jj[t[1],d,l,p];jj[t[2],d,l,p];}
-        ei ?o==30{j@i:=0;k:=ln[t[1]];wl ?j<k{jj[t[1][j],d,l,p];j=j 1 +;}}
+        ei ?o==27{jj[t[2],d,l,p];jj[t[3],d,l,p];?ln[t]>5{jj[t[5],d,l,p];}}ei ?[o==28]/[o==102]{jj[t[1],d,l,p];jj[t[2],d,l,p];}
+        ei ?[o==30]/[o==96]{j@i:=0;k:=ln[t[1]];wl ?j<k{jj[t[1][j],d,l,p];j=j 1 +;}}
         ei ?o==31{jj[t[1],d,l,p];}ei ?o==33{jj[t[1],d,l,p];jj[t[2],d,l,p];}
         ei ?[o==34]/[o==36]/[o==72]/[o==73]{jj[t[1],d,l,p];}ei ?o==37{jj[t[2],d,l,p];}
         ei ?o==38{jj[t[1],d,l,p];jj[t[2],d,l,p];
             if ?ln[t]>5{if ?t[5]==11{_ke_:=t[2];if ?ln[_ke_]==1{_kt_:=_ke_[0];if ?_kt_[0]==2{_kt_[0]=64;_ke_[0]=_kt_;t[2]=_ke_;}}}}
         }
-        ei ?o==41{jj[t[1],d,l,p];if ?t[2]==11{q:=ie[t[1],d,l,1];?q==nn{er'C60-I5 unresolved dynamic @s parameter';}?vc[q,2]==0{er'C60-I5 dynamic @s parameter may receive non-scalar value';}}}
+        ei ?o==41{jj[t[1],d,l,p];if ?t[2]==11{q:=ie[t[1],d,l,1];?q==nn{er'SLUG S154: Unresolved dynamic @s parameter.';}?vc[q,2]==0{er'SLUG S148: Dynamic @s parameter may receive non-scalar value.';}}}
         ei ?o==42{jj[t[4],d,l,p];}
         ei ?o==43{jj[t[1],d,l,p];jj[t[2],d,l,p];jj[t[3],d,l,p];}
         ei ?[o==45]/[o==47]/[o==49]{jj[t[1],d,l,p];}ei ?o==50{?ln[t[1]]>0{jj[t[1],d,l,p];}}
         ei ?[[o>=51]+[o<=54]]/[o==56]{jj[t[1],d,l,p];}
-        ei ?o==57{jj[t[1],d,l,p];jj[t[2],d,l,p];if ?t[4]==11{q:=ie[t[2],d,l,1];?q==nn{er'C60-I5 unresolved dynamic descriptor parameter';}?vc[q,t[3]]==0{er'C60-I5 dynamic descriptor parameter is not convertible';}}}
-        ei ?o==59{jj[t[1],d,l,p];if ?t[2]==11{q:=ie[t[1],d,l,1];?q==nn{er'C60-I5 unresolved dynamic @i parameter';}?vc[q,1]==0{er'C60-I5 dynamic @i parameter is not convertible';}}}
-        ei ?o==60{jj[t[1],d,l,p];if ?t[2]==11{q:=ie[t[1],d,l,1];?q==nn{er'C60-I5 unresolved dynamic @f parameter';}?vc[q,9]==0{er'C60-I5 dynamic @f parameter is not convertible';}}}
-        ei ?o==61{jj[t[1],d,l,p];if ?t[2]==11{q:=ie[t[1],d,l,1];?q==nn{er'C60-I5 unresolved dynamic @b parameter';}?vc[q,6]==0{er'C60-I5 dynamic @b parameter is unsupported';}}}
-        ei ?o==63{jj[t[1],d,l,p];q:=ie[t[1],d,l,1];?q==nn{_ok_:=0;?ln[t[1]]==1{_tc_:=t[1][0];?_tc_[0]==6{_ok_=1;}}?_ok_==0{er'C60-I5 unresolved runtime ty parameter';}}}
+        ei ?o==57{jj[t[1],d,l,p];jj[t[2],d,l,p];if ?t[4]==11{q:=ie[t[2],d,l,1];?q==nn{er'SLUG S156: Unresolved dynamic descriptor parameter.';}?vc[q,t[3]]==0{er'SLUG S150: Dynamic descriptor parameter is not convertible.';}}}
+        ei ?o==103{jj[t[1],d,l,p];jj[t[2],d,l,p];jj[t[3],d,l,p];}
+        ei ?[o==98]/[o==99]/[o==101]{jj[t[1],d,l,p];}
+        ei ?o==59{jj[t[1],d,l,p];if ?t[2]==11{q:=ie[t[1],d,l,1];?q==nn{er'SLUG S153: Unresolved dynamic @i parameter.';}?vc[q,1]==0{er'SLUG S147: Dynamic @i parameter is not convertible.';}}}
+        ei ?o==60{jj[t[1],d,l,p];if ?t[2]==11{q:=ie[t[1],d,l,1];?q==nn{er'SLUG S152: Unresolved dynamic @f parameter.';}?vc[q,9]==0{er'SLUG S146: Dynamic @f parameter is not convertible.';}}}
+        ei ?o==61{jj[t[1],d,l,p];if ?t[2]==11{q:=ie[t[1],d,l,1];?q==nn{er'SLUG S151: Unresolved dynamic @b parameter.';}?vc[q,6]==0{er'SLUG S145: Dynamic @b parameter is unsupported.';}}}
+        ei ?o==63{jj[t[1],d,l,p];q:=ie[t[1],d,l,1];?q==nn{_ok_:=0;?ln[t[1]]==1{_tc_:=t[1][0];?_tc_[0]==6{_ok_=1;}}?_ok_==0{er'SLUG S157: Unresolved runtime ty parameter.';}}}
         i=i 1 +;}rv e;
 }
 
 ##! Post-resolve one function with its final parameter set: seed I3's local map,
 ##! retrofit assignments/returns, then dynamic consumers and forwarded calls.
 ~jk u d p {
-    l:=[:];a:=gm[p,u[0]];j@i:=0;n:=ln[u[1]];
+    l:=[:];a:=hn[p,u[0]];j@i:=0;n:=ln[u[1]];
     wl ?j<n{q:=a[j];if ?q==nn{sm[l,u[1][j],[0]];}ei ?ln[q]>0{sm[l,u[1][j],q];}ee{sm[l,u[1][j],[0]];}_fm_:= '_formal_' @s|u[1][j]| +;sm[l,_fm_,1];j=j 1 +;}
     ia[u[2],d,l];jl[u[2],d,l,a];rv u;
 }
@@ -564,7 +610,7 @@
         ei ?o==12{j@i:=0;k:=ln[t[1]];wl ?j<k{jj[t[1][j],d,l,p];j=j 1 +;}}
         ei ?o==13{c:=t[1];j@i:=0;k:=ln[c[2]];wl ?j<k{jj[c[2][j],d,l,p];j=j 1 +;}jh[c,d,l,p];}
         ei ?o==20{jj[t[2],d,l,p];jl[t[3],d,l,p];}ei ?o==21{jj[t[1],d,l,p];jl[t[2],d,l,p];}
-        ei ?o==22{jj[t[2],d,l,p];jj[t[3],d,l,p];jl[t[4],d,l,p];}
+        ei ?o==22{ah[d,l,p,t];jl[t[4],d,l,p];}
         ei ?o==25{jj[t[1],d,l,p];jj[t[2],d,l,p];
             ##! C63 late append-value retrofit. Early list-capability analysis may mark a
             ##! subsequently-static local value as runtime kind 11. Re-query after the
@@ -572,21 +618,24 @@
             if ?ln[t]>4{_avk_:=t[4];if ?_avk_<=0{_avk_=11;}if ?_avk_==11{_avc_:=ie[t[2],d,l,1];if ?_avc_!=nn{?ln[_avc_]==1{?_avc_[0]>0{t[4]=_avc_[0];}}}}}
         }
         ei ?o==26{jj[t[1],d,l,p];j@i:=0;k:=ln[t[2]];wl ?j<k{jj[t[2][j],d,l,p];j=j 1 +;}jj[t[3],d,l,p];}
-        ei ?o==27{jj[t[1],d,l,p];}ei ?o==28{jj[t[1],d,l,p];jj[t[2],d,l,p];}
-        ei ?o==29{jj[t[1],d,l,p];jj[t[2],d,l,p];jj[t[3],d,l,p];
+        ei ?o==27{jj[t[1],d,l,p];}ei ?[o==28]/[o==102]{jj[t[1],d,l,p];jj[t[2],d,l,p];}
+        ei ?o==29{jj[t[1],d,l,p];ah[d,l,p,t];
+            ##! Runtime-kind map values need their sidecar just like keys.
+            ##! A plain local load alone only carries the payload.
+            if ?ln[t]>5{if ?t[5]==11{_ve_:=t[3];if ?ln[_ve_]==1{_vt_:=_ve_[0];if ?_vt_[0]==2{_vt_[0]=64;_ve_[0]=_vt_;t[3]=_ve_;}}}}
             if ?ln[t]>6{if ?t[6]==11{_ke_:=t[2];if ?ln[_ke_]==1{_kt_:=_ke_[0];if ?_kt_[0]==2{_kt_[0]=64;_ke_[0]=_kt_;t[2]=_ke_;}}}}
         }
-        ei ?o==30{jj[t[1],d,l,p];if ?t[2]==10{q:=ie[t[1],d,l,1];if ?q==nn{_ok_:=0;if ?ln[t[1]]==1{if ?t[1][0][0]==19{_ok_=1;}}?_ok_==0{er'C60-I5 unresolved dynamic console parameter';}}ee{?vc[q,30]==0{er'C60-I5 dynamic console parameter may require collection formatting';}}}}
+        ei ?o==30{jj[t[1],d,l,p];if ?t[2]==10{q:=ie[t[1],d,l,1];if ?q==nn{_ok_:=0;if ?ln[t[1]]==1{if ?t[1][0][0]==19{_ok_=1;}}?_ok_==0{er'SLUG S155: Unresolved dynamic console parameter.';}}ee{?vc[q,30]==0{er'SLUG S149: Dynamic console parameter may require collection formatting.';}}}}
         ei ?o==31{jj[t[2],d,l,p];}
         ei ?o==32{jl[t[1],d,l,p];?t[3]!=nn{jl[t[3],d,l,p];}?t[4]!=nn{jl[t[4],d,l,p];}}
         ei ?o==33{?ln[t[1]]>0{jj[t[1],d,l,p];}}ei ?o==34{jj[t[4],d,l,p];}
         ei ?o==35{c:=t[1];j@i:=0;k:=ln[c[2]];wl ?j<k{jj[c[2][j],d,l,p];j=j 1 +;}jh[c,d,l,p];}
         ei ?[o==36]/[o==72]/[o==73]{jj[t[1],d,l,p];}
-        ei ?o==37{jj[t[2],d,l,p];jj[t[3],d,l,p];jj[t[4],d,l,p];jj[t[5],d,l,p];jl[t[6],d,l,p];}
+        ei ?o==37{ah[d,l,p,t];jj[t[4],d,l,p];jj[t[5],d,l,p];jl[t[6],d,l,p];}
         ei ?o==38{
             jj[t[1],d,l,p];j@i:=0;k:=ln[t[2]];wl ?j<k{jj[t[2][j],d,l,p];j=j 1 +;}jj[t[3],d,l,p];
-            ?ln[t[2]]!=1{er'C63 generic indexed assignment requires one index';}
-            _bc_:=ie[t[1],d,l,1];?_bc_==nn{er'C63 unresolved runtime indexed-assignment target';}
+            ?ln[t[2]]!=1{er'SLUG S166: Generic indexed assignment requires one index.';}
+            _bc_:=ie[t[1],d,l,1];?_bc_==nn{er'SLUG S171: Unresolved runtime indexed-assignment target.';}
             ##! V1 runtime target dispatch: a dynamic target may conservatively include
             ##! non-list/map kinds.  Those are rejected by the runtime dispatcher with
             ##! V1's immutable/type errors; only unanimous list/map sets specialize here.
@@ -615,40 +664,41 @@
 ##! Infer/rewrite one resolved RPN expression. C46 keeps the raw-value runtime but
 ##! rewrites definitely text+text to opcode 39 and rejects definitely mixed text arithmetic.
 ~et s e {
-    wh[];_table_:=_kindpost_;a:=[];i@i:=0;n@i:=ln[e];_tn_@i:=ln[_table_];
+    wh[];_table_:=_kindpost_;a:=[];i@i:=0;n@i:=ln[e];_tn_@i:=ln[_table_];_tagdiv_:=0;_di_:=0;wl ?_di_<n{_dt_:=e[_di_];?_dt_[0]==55{_tagdiv_=1;bl;}_di_=_di_ 1 +;}
     wl ?i<n{
         t:=e[i];o@i:=t[0];y@i:=0;
         if ?[o==3]/[o==4]/[o==5]/[o==14]/[o==15]/[o==39]/[o==65]/[o==55]/[o==89]{
-            h@i:=ln[a];?h<2{rv 0;}b@i:=a[h 1 -];c@i:=a[h 2 -];LI.pp[a];LI.pp[a];
-            if ?o==3{
-            if ?c==2{if ?b==2{t[0]=39;y=2;}ei ?[b==0]/[b==11]{t[1]=2;t[2]=0;y=0;}ee{er'C46 string + requires string + string';}}
-            ei ?b==2{if ?[c==0]/[c==11]{t[1]=0;t[2]=2;y=0;}ee{er'C46 string + requires string + string';}}
-            ei ?c==12{?b==12{t[0]=65;y=12;}ee{er'C60-I9 bytes + requires bytes + bytes';}}
-            ei ?b==12{er'C60-I9 bytes + requires bytes + bytes';}
+            h@i:=ln[a];?h<2{rv 0;}b@i:=a[h 1 -];c@i:=a[h 2 -];ac[a];
+            if ?[[c==16]/[b==16]]+[[o==3]/[o==4]/[o==5]/[o==14]/[o==15]/[o==55]]{t[1]=c;if ?ln[t]==2{LI.ap[t,b];}ee{t[2]=b;}y=0;if ?[c==9]/[b==9]/[o==55]{y=9;}ei ?[c==16]+[b==16]{if ?[o==3]/[o==5]/[o==14]/[o==15]{y=16;}}}
+            ei ?o==3{
+            if ?c==2{if ?b==2{t[0]=39;y=2;}ee{t[1]=2;t[2]=b;?b==11{t[2]=0;}y=0;}}
+            ei ?b==2{t[1]=c;?c==11{t[1]=0;}t[2]=2;y=0;}
+            ei ?c==12{if ?b==12{t[0]=65;y=12;}ee{t[1]=12;t[2]=b;?b==11{t[2]=0;}y=0;}}
+            ei ?b==12{t[1]=c;?c==11{t[1]=0;}t[2]=12;y=0;}
             ee {
                 _an_:=0;if ?[c==1]/[c==9]/[c==0]{_an_=1;}
                 _bn_:=0;if ?[b==1]/[b==9]/[b==0]{_bn_=1;}
-                ?_an_==0{er'C58-WIP14 + requires numeric or text operands';}?_bn_==0{er'C58-WIP14 + requires numeric or text operands';}
-                t[1]=c;t[2]=b;if ?c==9{y=9;}ei ?b==9{y=9;}ei ?c==1{?b==1{y=1;}}
+                t[1]=c;t[2]=b;?c==11{t[1]=0;}?b==11{t[2]=0;}
+                if ?[_an_==1]+[_bn_==1]{if ?c==9{y=9;}ei ?b==9{y=9;}ei ?c==1{?b==1{y=1;}}}
             }}
-            ei ?[o==4]/[o==5]{_an_:=0;if ?[c==1]/[c==9]/[c==0]{_an_=1;}_bn_:=0;if ?[b==1]/[b==9]/[b==0]{_bn_=1;}if ?[_an_==0]/[_bn_==0]{?o==4{er'C58-WIP14 subtraction requires numeric operands';}er'C58-WIP14 multiplication requires numeric operands';}t[1]=c;t[2]=b;if ?c==9{y=9;}ei ?b==9{y=9;}ei ?c==1{?b==1{y=1;}}}
-            ei ?[o==14]/[o==15]{if ?[c>1]/[b>1]{?o==14{er'C46 quotient requires numeric operands';}er'C46 remainder requires numeric operands';}?c==1{?b==1{y=1;}}}
+            ei ?[o==4]/[o==5]{_an_:=0;if ?[c==1]/[c==9]/[c==0]{_an_=1;}_bn_:=0;if ?[b==1]/[b==9]/[b==0]{_bn_=1;}t[1]=c;t[2]=b;?c==11{t[1]=0;}?b==11{t[2]=0;}if ?[_an_==1]+[_bn_==1]{if ?c==9{y=9;}ei ?b==9{y=9;}ei ?c==1{?b==1{y=1;}}}}
+            ei ?[o==14]/[o==15]{t[1]=c;if ?ln[t]==2{LI.ap[t,b];}ee{t[2]=b;}?c==11{t[1]=0;}?b==11{t[2]=0;}?c==1{?b==1{y=1;}}}
             ei ?o==39{y=2;}
             ei ?o==65{y=12;}
-            ei ?o==55{_dn_:=0;if ?[c==1]/[c==9]{_dn_=1;}?_dn_==0{er'C58-WIP13 / requires integer or float lhs';}_dn_=0;if ?[b==1]/[b==9]{_dn_=1;}?_dn_==0{er'C58-WIP13 / requires integer or float rhs';}t[1]=c;t[2]=b;y=9;}
-            ei ?o==89{
-            _an_:=0;if ?[c==1]/[c==0]/[c==9]{_an_=1;}
-            _bn_:=0;if ?[b==1]/[b==0]/[b==9]{_bn_=1;}
-            ?_an_==0{er'C89 power requires numeric operands';}?_bn_==0{er'C89 power requires numeric operands';}
-            t[1]=c;t[2]=b;y=0;}
+            ei ?o==55{t[1]=c;t[2]=b;?c==11{t[1]=0;}?b==11{t[2]=0;}y=9;}
+            ei ?o==89{t[1]=c;t[2]=b;?c==11{t[1]=0;}?b==11{t[2]=0;}y=0;}
         }
-        ei ?o==2{y=gt[s,t[1]];}
-        ei ?o==6{y=0;if ?ln[s]>6{_fm_:=s[6];if ?in[t[1],_fm_]{y=gm[_fm_,t[1]];}}}
+        ei ?o==2{y=gt[s,t[1]];if ?[_tagdiv_==1]+[y==0]{_tagged_:=cf[s,[t]];?_tagged_==nn{er'SLUG S139: Dynamic numeric division requires kind-carrying local.';}}}
+        ei ?o==96{y=1;if ?[t[3]==2]/[t[3]==8]/[t[3]==9]{y=7;}ei ?t[3]==3{y=15;}ei ?t[3]==4{y=12;}}
+        ei ?o==36{y=2;?ln[t]>3{if ?t[3]==1{y=12;}ei ?t[3]==8{y=4;}ei ?t[3]==9{y=3;}ee{y=6;}}}
+        ei ?o==6{y=0;if ?ln[s]>6{_fm_:=s[6];y=hm[_fm_,t[1]];}}
         ei ?o==26{
             y=0;_td_:=0;?ln[t]>3{?t[3]==11{_td_=1;}}if ?_td_==0{_ma_:=t[1];if ?_ma_[0]==2{_my_:=kt[s,_ma_[1],t[2]];?_my_>0{y=_my_;}}}
         }
-        ei ?o==27{y=2;?ln[t]>4{?t[4]==12{y=12;}ei ?t[4]==3{y=3;}}}
+        ei ?o==27{y=2;?ln[t]>4{?t[4]==12{y=12;}ei ?t[4]==3{y=3;}ei ?[t[4]==11]/[t[4]==17]{y=0;}}}
         ei ?o==28{y=0;?ln[t]>3{if ?t[3]==12{y=1;}ei ?t[3]==14{y=1;}}}
+        ei ?o==50{y=0;}
+        ei ?o==99{y=t[2][0];}
         ei ?o==42{y=et[s,t[4]];?t[3]>0{y=t[3];}}
         ei ?o==43{et[s,t[1]];et[s,t[2]];y=et[s,t[3]];}
         ei ?o==57{y=t[3];}
@@ -665,7 +715,7 @@
 ~gr s n {g:=s[3];?in[n,g]{rv gm[g,n];}rv nn;}
 
 ##! Lookup nearest lexical binding entry [binding-id,immutable-flag].
-~le s n {e:=lf[s,n];?e!=nn{rv e;}er'C8 undefined local binding';}
+~le s n {e:=lf[s,n];?e!=nn{rv e;}_name_:=ud[n];er sx['SLUG S001: Undefined local binding. Declare or initialize this name before using it: ',_name_];}
 ~lk s n {e:=le[s,n];v:=e[0];rv v;}
 
 ##! Define/replace in current scope. i=1 requests a new immutable binding.
@@ -674,8 +724,8 @@
     a:=s[0];m:=a[ln[a] 1 -];
     if ?in[n,m] {
         e:=gm[m,n];
-        ?i==1{er'C9 immutable binding redefinition';}
-        ?e[1]==1{er'C9 immutable binding cannot be replaced';}
+        ?i==1{er'SLUG S174: Immutable binding redefinition.';}
+        ?e[1]==1{er'SLUG S172: Cannot replace an immutable binding declared with ::=. Declare it with := if it must change.';}
         v:=e[0];rv v;
     }
     if ?ln[a]==1 {sm[m,n,[n,i]];rv n;}
@@ -683,10 +733,10 @@
 }
 
 ##! Strict update resolves nearest binding and rejects immutable targets.
-~up s n {e:=le[s,n];?e[1]==1{er'C9 immutable binding cannot be updated';}v:=e[0];rv v;}
+~up s n {e:=le[s,n];?e[1]==1{er'SLUG S173: Cannot update an immutable binding declared with ::=. Declare it with := if it must change.';}v:=e[0];rv v;}
 
 ~ro s o {
-    if ?o[0]==2{_vn_:=o[1];_le_:=lf[s,_vn_];if ?_le_!=nn{if ?li[s,_vn_]>0{_rv_@i:=_le_[0];o[1]=_rv_;}ee{o[1]=_le_[0];}}ee{_ge_:=gr[s,_vn_];?_ge_==nn{er'C8 undefined local/global binding';}o[0]=7;o[1]=_ge_[0];}}
+    if ?o[0]==2{_srcpos_:=dv[o,2];_vn_:=o[1];_le_:=lf[s,_vn_];if ?_le_!=nn{if ?li[s,_vn_]>0{_rv_@i:=_le_[0];o[1]=_rv_;}ee{o[1]=_le_[0];}}ee{_ge_:=gr[s,_vn_];?_ge_==nn{xa[_srcpos_,_vn_];}o[0]=7;o[1]=_ge_[0];}}
     ei ?o[0]==3{re[s,o[1]];}ei ?o[0]==4{re[s,o[1]];}rv o;
 }
 
@@ -699,14 +749,14 @@
     i:=0;n@i:=ln[e];
     wl ?i<n {
         t:=e[i];o@i:=t[0];
-        if ?o==2{_vn_:=t[1];_le_:=lf[s,_vn_];if ?_le_!=nn{if ?li[s,_vn_]>0{_vv_@i:=_le_[0];t[1]=_vv_;}ee{t[1]=_le_[0];}}ee{_ge_:=gr[s,_vn_];?_ge_==nn{er'C8 undefined local/global binding';}t[0]=40;t[1]=_ge_[0];}}
+        if ?o==2{_srcpos_:=dv[t,2];_vn_:=t[1];_le_:=lf[s,_vn_];if ?_le_!=nn{if ?li[s,_vn_]>0{_vv_@i:=_le_[0];t[1]=_vv_;}ee{t[1]=_le_[0];}}ee{_ge_:=gr[s,_vn_];?_ge_==nn{xa[_srcpos_,_vn_];}t[0]=40;t[1]=_ge_[0];}}
         ei ?o==6{j@i:=0;k:=ln[t[2]];wl ?j<k {re[s,t[2][j]];j=j 1 +;}qa[s,t];}
         ##! Candidate lambda lexical pass: assign parameter identities in a fresh
         ##! lexical scope and resolve the lambda body against parent scopes.
         ##! Heap-backed captured binding cells are NOT emitted at this stage.
         ei ?o==90{
             pu[s];j@i:=0;k:=ln[t[1]];
-            wl ?j<k{t[1][j]=bd[s,t[1][j],0];j=j 1 +;}
+            wl ?j<k{t[1][j]=bd[s,t[1][j],0];dt[s,t[1][j],3];j=j 1 +;}
             rb[s,t[2]];pp[s];
         }
         ei ?o==91{
@@ -721,40 +771,44 @@
         ei ?o==17{j@i:=0;k:=ln[t[1]];wl ?j<k {ro[s,t[1][j]];j=j 1 +;}}
         ei ?o==18{ro[s,t[1]];_operand_:=t[1];_kind_:=et[s,[_operand_]];LI.ap[t,_kind_];}
         ei ?o==19{
-            _gk_:=0;if ?t[1][0]==2{_ge_:=gr[s,t[1][1]];if ?_ge_!=nn{_gk_=_ge_[2];}}
-            ro[s,t[1]];ro[s,t[2]];_be_:=[t[1]];
+            _gk_:=0;if ?t[1][0]==2{?lf[s,t[1][1]]==nn{_ge_:=gr[s,t[1][1]];if ?_ge_!=nn{_gk_=_ge_[2];}}}
+            ad[s,t];_be_:=[t[1]];
             if ?t[1][0]==7{_be_=[[40,t[1][1]]];}
-            _bk_:=0;if ?t[1][0]==2{_bk_=gt[s,t[1][1]];}ee{_bk_=et[s,_be_];}?_gk_>0{_bk_=_gk_;}
+            _bk_:=0;if ?t[1][0]==2{_bk_=gt[s,t[1][1]];}ee{_bk_=et[s,_be_];}?_gk_>0{_bk_=_gk_;}?_bk_==5{xc[];}?[_bk_==1]/[_bk_==6]/[_bk_==7]/[_bk_==9]{er'SLUG S167: Cannot index this value. Use an indexable list, text, bytes or map with an appropriate index or key.';}
             if ?_bk_==4{_ke_:=[t[2]];t[0]=38;t[1]=_be_;t[2]=_ke_;LI.ap[t,0];_ec_:=[];LI.ap[t,_ec_];_mc_:=ze[s,t[1]];if ?_mc_!=nn{t[3]=11;t[4]=_mc_;}_ky_:=ky[s,t[2]];LI.ap[t,_ky_];}
             ee{_cc_:=nn;_bo_:=t[1];if ?_bo_[0]==2{_cm_:=cm[s];?in[_bo_[1],_cm_]{_cc_=gm[_cm_,_bo_[1]];}}if ?_cc_!=nn{LI.ap[t,11];LI.ap[t,_cc_];}
                 ei ?_bk_==3{LI.ap[t,12];_uc_:=[0];LI.ap[t,_uc_];}
+                ei ?_bk_==2{LI.ap[t,11];LI.ap[t,[2]];}
+                ei ?_bk_==12{LI.ap[t,11];LI.ap[t,[1]];}
                 ee{
                     ##! Exact literal index into a proven tagged nullable-return list.
                     if ?ln[s]>13{_bo_:=t[1];_ix_:=t[2];if ?_bo_[0]==2{if ?_ix_[0]==1{_ll_:=s[13];if ?in[_bo_[1],_ll_]{_vv_:=gm[_ll_,_bo_[1]];if ?_vv_!=nn{_jj_:=_ix_[1];if ?_jj_>=0{if ?_jj_<ln[_vv_]{_kk_:=_vv_[_jj_];if ?_kk_>0{LI.ap[t,11];_ka_:=[];if ?_kk_==11{LI.ap[_ka_,0];}ee{LI.ap[_ka_,_kk_];}LI.ap[t,_ka_];}}}}}}}}
                 }}
         }
-        ei ?[[o>=21]+[o<=24]]{ro[s,t[1]];ro[s,t[2]];}
+        ei ?[[o>=21]+[o<=24]]{ad[s,t];}
         ei ?o==25{
             _frz_:=0;?ln[t]>2{_frz_=t[2];LI.pp[t];}
             _mk_:=[];_mc_:=[];_mt_:=1;_gk_:=[];_gg_:=0;j@i:=0;k:=ln[t[1]];
             ?k>0{?ln[t[1][0]]>2{_gg_=1;}}
             if ?_gg_==0{
-                wl ?j<k{ro[s,t[1][j][1]];_mm_:=zp[s,t[1][j][1]];LI.ap[_mk_,_mm_];?_mm_==0{er'C60-I9 map literal contains an untrackable value';}if ?_mm_==11{_ma_:=zq[s,t[1][j][1]];?_ma_==nn{er'C60-I9 map literal dynamic value lost capability';}am[_mc_,_ma_];}ee{au[_mc_,_mm_];}j=j 1 +;}
+                wl ?j<k{ro[s,t[1][j][1]];_mm_:=zp[s,t[1][j][1]];LI.ap[_mk_,_mm_];?_mm_==0{er'SLUG S163: Map literal contains an untrackable value.';}if ?_mm_==11{_ma_:=zq[s,t[1][j][1]];?_ma_==nn{er'SLUG S164: Map literal dynamic value lost capability.';}am[_mc_,_ma_];}ee{au[_mc_,_mm_];}j=j 1 +;}
                 LI.ap[t,_mk_];LI.ap[t,_mc_];LI.ap[t,_mt_];LI.ap[t,[]];LI.ap[t,0];LI.ap[t,_frz_];
             }
             ee{
                 wl ?j<k{
                     _ge_:=t[1][j];re[s,_ge_[0]];re[s,_ge_[1]];_gky_:=ky[s,_ge_[0]];LI.ap[_gk_,_gky_];
-                    _mm_:=et[s,_ge_[1]];if ?_mm_>0{LI.ap[_mk_,_mm_];au[_mc_,_mm_];}ee{_ma_:=cf[s,_ge_[1]];?_ma_==nn{er'C63 map literal value lost semantic kind';}LI.ap[_mk_,11];am[_mc_,_ma_];}
+                    _mm_:=et[s,_ge_[1]];if ?_mm_>0{LI.ap[_mk_,_mm_];au[_mc_,_mm_];}ee{_ma_:=cf[s,_ge_[1]];if ?_ma_==nn{if ?ln[_ge_[1]]==1{_gv_:=_ge_[1][0];?_gv_[0]==6{_ma_=[0];}}}?_ma_==nn{er'SLUG S169: Map literal value lost semantic kind. If your source is valid, report this compiler defect with a minimal reproducible program.';}LI.ap[_mk_,11];am[_mc_,_ma_];}
                     j=j 1 +;
                 }
                 LI.ap[t,_mk_];LI.ap[t,_mc_];LI.ap[t,_mt_];LI.ap[t,_gk_];LI.ap[t,1];LI.ap[t,_frz_];
             }
         }
-        ei ?o==26{ro[s,t[1]];_mc_:=nn;_bo_:=t[1];if ?_bo_[0]==2{_mm_:=zm[s];?in[_bo_[1],_mm_]{_mc_=gm[_mm_,_bo_[1]];}}if ?_mc_!=nn{LI.ap[t,11];LI.ap[t,_mc_];}}
-        ei ?o==27{ro[s,t[1]];re[s,t[2]];re[s,t[3]];_sb_:=0;_bo_:=t[1];if ?_bo_[0]==2{_sb_=gt[s,_bo_[1]];}_kind_:=2;if ?_sb_==12{_kind_=12;}ei ?_sb_==3{_kind_=3;}if ?ln[t]>5{re[s,t[5]];t[4]=_kind_;}ee{LI.ap[t,_kind_];}}
+        ei ?o==26{ro[s,t[1]];_mapbase_:=t[1];_basekind_:=et[s,[_mapbase_]];?_basekind_==5{xc[];}_mc_:=nn;_bo_:=t[1];if ?_bo_[0]==2{_mm_:=zm[s];?in[_bo_[1],_mm_]{_mc_=gm[_mm_,_bo_[1]];}}if ?_mc_!=nn{LI.ap[t,11];LI.ap[t,_mc_];}}
+        ei ?o==27{ro[s,t[1]];re[s,t[2]];re[s,t[3]];_sb_:=0;_bo_:=t[1];if ?_bo_[0]==2{_sb_=gt[s,_bo_[1]];}_kind_:=2;
+            if ?_sb_==12{_kind_=12;}ei ?_sb_==3{_kind_=3;}ei ?_sb_==0{if ?[_bo_[0]==2]/[_bo_[0]==64]{_sc_:=cf[s,[_bo_]];if ?_sc_!=nn{_kind_=11;_bo_[0]=64;}}}ei ?_sb_!=2{_kind_=17;}
+            if ?ln[t]>5{re[s,t[5]];t[4]=_kind_;}ee{LI.ap[t,_kind_];}}
         ei ?o==28{
-            re[s,t[1]];re[s,t[2]];_bk_:=et[s,t[1]];
+            xd[s,t];_bk_:=et[s,t[1]];?_bk_==5{xc[];}?[_bk_==1]/[_bk_==6]/[_bk_==7]/[_bk_==9]{er'SLUG S167: Cannot index this value. Use an indexable list, text, bytes or map with an appropriate index or key.';}
             if ?_bk_==4{
                 t[0]=38;LI.ap[t,0];_ec_:=[];LI.ap[t,_ec_];_mc_:=ze[s,t[1]];if ?_mc_!=nn{t[3]=11;t[4]=_mc_;}_ky_:=ky[s,t[2]];LI.ap[t,_ky_];
             }
@@ -785,9 +839,9 @@
             if ?k>1{_lh_:=_lk_[0];_li_:=1;wl ?_li_<k{?_lk_[_li_]!=_lh_{_lt_=1;bl;}_li_=_li_ 1 +;}}
             LI.ap[t,_lk_];LI.ap[t,_lc_];LI.ap[t,_lt_];LI.ap[t,_frz_];
         }
-        ei ?o==31{re[s,t[1]];}
-        ei ?o==33{re[s,t[1]];re[s,t[2]];_ck_:=et[s,t[2]];if ?_ck_==4{_ky_:=ky[s,t[1]];LI.ap[t,_ky_];}ee{LI.ap[t,0];}}
-        ei ?o==34{re[s,t[1]];LI.ap[t,et[s,t[1]]];}
+        ei ?[o==31]/[o==47]/[o==63]{re[s,t[1]];}
+        ei ?o==33{_values_:=0;?ln[t]>3{_values_=t[3];LI.pp[t];}xd[s,t];_nk_:=ky[s,t[1]];_hk_:=ky[s,t[2]];if ?_nk_==11{cf[s,t[1]];if ?ln[t[1]]==1{_n_:=t[1][0];?_n_[0]==2{_n_[0]=64;}}}if ?_hk_==11{cf[s,t[2]];if ?ln[t[2]]==1{_h_:=t[2][0];?_h_[0]==2{_h_[0]=64;}}}LI.ap[t,_nk_];LI.ap[t,_hk_];?_values_==1{LI.ap[t,1];}}
+        ei ?o==34{re[s,t[1]];_yk_:=et[s,t[1]];if ?_yk_==0{_a_:=cf[s,t[1]];if ?_a_!=nn{_yk_=11;}ee{if ?ln[t[1]]==1{_q_:=t[1][0];if ?_q_[0]==2{_q_[0]=64;_yk_=11;}}}}LI.ap[t,_yk_];}
         ei ?o==36{re[s,t[1]];_ak_:=et[s,t[1]];if ?_ak_==0{_ac_:=cf[s,t[1]];if ?_ac_!=nn{_ak_=11;}ee{
             _ae_:=t[1];if ?ln[_ae_]==1{_ar_:=_ae_[0];_ao_:=_ar_[0];
                 if ?_ao_==2{_ar_[0]=64;_ak_=11;}
@@ -795,7 +849,7 @@
                 ei ?_ao_==19{?ln[_ar_]>3{?_ar_[3]>=11{_ak_=11;}}}
                 ei ?_ao_==38{?ln[_ar_]>3{?_ar_[3]==11{_ak_=11;}}}
             }
-        }}LI.ap[t,_ak_];}
+        }}if ?ln[t]>3{t[2]=_ak_;}ee{LI.ap[t,_ak_];}}
         ei ?o==72{re[s,t[1]];_ak_:=et[s,t[1]];if ?ln[t[1]]==1{_vo_:=t[1][0];if ?_vo_[0]==2{_vo_[0]=64;_ak_=11;}}if ?_ak_==0{_ac_:=cf[s,t[1]];if ?_ac_!=nn{_ak_=11;}ee{
             _ae_:=t[1];if ?ln[_ae_]==1{_ar_:=_ae_[0];_ao_:=_ar_[0];
                 if ?_ao_==2{_ar_[0]=64;_ak_=11;}
@@ -803,86 +857,77 @@
                 ei ?_ao_==19{?ln[_ar_]>3{?_ar_[3]>=11{_ak_=11;}}}
                 ei ?_ao_==38{?ln[_ar_]>3{?_ar_[3]==11{_ak_=11;}}}
             }
-        }}LI.ap[t,_ak_];}ei ?o==73{re[s,t[1]];}ei ?o==79{rd[s,t[1]];}ei ?o>=80{if ?o<=88{
+        }}LI.ap[t,_ak_];}ei ?o==73{re[s,t[1]];}ei ?o==79{rd[s,t[1]];}ei ?[[o>=80]+[o<=88]]/[o==96]{if ?[o<=88]/[o==96]{
             _nj_:=0;wl ?_nj_<ln[t[1]]{re[s,t[1][_nj_]];_nj_=_nj_ 1 +;}
-            _nkinds_:=[];_ni_:=0;wl ?_ni_<ln[t[1]]{_nk_:=et[s,t[1][_ni_]];if ?_nk_==0{_nc_:=cf[s,t[1][_ni_]];}LI.ap[_nkinds_,_nk_];_ni_=_ni_ 1 +;}
+            _nkinds_:=[];_ni_:=0;wl ?_ni_<ln[t[1]]{_nk_:=et[s,t[1][_ni_]];if ?_nk_==0{_nc_:=cf[s,t[1][_ni_]];if ?o==96{?_nc_!=nn{_nk_=11;}}}LI.ap[_nkinds_,_nk_];_ni_=_ni_ 1 +;}
             if ?ln[t]>2{t[2]=_nkinds_;}ee{LI.ap[t,_nkinds_];}
         }}
-        ei ?[o==66]/[o==67]{re[s,t[1]];}
+        ei ?o==66{re[s,t[1]];_enk_:=et[s,t[1]];if ?_enk_==0{if ?ln[t[1]]==1{_ent_:=t[1][0];?_ent_[0]==2{_ent_[0]=64;}}_enk_=11;}if ?ln[t]>2{t[2]=_enk_;}ee{LI.ap[t,_enk_];}}
+        ei ?o==67{re[s,t[1]];_sk_:=et[s,t[1]];if ?_sk_>0{}ee{_sc_:=cf[s,t[1]];if ?ln[t[1]]==1{_st_:=t[1][0];?_st_[0]==2{_st_[0]=64;}}_sk_=11;}LI.ap[t,_sk_];}
         ei ?o==76{re[s,t[1]];_wtk_:=et[s,t[1]];LI.ap[t,_wtk_];}
-        ei ?[o==69]/[o==70]{re[s,t[1]];re[s,t[2]];}
+        ei ?[o==69]/[o==70]{xd[s,t];}
         ei ?o==37{ro[s,t[1]];re[s,t[2]];}
-        ei ?o==38{re[s,t[1]];re[s,t[2]];LI.ap[t,0];_ec_:=[];LI.ap[t,_ec_];_mc_:=ze[s,t[1]];if ?_mc_!=nn{t[3]=11;t[4]=_mc_;}_ky_:=ky[s,t[2]];LI.ap[t,_ky_];LI.ap[t,1];}
-        ei ?o==41{re[s,t[1]];_sy_:=et[s,t[1]];if ?_sy_==0{_sa_:=cf[s,t[1]];if ?_sa_!=nn{_sy_=11;}}ei ?_sy_==1{}ei ?_sy_==2{}ei ?_sy_==3{}ei ?_sy_==4{}ei ?_sy_==6{}ei ?_sy_==7{}ei ?_sy_==9{}ei ?_sy_==12{}ee{er'C60 @s source is not a supported scalar';}t[2]=_sy_;}
+        ei ?o==38{xd[s,t];_basekind_:=et[s,t[1]];?_basekind_==5{xc[];}LI.ap[t,0];_ec_:=[];LI.ap[t,_ec_];_mc_:=ze[s,t[1]];if ?_mc_!=nn{t[3]=11;t[4]=_mc_;}_ky_:=ky[s,t[2]];LI.ap[t,_ky_];LI.ap[t,1];}
+        ei ?o==41{re[s,t[1]];_sy_:=et[s,t[1]];if ?_sy_==0{_sa_:=cf[s,t[1]];if ?_sa_!=nn{_sy_=11;}}ei ?_sy_==1{}ei ?_sy_==2{}ei ?_sy_==3{}ei ?_sy_==4{}ei ?_sy_==5{}ei ?_sy_==6{}ei ?_sy_==7{}ei ?_sy_==9{}ei ?_sy_==11{}ei ?_sy_==12{}ei ?_sy_==16{}ee{er'SLUG S131: @s source is not a supported scalar.';}t[2]=_sy_;}
         ei ?o==42{
-            re[s,t[4]];_ay_:=et[s,t[4]];_tk_:=t[3];if ?_tk_>0{if ?_ay_>0{?_tk_!=_ay_{er'C57 nested assignment violates declared target type';}}}
-            _id_:=nn;if ?t[1]==1{_id_=bd[s,t[2],0];}ei ?t[1]==3{_id_=bd[s,t[2],1];}ee{er'C57 invalid nested assignment mode';}
+            re[s,t[4]];_ay_:=et[s,t[4]];_tk_:=t[3];if ?_tk_>0{if ?_ay_>0{?_tk_!=_ay_{er'SLUG S109: Nested assignment violates declared target type. Compare the declared type with the value being assigned or returned.';}}}
+            _id_:=nn;if ?t[1]==1{_id_=bd[s,t[2],0];}ei ?t[1]==3{_id_=bd[s,t[2],1];}ee{er'SLUG S108: Invalid nested assignment mode.';}
             t[2]=_id_;_vy_:=_ay_;?_tk_>0{_vy_=_tk_;}dt[s,_id_,_vy_];_km_:=kv[s,_id_,_ay_,t[4]];LI.ap[t,_km_];
         }
-        ei ?o==43{re[s,t[1]];re[s,t[2]];re[s,t[3]];_cc_:=ce[s,t[1]];if ?_cc_!=nn{_vm_:=va[s,t[3],_cc_];_vc_:=[];if ?_vm_==11{_vc_=cf[s,t[3]];}ee{LI.ap[_vc_,_vm_];}LI.ap[t,11];LI.ap[t,_vm_];LI.ap[t,_vc_];}}
+        ei ?o==43{xd[s,t];re[s,t[3]];
+            _mapbase_:=et[s,t[1]];if ?_mapbase_==4{_vm_:=ky[s,t[3]];_vc_:=[];if ?_vm_==11{_vc_=cf[s,t[3]];}ee{LI.ap[_vc_,_vm_];}LI.ap[t,12];LI.ap[t,_vm_];LI.ap[t,_vc_];LI.ap[t,ky[s,t[2]]];}
+            ee{_cc_:=ce[s,t[1]];if ?_cc_!=nn{_vm_:=va[s,t[3],_cc_];_vc_:=[];if ?_vm_==11{_vc_=cf[s,t[3]];}ee{LI.ap[_vc_,_vm_];}ae[_vm_,t];LI.ap[t,_vc_];}}
+        }
         ei ?o==45{
             re[s,t[1]];_qy_:=et[s,t[1]];
-            if ?_qy_==0{_qa_:=cf[s,t[1]];?_qa_==nn{_ok_:=0;?ln[t[1]]==1{_tc_:=t[1][0];?_tc_[0]==6{_ok_=1;}}?_ok_==0{er'C60-I runtime ty requires a kind-carrying dynamic value';}}t[0]=63;}
+            if ?_qy_==0{_qa_:=cf[s,t[1]];?_qa_==nn{_ok_:=0;?ln[t[1]]==1{_tc_:=t[1][0];?_tc_[0]==6{_ok_=1;}}?_ok_==0{er'SLUG S144: Runtime ty requires a kind-carrying dynamic value.';}}t[0]=63;}
             ei ?_qy_==8{##! nullable text remains runtime type query
             }
-            ee{_qs_:='';?_qy_==1{_qs_='i';}ei ?_qy_==2{_qs_='s';}ei ?_qy_==3{_qs_='list';}ei ?_qy_==4{_qs_='map';}ei ?_qy_==5{_qs_='error';}ei ?_qy_==6{_qs_='b';}ei ?_qy_==7{_qs_='null';}ei ?_qy_==9{_qs_='f';}ei ?_qy_==12{_qs_='bytes';}ei ?_qy_==13{_qs_='socket';}ee{er'C58 unsupported static ty kind';}t[0]=20;t[1]=_qs_;}
+            ee{_qs_:='';?_qy_==1{_qs_='i';}ei ?_qy_==2{_qs_='s';}ei ?_qy_==3{_qs_='list';}ei ?_qy_==4{_qs_='map';}ei ?_qy_==5{_qs_='error';}ei ?_qy_==6{_qs_='b';}ei ?_qy_==7{_qs_='null';}ei ?_qy_==9{_qs_='f';}ei ?_qy_==12{_qs_='bytes';}ei ?_qy_==13{_qs_='socket';}ei ?_qy_==15{_qs_='file';}ei ?_qy_==16{_qs_='u';}ee{er'SLUG S110: Unsupported static ty kind.';}t[0]=20;t[1]=_qs_;}
         }
-        ei ?o==47{re[s,t[1]];}
-        ei ?o==49{re[s,t[1]];_py_:=et[s,t[1]];if ?_py_==9{t[0]=53;}ei ?_py_==1{t[0]=59;LI.ap[t,1];}ei ?_py_!=2{er'C58-WIP13 @i requires text, integer or float';}}
-        ei ?o==50{t[2]=0;if ?ln[t[1]]>0{re[s,t[1]];_iy_:=et[s,t[1]];?_iy_==0{er'C58 ci prompt with dynamic unknown type is not native-lowered yet';}t[2]=_iy_;}}
-        ei ?o==51{re[s,t[1]];_fy_:=et[s,t[1]];if ?_fy_==2{t[0]=56;}ei ?_fy_!=1{er'C58-WIP16 @f requires integer or text';}}
-        ei ?o==52{re[s,t[1]];_ff_:=et[s,t[1]];?_ff_!=2{er'C58-WIP13 cv f validator requires text';}}
-        ei ?o==53{re[s,t[1]];_gi_:=et[s,t[1]];?_gi_!=9{er'C58-WIP13 f64 to i64 cast requires float';}}
-        ei ?o==54{re[s,t[1]];_gv_:=et[s,t[1]];?_gv_!=9{er'C58-WIP13 f64 to i64 feasibility requires float';}}
+        
+        ei ?o==49{re[s,t[1]];_py_:=et[s,t[1]];if ?_py_==9{t[0]=53;}ei ?_py_==1{t[0]=59;LI.ap[t,1];}ei ?_py_!=2{er'SLUG S113: @i requires text, integer or float.';}}
+        ei ?o==50{if ?ln[t]==2{LI.ap[t,0];}ee{t[2]=0;}if ?ln[t[1]]>0{re[s,t[1]];_iy_:=et[s,t[1]];if ?_iy_==0{_ip_:=cf[s,t[1]];if ?ln[t[1]]==1{_pr_:=t[1][0];?_pr_[0]==2{_pr_[0]=64;}}_iy_=11;}t[2]=_iy_;}}
+        ei ?o==51{re[s,t[1]];_fy_:=et[s,t[1]];if ?_fy_==2{t[0]=56;}ei ?_fy_!=1{er'SLUG S119: @f requires integer or text.';}}
+        ei ?o==52{re[s,t[1]];_ff_:=et[s,t[1]];?_ff_!=2{er'SLUG S114: Cv f validator requires text.';}}
+        ei ?o==53{re[s,t[1]];_gi_:=et[s,t[1]];?_gi_!=9{er'SLUG S115: F64 to i64 cast requires float.';}}
+        ei ?o==54{re[s,t[1]];_gv_:=et[s,t[1]];?_gv_!=9{er'SLUG S116: F64 to i64 feasibility requires float.';}}
+        ei ?o==98{re[s,t[1]];_ck_:=xb[s,t[1]];t[2]=_ck_;}
+        ei ?o==102{_k1_:=aa[s,t[1]];_k2_:=aa[s,t[2]];LI.ap[t,_k1_];LI.ap[t,_k2_];}
+        ei ?o==103{_k1_:=aa[s,t[1]];_k2_:=aa[s,t[2]];_k3_:=aa[s,t[3]];LI.ap[t,_k1_];LI.ap[t,_k2_];LI.ap[t,_k3_];}
+        ei ?o==101{re[s,t[1]];_dk_:=xb[s,t[1]];t[2]=_dk_;}
+        ei ?o==99{re[s,t[1]];if ?ln[t]>4{if ?t[4]==1{_tx_:=t[1][0];?_tx_[0]==2{_tx_[0]=64;}t[3]=11;i=i 1 +;cl;}}_ck_:=et[s,t[1]];if ?_ck_==0{cf[s,t[1]];if ?ln[t[1]]==1{_tx_:=t[1][0];?_tx_[0]==2{_tx_[0]=64;}}_ck_=11;}ee{_want_@i:=t[2][0];?_ck_!=_want_{er'SLUG S132: Binding or return contract type mismatch. Compare the declared type with the value being assigned or returned.';}}t[3]=_ck_;}
         ei ?o==59{
             re[s,t[1]];_ci_:=et[s,t[1]];
-            if ?_ci_==0{_ia_:=cf[s,t[1]];if ?_ia_!=nn{t[2]=11;}ee{if ?ln[t[1]]==1{_ca_:=t[1][0];if ?_ca_[0]==2{t[2]=10;}ee{er'C60 @i dynamic unknown source is not native-lowered';}}ee{er'C60 @i dynamic unknown source is not native-lowered';}}}
-            ee{if ?_ci_==1{}ei ?_ci_==2{}ei ?_ci_==6{}ei ?_ci_==9{}ee{er'C60 @i source type is not convertible';}t[2]=_ci_;}
+            if ?_ci_==0{_ia_:=cf[s,t[1]];if ?_ia_!=nn{t[2]=11;}ee{if ?ln[t[1]]==1{_ca_:=t[1][0];if ?_ca_[0]==2{t[2]=10;}ee{er'SLUG S129: @i dynamic unknown source is not native-lowered. This is a current compiler or target limitation, not necessarily invalid SLUG.';}}ee{er'SLUG S129: @i dynamic unknown source is not native-lowered. This is a current compiler or target limitation, not necessarily invalid SLUG.';}}}
+            ee{if ?_ci_==1{}ei ?_ci_==2{}ei ?_ci_==6{}ei ?_ci_==9{}ei ?_ci_==16{}ee{er'SLUG S130: @i source type is not convertible.';}t[2]=_ci_;}
         }
         ei ?o==60{
-            re[s,t[1]];_cf_:=et[s,t[1]];if ?_cf_==0{_fa_:=cf[s,t[1]];?_fa_==nn{er'C60 @f source type is not convertible';}?vc[_fa_,9]==0{er'C60-I dynamic @f may receive a non-convertible value';}t[2]=11;}ei ?_cf_==1{}ei ?_cf_==2{}ei ?_cf_==6{}ei ?_cf_==9{}ee{er'C60 @f source type is not convertible';}?_cf_!=0{t[2]=_cf_;}
+            re[s,t[1]];_cf_:=et[s,t[1]];if ?_cf_==0{_fa_:=cf[s,t[1]];?_fa_==nn{er'SLUG S128: @f source type is not convertible.';}?vc[_fa_,9]==0{er'SLUG S142: Dynamic @f may receive a non-convertible value.';}t[2]=11;}ei ?_cf_==1{}ei ?_cf_==2{}ei ?_cf_==6{}ei ?_cf_==9{}ei ?_cf_==16{}ee{er'SLUG S128: @f source type is not convertible.';}?_cf_!=0{t[2]=_cf_;}
         }
         ei ?o==61{
-            re[s,t[1]];_cb_:=et[s,t[1]];if ?_cb_==0{_ba_:=cf[s,t[1]];?_ba_==nn{er'C60 @b dynamic unknown source is not native-lowered';}?vc[_ba_,6]==0{er'C60-I dynamic @b may receive an unsupported value';}t[2]=11;}ei ?_cb_==1{}ei ?_cb_==2{}ei ?_cb_==3{}ei ?_cb_==4{}ei ?_cb_==5{}ei ?_cb_==6{}ei ?_cb_==7{}ei ?_cb_==8{}ei ?_cb_==9{}ei ?_cb_==12{}ee{er'C60 @b dynamic unknown source is not native-lowered';}?_cb_!=0{t[2]=_cb_;}
+            re[s,t[1]];_cb_:=et[s,t[1]];if ?_cb_==0{_ba_:=cf[s,t[1]];?_ba_==nn{er'SLUG S127: @b dynamic unknown source is not native-lowered. This is a current compiler or target limitation, not necessarily invalid SLUG.';}?vc[_ba_,6]==0{er'SLUG S141: Dynamic @b may receive an unsupported value.';}t[2]=11;}ei ?_cb_==1{}ei ?_cb_==2{}ei ?_cb_==3{}ei ?_cb_==4{}ei ?_cb_==5{}ei ?_cb_==6{}ei ?_cb_==7{}ei ?_cb_==8{}ei ?_cb_==9{}ei ?_cb_==12{}ei ?_cb_==16{}ee{er'SLUG S127: @b dynamic unknown source is not native-lowered. This is a current compiler or target limitation, not necessarily invalid SLUG.';}?_cb_!=0{t[2]=_cb_;}
         }
-        ei ?o==63{re[s,t[1]];}
+        
         ei ?o==57{
-            re[s,t[1]];re[s,t[2]];_dy_:=et[s,t[1]];?_dy_!=2{er'C59 dynamic cast descriptor must be text';}
-            ?ln[t[1]]!=1{er'C59 dynamic cast descriptor must resolve statically';}_dt_:=t[1][0];?_dt_[0]!=20{er'C59 dynamic cast descriptor must resolve from ty[]';}
+            xd[s,t];_dy_:=et[s,t[1]];?_dy_!=2{er'SLUG S120: Dynamic cast descriptor must be text.';}
+            ?ln[t[1]]!=1{er'SLUG S122: Dynamic cast descriptor must resolve statically.';}_dt_:=t[1][0];?_dt_[0]!=20{er'SLUG S121: Dynamic cast descriptor must resolve from ty[].';}
             _ds_:=_dt_[1];_vy_:=et[s,t[2]];_ii_:='i';_ff_:='f';_ss_:='s';_bb_:='b';
             if ?se[_ds_,_ii_]{t[3]=1;}
             ei ?se[_ds_,_ff_]{t[3]=9;}
             ei ?se[_ds_,_ss_]{t[3]=2;}
             ei ?se[_ds_,_bb_]{t[3]=6;}
-            ee{er'C59 dynamic cast target is not native-lowered';}
+            ee{er'SLUG S123: Dynamic cast target is not native-lowered. This is a current compiler or target limitation, not necessarily invalid SLUG.';}
             t[4]=_vy_;
-            if ?_vy_==0{_da_:=cf[s,t[2]];?_da_==nn{er'C60 dynamic cast source kind is not native-lowered';}?vc[_da_,t[3]]==0{er'C60-I dynamic cast may receive a non-convertible value';}t[4]=11;}
-            ei ?t[3]==1{if ?_vy_==1{}ei ?_vy_==2{}ei ?_vy_==6{}ei ?_vy_==9{}ee{er'C60 dynamic cast to i unsupported for source type';}}
-            ei ?t[3]==9{if ?_vy_==9{}ei ?_vy_==1{}ei ?_vy_==2{}ei ?_vy_==6{}ee{er'C60 dynamic cast to f unsupported for source type';}}
-            ei ?t[3]==2{if ?_vy_==2{}ei ?_vy_==1{}ei ?_vy_==6{}ei ?_vy_==7{}ei ?_vy_==9{}ee{er'C60 dynamic cast to s unsupported for source type';}}
-            ei ?t[3]==6{if ?_vy_==1{}ei ?_vy_==2{}ei ?_vy_==3{}ei ?_vy_==4{}ei ?_vy_==5{}ei ?_vy_==6{}ei ?_vy_==7{}ei ?_vy_==8{}ei ?_vy_==9{}ei ?_vy_==12{}ee{er'C60 dynamic cast to b unsupported for source type';}}
+            if ?_vy_==0{_da_:=cf[s,t[2]];?_da_==nn{er'SLUG S134: Dynamic cast source kind is not native-lowered. This is a current compiler or target limitation, not necessarily invalid SLUG.';}?vc[_da_,t[3]]==0{er'SLUG S143: Dynamic cast may receive a non-convertible value.';}t[4]=11;}
+            ei ?t[3]==1{if ?_vy_==1{}ei ?_vy_==2{}ei ?_vy_==6{}ei ?_vy_==9{}ee{er'SLUG S137: Dynamic cast to i unsupported for source type.';}}
+            ei ?t[3]==9{if ?_vy_==9{}ei ?_vy_==1{}ei ?_vy_==2{}ei ?_vy_==6{}ee{er'SLUG S136: Dynamic cast to f unsupported for source type.';}}
+            ei ?t[3]==2{if ?_vy_==2{}ei ?_vy_==1{}ei ?_vy_==6{}ei ?_vy_==7{}ei ?_vy_==9{}ee{er'SLUG S138: Dynamic cast to s unsupported for source type.';}}
+            ei ?t[3]==6{if ?_vy_==1{}ei ?_vy_==2{}ei ?_vy_==3{}ei ?_vy_==4{}ei ?_vy_==5{}ei ?_vy_==6{}ei ?_vy_==7{}ei ?_vy_==8{}ei ?_vy_==9{}ei ?_vy_==12{}ee{er'SLUG S135: Dynamic cast to b unsupported for source type.';}}
         }
         ei ?o==48{
-            re[s,t[2]];_cy_:=et[s,t[2]];if ?_cy_==0{_cvk_:=cf[s,t[2]];if ?_cvk_!=nn{if ?ln[_cvk_]==1{_ck_:=_cvk_[0];if ?_ck_>0{_cy_=_ck_;}}}}_ct_:=t[1];_it_:='i';
-            if ?se[_ct_,_it_]{
-                if ?_cy_==2{t[0]=47;t[1]=t[2];}
-                ei ?[_cy_==1]/[_cy_==6]{t[0]=46;t[1]=1;}
-                ei ?_cy_==9{t[0]=54;t[1]=t[2];}
-                ei ?[_cy_==3]/[_cy_==4]/[_cy_==5]/[_cy_==7]{t[0]=46;t[1]=0;}
-                ee{er'C58 cv i on dynamic unknown value is not native-lowered yet';}
-            }
-            ee{
-                _st_:='s';_bt_:='b';_ft_:='f';
-                if ?se[_ct_,_st_]{t[0]=46;t[1]=1;}
-                ei ?se[_ct_,_bt_]{t[0]=46;t[1]=1;}
-                ei ?se[_ct_,_ft_]{
-                    if ?[_cy_==1]/[_cy_==9]{t[0]=46;t[1]=1;}
-                    ei ?_cy_==2{t[0]=52;t[1]=t[2];}
-                    ei ?[_cy_==6]/[_cy_==3]/[_cy_==4]/[_cy_==5]/[_cy_==7]{t[0]=46;t[1]=0;}
-                    ee{er'C58 cv f on dynamic unknown value is not native-lowered yet';}
-                }
-                ee{er'C58 cv target beyond i/s/b/f is pending';}
-            }
+            _cvarg_:=t[2];re[s,_cvarg_];_cy_:=et[s,_cvarg_];if ?_cy_==0{_cvk_:=cf[s,_cvarg_];if ?_cvk_==nn{if ?ln[_cvarg_]==1{_cvop_:=_cvarg_[0];?_cvop_[0]==6{_cvk_=[0];}}}?_cvk_==nn{er'SLUG S133: Cv requires kind-carrying value.';}_cy_=11;}
+            _desc_:=cv[t[1]];t[0]=47;t[1]=_cvarg_;t[2]=_desc_[0];LI.ap[t,_cy_];LI.ap[t,_desc_[1]];
         }
         i=i 1 +;
     }
@@ -892,8 +937,8 @@
 ##! C58-WIP15 condition annotation.
 ##! 4=text expr, 5=text local, 6=int local, 8=float local, 9=float expr, 10=int expr.
 ~ao s o {
-    if ?o[0]==2{y:=gt[s,o[1]];?y==2{o[0]=5;}ei ?y==1{o[0]=6;}ei ?y==9{o[0]=8;}ei ?y==12{o[0]=11;}ei ?y==6{o[0]=13;}ei ?y==7{o[0]=14;}ei ?y==3{o[0]=15;}ei ?y==4{o[0]=16;}}
-    ei ?o[0]==3{y:=et[s,o[1]];?y==2{o[0]=4;}ei ?y==1{o[0]=10;}ei ?y==9{o[0]=9;}ei ?y==12{o[0]=12;}ei ?y==6{o[0]=17;}ei ?y==7{o[0]=18;}ei ?y==3{o[0]=19;}ei ?y==4{o[0]=20;}}
+    if ?o[0]==2{y:=gt[s,o[1]];?y==2{o[0]=5;}ei ?y==1{o[0]=6;}ei ?y==9{o[0]=8;}ei ?y==12{o[0]=11;}ei ?y==6{o[0]=13;}ei ?y==7{o[0]=14;}ei ?y==3{o[0]=15;}ei ?y==4{o[0]=16;}ei ?y==16{o[0]=23;}}
+    ei ?o[0]==3{y:=et[s,o[1]];?y==2{o[0]=4;}ei ?y==1{o[0]=10;}ei ?y==9{o[0]=9;}ei ?y==12{o[0]=12;}ei ?y==6{o[0]=17;}ei ?y==7{o[0]=18;}ei ?y==3{o[0]=19;}ei ?y==4{o[0]=20;}ei ?y==16{o[0]=24;}}
     rv o;
 }
 
@@ -904,53 +949,52 @@
     i:=0;n@i:=ln[a];
     wl ?i<n {
         t:=a[i];o@i:=t[0];
-        if ?o==1 {
-            ##! RHS executes before the new/current-scope binding is committed.
-            re[s,t[2]];y:=et[s,t[2]];t[1]=bd[s,t[1],0];dt[s,t[1],y];_km_:=kv[s,t[1],y,t[2]];LI.ap[t,_km_];ca[s,t[1],ce[s,t[2]]];za[s,t[1],ze[s,t[2]]];lc[s,t[1],t[2]];
+        if ?[o==1]/[o==19] {
+            y:=qw[s,t];_immut_@i:=0;?o==19{_immut_=1;}t[1]=bd[s,t[1],_immut_];dt[s,t[1],y];qv[s,t,y];
         }
         ei ?o==2 {
-            re[s,t[2]];y:=et[s,t[2]];_vn_:=t[1];_le_:=lf[s,_vn_];
-            if ?_le_!=nn{?_le_[1]==1{er'C9 immutable binding cannot be updated';}if ?li[s,_vn_]>0{_uid_@i:=_le_[0];t[1]=_uid_;}ee{t[1]=_le_[0];}mt[s,t[1],y];_km_:=kv[s,t[1],y,t[2]];LI.ap[t,_km_];ca[s,t[1],ce[s,t[2]]];za[s,t[1],ze[s,t[2]]];lc[s,t[1],t[2]];}
-            ee{_ge_:=gr[s,_vn_];if ?_ge_==nn{if ?ln[t[2]]==1{if ?t[2][0][0]==43{t[0]=1;t[1]=bd[s,_vn_,0];dt[s,t[1],y];_km_:=kv[s,t[1],y,t[2]];LI.ap[t,_km_];ca[s,t[1],ce[s,t[2]]];za[s,t[1],ze[s,t[2]]];lc[s,t[1],t[2]];}ee{er'C8 undefined local/global binding';}}ee{er'C8 undefined local/global binding';}}ee{?_ge_[1]==1{er'C50 immutable global cannot be updated';}t[0]=31;t[1]=_ge_[0];_ge_[2]=y;LI.ap[t,y];}}
+            _srcpos_:=dv[t,3];y:=qw[s,t];_vn_:=t[1];_le_:=lf[s,_vn_];
+            if ?_le_!=nn{?_le_[1]==1{er dr[_srcpos_,'SLUG S173: Cannot update an immutable binding declared with ::=. Declare it with := if it must change.'];}if ?li[s,_vn_]>0{_uid_@i:=_le_[0];t[1]=_uid_;}ee{t[1]=_le_[0];}mt[s,t[1],y];qv[s,t,y];}
+            ee{_ge_:=gr[s,_vn_];if ?_ge_==nn{if ?ln[t[2]]==1{if ?t[2][0][0]==43{t[0]=1;t[1]=bd[s,_vn_,0];dt[s,t[1],y];qv[s,t,y];}ee{xa[_srcpos_,_vn_];}}ee{xa[_srcpos_,_vn_];}}ee{?_ge_[1]==1{er dr[_srcpos_,'SLUG S104: Cannot update an immutable global declared with ::=. Declare it with := if it must change.'];}t[0]=31;t[1]=_ge_[0];if ?y==0{if ?ln[t[2]]==1{_gexpr_:=t[2][0];if ?_gexpr_[0]==2{_gexpr_[0]=64;}}}if ?ln[_ge_]>3{_ct_:=_ge_[3];gw[s,t[2],y,_ct_];_ge_[2]=_ct_[0];LI.ap[t,y];LI.ap[t,_ct_];}ee{_ge_[2]=y;LI.ap[t,y];}}}
         }
-        ei ?o==19 {re[s,t[2]];y:=et[s,t[2]];t[1]=bd[s,t[1],1];dt[s,t[1],y];_km_:=kv[s,t[1],y,t[2]];LI.ap[t,_km_];ca[s,t[1],ce[s,t[2]]];za[s,t[1],ze[s,t[2]]];lc[s,t[1],t[2]];}
+        
         ei ?o==20 {
             ##! Source is evaluated once in the enclosing scope. Lists snapshot directly;
             ##! text is converted to a fresh Unicode-scalar string list before body execution.
-            re[s,t[2]];_fk_:=et[s,t[2]];?_fk_!=2{?_fk_!=3{?_fk_!=4{?_fk_!=12{er'C60 foreach source must be list, text, bytes, or map';}}}}t[6]=_fk_;
+            re[s,t[2]];_fk_:=et[s,t[2]];if ?_fk_==0{if ?ln[t[2]]==1{_ft_:=t[2][0];?_ft_[0]==40{_fk_=11;}}}?_fk_!=11{?_fk_!=2{?_fk_!=3{?_fk_!=4{?_fk_!=12{er'SLUG S140: Cannot iterate over this value with foreach. Supply a list, text, bytes or map.';}}}}}t[6]=_fk_;
             s[1]=s[1] 1 +;t[4]=0 s[1] -;s[1]=s[1] 1 +;t[5]=0 s[1] -;
-            ?ln[s]>=15{s[13]=[:];}pu[s];t[1]=bd[s,t[1],0];ka[s,t[1],nn];_ik_:=0;if ?[_fk_==2]/[_fk_==4]{_ik_=2;}ei ?_fk_==12{_ik_=1;}dt[s,t[1],_ik_];rb[s,t[3]];pp[s];?ln[s]>=15{s[13]=[:];}
+            qy[s];pu[s];t[1]=bd[s,t[1],0];ka[s,t[1],nn];_ik_:=0;if ?[_fk_==2]/[_fk_==4]{_ik_=2;}ei ?_fk_==12{_ik_=1;}dt[s,t[1],_ik_];?_ik_==0{if ?ln[s]>8{sm[s[8],t[1],[0]];}}rb[s,t[3]];pp[s];qy[s];
         }
         ei ?o==21 {
             re[s,t[1]];s[1]=s[1] 1 +;t[3]=0 s[1] -;s[1]=s[1] 1 +;t[4]=0 s[1] -;
-            ?ln[s]>=15{s[13]=[:];}pu[s];rb[s,t[2]];pp[s];?ln[s]>=15{s[13]=[:];}
+            qz[s,t[2]];
         }
         ei ?o==22 {
-            re[s,t[2]];re[s,t[3]];s[1]=s[1] 1 +;t[5]=0 s[1] -;s[1]=s[1] 1 +;t[6]=0 s[1] -;
-            ?ln[s]>=15{s[13]=[:];}pu[s];t[1]=bd[s,t[1],0];ka[s,t[1],nn];dt[s,t[1],1];rb[s,t[4]];pp[s];?ln[s]>=15{s[13]=[:];}
+            ag[s,t];s[1]=s[1] 1 +;t[5]=0 s[1] -;s[1]=s[1] 1 +;t[6]=0 s[1] -;
+            qy[s];pu[s];t[1]=bd[s,t[1],0];ka[s,t[1],nn];dt[s,t[1],1];rb[s,t[4]];pp[s];qy[s];
         }
         ei ?o==37 {
-            re[s,t[2]];re[s,t[3]];re[s,t[4]];re[s,t[5]];_sk_:=et[s,t[2]];?_sk_!=2{?_sk_!=3{?_sk_!=12{er'C60-I8 sliced foreach source must be list, text, or bytes';}}}t[7][2]=_sk_;
-            ?et[s,t[3]]!=1{er'C59 slice start must be integer';}?et[s,t[4]]!=1{er'C59 slice stop must be integer';}?et[s,t[5]]!=1{er'C59 slice step must be integer';}
+            ag[s,t];re[s,t[4]];re[s,t[5]];_sk_:=et[s,t[2]];?_sk_!=2{?_sk_!=3{?_sk_!=12{er'SLUG S161: Sliced foreach source must be list, text, or bytes.';}}}t[7][2]=_sk_;
+            ?et[s,t[3]]!=1{er'SLUG S124: Slice start must be integer.';}?et[s,t[4]]!=1{er'SLUG S126: Slice stop must be integer.';}?et[s,t[5]]!=1{er'SLUG S125: Slice step must be integer.';}
             s[1]=s[1] 1 +;t[7][0]=0 s[1] -;s[1]=s[1] 1 +;t[7][1]=0 s[1] -;
-            ?ln[s]>=15{s[13]=[:];}pu[s];t[1]=bd[s,t[1],0];ka[s,t[1],nn];_jk_:=0;?_sk_==2{_jk_=2;}ei ?_sk_==12{_jk_=1;}dt[s,t[1],_jk_];rb[s,t[6]];pp[s];?ln[s]>=15{s[13]=[:];}
+            qy[s];pu[s];t[1]=bd[s,t[1],0];ka[s,t[1],nn];_jk_:=0;?_sk_==2{_jk_=2;}ei ?_sk_==12{_jk_=1;}dt[s,t[1],_jk_];?_jk_==0{if ?ln[s]>8{sm[s[8],t[1],[0]];}}rb[s,t[6]];pp[s];qy[s];
         }
         ei ?o==4 {
             rd[s,t[1]];
-            if ?ln[s]<15{pu[s];rb[s,t[2]];pp[s];pu[s];rb[s,t[3]];pp[s];}
+            if ?ln[s]<15{qx[s,t[2]];qx[s,t[3]];}
             ee{
                 _bl_:=lq[s,s[13]];
-                s[13]=lq[s,_bl_];pu[s];rb[s,t[2]];pp[s];_bt_:=lq[s,s[13]];
-                s[13]=lq[s,_bl_];pu[s];rb[s,t[3]];pp[s];_bf_:=lq[s,s[13]];
+                s[13]=lq[s,_bl_];qx[s,t[2]];_bt_:=lq[s,s[13]];
+                s[13]=lq[s,_bl_];qx[s,t[3]];_bf_:=lq[s,s[13]];
                 s[13]=lj[s,_bt_,_bf_];
             }
         }
         ei ?o==5 {
             rd[s,t[1]];
-            if ?ln[s]<15{pu[s];rb[s,t[2]];pp[s];}
+            if ?ln[s]<15{qx[s,t[2]];}
             ee{
                 _bl_:=lq[s,s[13]];
-                s[13]=lq[s,_bl_];pu[s];rb[s,t[2]];pp[s];_bt_:=lq[s,s[13]];
+                s[13]=lq[s,_bl_];qx[s,t[2]];_bt_:=lq[s,s[13]];
                 s[13]=lj[s,_bl_,_bt_];
             }
         }
@@ -959,7 +1003,7 @@
             ro[s,t[2]];j@i:=0;k:=ln[t[3]];wl ?j<k {ro[s,t[3][j]];j=j 1 +;}t[4]=lk[s,t[4]];mt[s,t[4],0];
         }
         ei ?[o==9]/[o==10]{ro[s,t[1]];}
-        ei ?o==11{ro[s,t[1]];ro[s,t[2]];}
+        ei ?o==11{ad[s,t];}
         ei ?o==12{
             j@i:=0;k:=ln[t[1]];wl ?j<k{re[s,t[1][j]];j=j 1 +;}
             LI.ap[t,0];_rs_:=nn;
@@ -976,25 +1020,25 @@
             }
             ##! Snapshot the current proven tagged-return capability at the return site.
             ##! Return IR field 3 is resolver-only metadata; physical return value and kind are unchanged.
-            LI.ap[t,_rs_];
+            LI.ap[t,_rs_];_rkinds_:=[];if ?k>1{_rj_:=0;wl ?_rj_<k{_re_:=t[1][_rj_];_rk_:=et[s,_re_];if ?_rk_==0{cf[s,_re_];if ?ln[_re_]==1{_rt_:=_re_[0];?_rt_[0]==2{_rt_[0]=64;}}_rk_=11;}LI.ap[_rkinds_,_rk_];_rj_=_rj_ 1 +;}}LI.ap[t,_rkinds_];
         }
         ei ?o==13{q:=t[1];j@i:=0;k:=ln[q[2]];wl ?j<k {re[s,q[2][j]];j=j 1 +;}qa[s,q];}
-        ei ?o==16{ro[s,t[1]];ro[s,t[2]];}
+        ei ?o==16{ad[s,t];}
         ei ?o==17{
-            ro[s,t[1]];ro[s,t[2]];ro[s,t[3]];_mb_:= [t[1]];
+            ad[s,t];ro[s,t[3]];_mb_:= [t[1]];
             if ?et[s,_mb_]==4{
                 t[0]=29;t[1]=_mb_;t[2]=[t[2]];t[3]=[t[3]];_mvy_:=et[s,t[3]];_mc_:=ze[s,t[1]];_mv_:=0;
-                if ?_mc_!=nn{_mv_=va[s,t[3],_mc_];}ee{_mv_=_mvy_;if ?_mv_==0{_ma_:=cf[s,t[3]];_mv_=11;}}LI.ap[t,11];LI.ap[t,_mv_];_ky_:=ky[s,t[2]];LI.ap[t,_ky_];LI.ap[t,0];
+                if ?_mc_!=nn{_mv_=va[s,t[3],_mc_];}ee{_mv_=_mvy_;if ?_mv_==0{_ma_:=cf[s,t[3]];_mv_=11;}}af[_mv_,t];_ky_:=ky[s,t[2]];LI.ap[t,_ky_];LI.ap[t,0];
             }
         }
         ei ?o==18{
-            ro[s,t[1]];ro[s,t[3]];_mba_:=t[1];_mv_:=zp[s,t[3]];?_mv_==0{er'C60-I9 map update requires a kind-carrying value';}_ma_:=zq[s,t[3]];
-            if ?_mba_[0]==2{_mm_:=zm[s];if ?in[_mba_[1],_mm_]{_mc_:=gm[_mm_,_mba_[1]];?_ma_!=nn{am[_mc_,_ma_];}}}LI.ap[t,11];LI.ap[t,_mv_];
+            ro[s,t[1]];ro[s,t[3]];_mba_:=t[1];_mv_:=zp[s,t[3]];?_mv_==0{er'SLUG S165: Map update requires a kind-carrying value.';}_ma_:=zq[s,t[3]];
+            if ?_mba_[0]==2{_mm_:=zm[s];if ?in[_mba_[1],_mm_]{_mc_:=gm[_mm_,_mba_[1]];?_ma_!=nn{am[_mc_,_ma_];}}}af[_mv_,t];
         }
         ei ?o==23{ro[s,t[1]];}
-        ei ?o==68{re[s,t[1]];re[s,t[2]];re[s,t[3]];}
+        ei ?o==68{re[s,t[1]];ag[s,t];}
         ei ?o==25{
-            re[s,t[1]];re[s,t[2]];_cc_:=ce[s,t[1]];
+            xd[s,t];_cc_:=ce[s,t[1]];
             if ?_cc_!=nn{
                 _vk_:=et[s,t[2]];_cv_:=nn;
                 if ?_vk_==0{_cv_=cf[s,t[2]];}
@@ -1004,7 +1048,7 @@
                         if ?_bo_[0]==2{if ?_vo_[0]==2{t[0]=16;t[1]=_bo_;t[2]=_vo_;}}
                     }}
                 }}
-                if ?t[0]==25{_vm_:=va[s,t[2],_cc_];LI.ap[t,11];LI.ap[t,_vm_];}
+                if ?t[0]==25{_vm_:=va[s,t[2],_cc_];ae[_vm_,t];}
             }
             ee{
                 ##! Private diagnostic candidate: compact local list append with known element semantic kind.
@@ -1023,34 +1067,34 @@
         }
         ei ?o==26{
             re[s,t[1]];j@i:=0;k:=ln[t[2]];wl ?j<k{re[s,t[2][j]];j=j 1 +;}re[s,t[3]];_bk_:=et[s,t[1]];
-            if ?_bk_==4{?ln[t[2]]!=1{er'C60-I9 map indexed store accepts one key';}_ke_:=t[2][0];_ve_:=t[3];t[0]=29;t[2]=_ke_;t[3]=_ve_;_mvy_:=et[s,t[3]];_mc_:=ze[s,t[1]];_mv_:=0;if ?_mc_!=nn{_mv_=va[s,t[3],_mc_];}ee{_mv_=_mvy_;if ?_mv_==0{_ma_:=cf[s,t[3]];_mv_=11;}}LI.ap[t,11];LI.ap[t,_mv_];_ky_:=ky[s,t[2]];LI.ap[t,_ky_];LI.ap[t,0];}
-            ee{_cc_:=ce[s,t[1]];if ?_cc_!=nn{_vm_:=va[s,t[3],_cc_];LI.ap[t,11];LI.ap[t,_vm_];}}
+            if ?_bk_==4{?ln[t[2]]!=1{er'SLUG S162: Map indexed store accepts one key.';}_ke_:=t[2][0];_ve_:=t[3];t[0]=29;t[2]=_ke_;t[3]=_ve_;_mvy_:=et[s,t[3]];_mc_:=ze[s,t[1]];_mv_:=0;if ?_mc_!=nn{_mv_=va[s,t[3],_mc_];}ee{_mv_=_mvy_;if ?_mv_==0{_ma_:=cf[s,t[3]];_mv_=11;}}af[_mv_,t];_ky_:=ky[s,t[2]];LI.ap[t,_ky_];LI.ap[t,0];}
+            ee{_cc_:=ce[s,t[1]];if ?_cc_!=nn{_vm_:=va[s,t[3],_cc_];ae[_vm_,t];}}
         }
         ei ?o==27{re[s,t[1]];}
-        ei ?o==28{re[s,t[1]];re[s,t[2]];}
+        ei ?o==28{xd[s,t];}
         ei ?o==29{
-            re[s,t[1]];re[s,t[2]];re[s,t[3]];_mvy_:=et[s,t[3]];_mc_:=ze[s,t[1]];_mv_:=0;
-            if ?_mc_!=nn{_mv_=va[s,t[3],_mc_];}ee{_mv_=_mvy_;if ?_mv_==0{_ma_:=cf[s,t[3]];_mv_=11;}}LI.ap[t,11];LI.ap[t,_mv_];
+            re[s,t[1]];ag[s,t];_mkbase_:=et[s,t[1]];if ?_mkbase_>0{?![[_mkbase_==3]/[_mkbase_==4]]{er'SLUG S170: Mutation requires a list or map target.';}}_mvy_:=et[s,t[3]];_mc_:=ze[s,t[1]];_mv_:=0;
+            if ?_mc_!=nn{_mv_=va[s,t[3],_mc_];}ee{_mv_=_mvy_;if ?_mv_==0{_ma_:=cf[s,t[3]];_mv_=11;}}af[_mv_,t];
             _ky_:=ky[s,t[2]];LI.ap[t,_ky_];
             if ?ln[t[1]]==1{_mba_:=t[1][0];if ?_mba_[0]==2{if ?ln[t[2]]==1{_mka_:=t[2][0];if ?_mka_[0]==20{ks[s,_mba_[1],_mka_[1],_mvy_];}}}}
         }
         ei ?o==38{
             re[s,t[1]];j@i:=0;k:=ln[t[2]];wl ?j<k{re[s,t[2][j]];j=j 1 +;}re[s,t[3]];_bk_:=et[s,t[1]];
-            ?_bk_==1{er'C63 indexed assignment requires an indexable collection';}?_bk_==6{er'C63 indexed assignment requires an indexable collection';}?_bk_==7{er'C63 indexed assignment requires an indexable collection';}?_bk_==9{er'C63 indexed assignment requires an indexable collection';}
+            ##! Non-indexable typed bases retain their kind for the generic runtime assignment error.
             if ?_bk_==0{_ba_:=cf[s,t[1]];if ?_ba_!=nn{_bn_:=ln[_ba_];_bi_:=0;_all3_:=1;_all4_:=1;wl ?_bi_<_bn_{_bkv_:=_ba_[_bi_];?_bkv_!=3{_all3_=0;}?_bkv_!=4{_all4_=0;}_bi_=_bi_ 1 +;}if ?_all3_==1{_bk_=3;}ei ?_all4_==1{_bk_=4;}}}
             if ?_bk_==4{
-                ?ln[t[2]]!=1{er'C63 map indexed assignment accepts one key';}_md_:=t[4];_ke_:=t[2][0];t[0]=29;t[2]=_ke_;t[4]=11;
+                ?ln[t[2]]!=1{er'SLUG S168: Map indexed assignment accepts one key.';}_md_:=t[4];_ke_:=t[2][0];t[0]=29;t[2]=_ke_;t[4]=11;
                 _mvy_:=et[s,t[3]];_mc_:=ze[s,t[1]];_mv_:=0;if ?_mc_!=nn{_mv_=va[s,t[3],_mc_];}ee{_mv_=_mvy_;if ?_mv_==0{_ma_:=cf[s,t[3]];_mv_=11;}}
                 LI.ap[t,_mv_];_ky_:=ky[s,t[2]];LI.ap[t,_ky_];LI.ap[t,_md_];
                 if ?ln[t[1]]==1{_mba_:=t[1][0];if ?_mba_[0]==2{if ?ln[t[2]]==1{_mka_:=t[2][0];if ?_mka_[0]==20{ks[s,_mba_[1],_mka_[1],_mvy_];}}}}
             }
             ei ?_bk_==3{
                 LI.pp[t];t[0]=26;_cc_:=ce[s,t[1]];
-                if ?_cc_!=nn{_vm_:=va[s,t[3],_cc_];LI.ap[t,11];LI.ap[t,_vm_];}
-                ee{_vm_:=et[s,t[3]];if ?_vm_==0{_va_:=cf[s,t[3]];?_va_==nn{_vm_=11;}ei ?ln[_va_]==1{_vm_=_va_[0];}ee{_vm_=11;}}LI.ap[t,12];LI.ap[t,_vm_];}
+                if ?_cc_!=nn{_vm_:=va[s,t[3],_cc_];ae[_vm_,t];}
+                ee{_vm_:=et[s,t[3]];if ?_vm_==0{_va_:=cf[s,t[3]];?_va_==nn{_vm_=11;}ei ?ln[_va_]==1{_vm_=_va_[0];?_vm_==0{_vm_=11;}}ee{_vm_=11;}}LI.ap[t,12];LI.ap[t,_vm_];}
             }
             ee{
-                _mvy_:=et[s,t[3]];if ?_mvy_==0{_ma_:=cf[s,t[3]];if ?_ma_==nn{_mvy_=11;}ei ?ln[_ma_]==1{_mvy_=_ma_[0];}ee{_mvy_=11;}}
+                _mvy_:=et[s,t[3]];if ?_mvy_==0{_ma_:=cf[s,t[3]];if ?_ma_==nn{_mvy_=11;}ei ?ln[_ma_]==1{_mvy_=_ma_[0];?_mvy_==0{_mvy_=11;}}ee{_mvy_=11;}}
                 LI.ap[t,_mvy_];
                 ##! Candidate: generic index-store IR layout [38,base,indices,value,mode,value_kind,base_kind,index_kind].
                 _tm_:=_bk_;?_tm_==0{_tm_=11;}LI.ap[t,_tm_];
@@ -1061,26 +1105,29 @@
         ei ?o==30{re[s,t[1]];y:=et[s,t[1]];if ?y==0{_pa_:=cf[s,t[1]];if ?_pa_!=nn{?vc[_pa_,30]==0{y=0;}ee{y=10;}}ee{if ?ln[t[1]]==1{if ?t[1][0][0]==19{y=10;}}}}t[2]=y;}
         ei ?o==31{re[s,t[2]];}
         ei ?o==32{
-            ?ln[s]>=15{s[13]=[:];}pu[s];rb[s,t[1]];pp[s];
-            if ?t[3]!=nn{?ln[s]>=15{s[13]=[:];}
+            qy[s];qx[s,t[1]];
+            if ?t[3]!=nn{qy[s];
                 s[1]=s[1] 1 +;t[5]=0 s[1] -;dt[s,t[5],5];LI.ap[s[4],t[5]];pu[s];
                 if ?t[2]!=nn{t[2]=bd[s,t[2],0];ka[s,t[2],nn];dt[s,t[2],5];}
                 rb[s,t[3]];pp[s];LI.pp[s[4]];
             }
-            if ?t[4]!=nn{?ln[s]>=15{s[13]=[:];}pu[s];rb[s,t[4]];pp[s];}
-            ?ln[s]>=15{s[13]=[:];}
+            if ?t[4]!=nn{qy[s];qx[s,t[4]];}
+            qy[s];
         }
         ei ?o==34{
             ##! RHS resolves before any :=/::= target is committed.
-            re[s,t[4]];_ry_:=et[s,t[4]];_mt_:=t[2];_yt_:=t[3];_mo_:=t[1];_j_:=0;_mn_:=ln[_mt_];
+            _captargets_:=[];if ?ln[t]>5{_captargets_=t[5];LI.pp[t];}re[s,t[4]];_ry_:=et[s,t[4]];_mt_:=t[2];_yt_:=t[3];_mo_:=t[1];_j_:=0;_mn_:=ln[_mt_];_lam_:=0;_tuple_:=0;if ?ln[t[4]]==1{_call_:=t[4][0];if ?_call_[0]==91{_lam_=1;_tuple_=1;LI.ap[_call_,1];}ei ?_call_[0]==6{_tuple_=1;}}
             wl ?_j_<_mn_{_nm_:=_mt_[_j_];_tk_:=_yt_[_j_];_id_:=0;
-                if ?_tk_>0{if ?_ry_>0{?_tk_!=_ry_{er'C57 assignment violates declared target type';}}}
-                if ?_mo_==1{_id_=bd[s,_nm_,0];_mt_[_j_]=[2,_id_];if ?_tk_>0{dt[s,_id_,_tk_];}ee{dt[s,_id_,_ry_];}}
+                if ?_tuple_==0{if ?_tk_>0{if ?_ry_>0{?_tk_!=_ry_{er'SLUG S107: Assignment violates declared target type. Compare the declared type with the value being assigned or returned.';}}}}
+                if ?_mo_==1{_isglobal_:=0;if ?ln[_captargets_]>_j_{_isglobal_=_captargets_[_j_];}if ?_isglobal_==1{_capentry_:=gr[s,_nm_];_mt_[_j_]=[7,_capentry_[0]];if ?_tk_>0{_capentry_[2]=_tk_;}ee{_capentry_[2]=_ry_;}}ee{_id_=bd[s,_nm_,0];_mt_[_j_]=[2,_id_];if ?_tk_>0{dt[s,_id_,_tk_];}ee{dt[s,_id_,_ry_];}}}
                 ei ?_mo_==3{_id_=bd[s,_nm_,1];_mt_[_j_]=[2,_id_];if ?_tk_>0{dt[s,_id_,_tk_];}ee{dt[s,_id_,_ry_];}}
-                ee{_le_:=lf[s,_nm_];if ?_le_!=nn{?_le_[1]==1{er'C9 immutable binding cannot be updated';}_mt_[_j_]=[2,_le_[0]];?_tk_>0{mt[s,_le_[0],_tk_];}}
-                    ee{_ge_:=gr[s,_nm_];if ?_ge_==nn{_id_=bd[s,_nm_,0];_mt_[_j_]=[2,_id_];if ?_tk_>0{dt[s,_id_,_tk_];}ee{dt[s,_id_,_ry_];}}ee{?_ge_[1]==1{er'C50 immutable global cannot be updated';}_mt_[_j_]=[7,_ge_[0]];?_tk_>0{_ge_[2]=_tk_;}}}}
+                ee{_le_:=lf[s,_nm_];if ?_le_!=nn{?_le_[1]==1{er'SLUG S173: Cannot update an immutable binding declared with ::=. Declare it with := if it must change.';}_mt_[_j_]=[2,_le_[0]];if ?_tk_>0{mt[s,_le_[0],_tk_];}ee{?_tuple_==0{mt[s,_le_[0],_ry_];}}}
+                    ee{_ge_:=gr[s,_nm_];if ?_ge_==nn{_id_=bd[s,_nm_,0];_mt_[_j_]=[2,_id_];if ?_tk_>0{dt[s,_id_,_tk_];}ee{dt[s,_id_,_ry_];}}ee{?_ge_[1]==1{er'SLUG S104: Cannot update an immutable global declared with ::=. Declare it with := if it must change.';}_mt_[_j_]=[7,_ge_[0]];if ?ln[_ge_]>3{_ct_:=_ge_[3];?_tuple_==0{gw[s,t[4],_ry_,_ct_];}_mt_[_j_]=[7,_ge_[0],_ct_];}ee{if ?_tk_>0{_ge_[2]=_tk_;}ee{?_tuple_==0{_ge_[2]=_ry_;}}}}}}
+                if ?_tuple_==1{_target_:=_mt_[_j_];if ?_target_[0]==2{_id_=_target_[1];ka[s,_id_,[0]];if ?_tk_>0{dt[s,_id_,_tk_];}ee{dt[s,_id_,0];}}ee{if ?ln[_target_]<3{_capentry_:=gr[s,_nm_];if ?_capentry_!=nn{_capentry_[2]=0;}ee{er'SLUG S105: Tuple assignment to unknown global binding.';}}}}
+                if ?_tuple_==0{_target_:=_mt_[_j_];if ?_target_[0]==2{_id_=_target_[1];kv[s,_id_,_ry_,t[4]];ca[s,_id_,ce[s,t[4]]];za[s,_id_,ze[s,t[4]]];lc[s,_id_,t[4]];}}
                 _j_=_j_ 1 +;
             }
+            LI.ap[t,_ry_];
         }
         ei ?o==35{_fc_:=t[1];_j_:=0;_mn_:=ln[_fc_[2]];wl ?_j_<_mn_{re[s,_fc_[2][_j_]];_j_=_j_ 1 +;}qa[s,_fc_];}
         ei ?o==36{re[s,t[1]];_ak_:=et[s,t[1]];if ?_ak_==0{_ac_:=cf[s,t[1]];if ?_ac_!=nn{_ak_=11;}ee{
@@ -1090,7 +1137,7 @@
                 ei ?_ao_==19{?ln[_ar_]>3{?_ar_[3]>=11{_ak_=11;}}}
                 ei ?_ao_==38{?ln[_ar_]>3{?_ar_[3]==11{_ak_=11;}}}
             }
-        }}LI.ap[t,_ak_];}
+        }}if ?ln[t]>3{t[2]=_ak_;}ee{LI.ap[t,_ak_];}}
         ei ?o==72{re[s,t[1]];_ak_:=et[s,t[1]];if ?ln[t[1]]==1{_vo_:=t[1][0];if ?_vo_[0]==2{_vo_[0]=64;_ak_=11;}}if ?_ak_==0{_ac_:=cf[s,t[1]];if ?_ac_!=nn{_ak_=11;}ee{
             _ae_:=t[1];if ?ln[_ae_]==1{_ar_:=_ae_[0];_ao_:=_ar_[0];
                 if ?_ao_==2{_ar_[0]=64;_ak_=11;}
@@ -1098,14 +1145,14 @@
                 ei ?_ao_==19{?ln[_ar_]>3{?_ar_[3]>=11{_ak_=11;}}}
                 ei ?_ao_==38{?ln[_ar_]>3{?_ar_[3]==11{_ak_=11;}}}
             }
-        }}LI.ap[t,_ak_];}ei ?o==73{re[s,t[1]];}ei ?o==79{rd[s,t[1]];}ei ?o>=80{if ?o<=88{
+        }}LI.ap[t,_ak_];}ei ?o==73{re[s,t[1]];}ei ?o==79{rd[s,t[1]];}ei ?[[o>=80]+[o<=88]]/[o==96]{if ?[o<=88]/[o==96]{
             _nj_:=0;wl ?_nj_<ln[t[1]]{re[s,t[1][_nj_]];_nj_=_nj_ 1 +;}
-            _nkinds_:=[];_ni_:=0;wl ?_ni_<ln[t[1]]{_nk_:=et[s,t[1][_ni_]];if ?_nk_==0{_nc_:=cf[s,t[1][_ni_]];}LI.ap[_nkinds_,_nk_];_ni_=_ni_ 1 +;}
+            _nkinds_:=[];_ni_:=0;wl ?_ni_<ln[t[1]]{_nk_:=et[s,t[1][_ni_]];if ?_nk_==0{_nc_:=cf[s,t[1][_ni_]];if ?o==96{?_nc_!=nn{_nk_=11;}}}LI.ap[_nkinds_,_nk_];_ni_=_ni_ 1 +;}
             if ?ln[t]>2{t[2]=_nkinds_;}ee{LI.ap[t,_nkinds_];}
         }}
         ei ?o==33{
             if ?ln[t[1]]>0{re[s,t[1]];y:=et[s,t[1]];LI.ap[t,y];LI.ap[t,0];}
-            ee{q:=s[4];?ln[q]==0{er'C54 bare raise outside catch';}z:=ln[q] 1 -;h:=q[z];v:=[2,h];t[1]=[v];LI.ap[t,5];LI.ap[t,1];}
+            ee{q:=s[4];?ln[q]==0{er'SLUG S106: Bare er can only rethrow an error inside a catch block. Provide an error value if you intend to raise a new error.';}z:=ln[q] 1 -;h:=q[z];v:=[2,h];t[1]=[v];LI.ap[t,5];LI.ap[t,1];}
         }
         i=i 1 +;
     }
@@ -1124,13 +1171,13 @@
 
 
 ~go f d x v a i {
-    _u_:=f[i][0];if ?in[_u_,v]{_q_:=gm[v,_u_];if ?_q_>0{rv 0;}}
-    sm[v,_u_,1];_ds_:=gm[d,_u_];_j_:=0;_dn_:=ln[_ds_];
+    _u_:=f[i][0];_slot_@i:=hg[x,_u_];?v[_slot_]>0{rv 0;}
+    v[_slot_]=1;_ds_:=d[_slot_];_j_:=0;_dn_:=ln[_ds_];
     wl ?_j_<_dn_ {
-        _z_:=_ds_[_j_];if ?in[_z_,x]{go[f,d,x,v,a,gm[x,_z_]];}
+        _z_:=_ds_[_j_];_target_@i:=hg[x,_z_];if ?_target_>=0{go[f,d,x,v,a,_target_];}
         _j_=_j_ 1 +;
     }
-    sm[v,_u_,2];LI.ap[a,i];rv 0;
+    v[_slot_]=2;LI.ap[a,i];rv 0;
 }
 
 
@@ -1184,13 +1231,13 @@
     m:=[:];gc[a,m];d:=[];ge[a,m,d];rv d;
 }
 
-~rf f g m p d l {
-    _ni_:=ln[f];_fi_:=0;_ix_:=[:];_dep_:=[:];
-    wl ?_fi_<_ni_ {sm[_ix_,f[_fi_][0],_fi_];_calls_:=gf[f[_fi_][2]];sm[_dep_,f[_fi_][0],_calls_];_fi_=_fi_ 1 +;}
-    _ord_:=[];_vis_:=[:];_fi_=0;wl ?_fi_<_ni_{go[f,_dep_,_ix_,_vis_,_ord_,_fi_];_fi_=_fi_ 1 +;}
+~rf f g m p d l _ix_ {
+    _ni_:=ln[f];_fi_:=0;_dep_:=[];_vis_:=[];
+    wl ?_fi_<_ni_ {_calls_:=gf[f[_fi_][2]];LI.ap[_dep_,_calls_];LI.ap[_vis_,0];_fi_=_fi_ 1 +;}
+    _ord_:=[];_fi_=0;wl ?_fi_<_ni_{go[f,_dep_,_ix_,_vis_,_ord_,_fi_];_fi_=_fi_ 1 +;}
     _oi_:=0;n@i:=ln[f];
     wl ?_oi_<n {i:=_ord_[_oi_];
-        u:=f[i];s:=ns[g];LI.ap[s,m];LI.ap[s,d];LI.ap[s,[:]];LI.ap[s,[:]];zm[s];LI.ap[s,l];LI.ap[s,[:]];LI.ap[s,[]];w:=gm[p,u[0]];j@i:=0;k:=ln[u[1]];
+        u:=f[i];s:=ns[g];LI.ap[s,m];LI.ap[s,d];LI.ap[s,[:]];LI.ap[s,[:]];zm[s];LI.ap[s,l];LI.ap[s,[:]];LI.ap[s,[]];w:=hn[p,u[0]];j@i:=0;k:=ln[u[1]];
         wl ?j<k {u[1][j]=bd[s,u[1][j],0];ka[s,u[1][j],nn];if ?w[j]==0{sm[s[9],u[1][j],0 j 1 + -];}dt[s,u[1][j],w[j]];j=j 1 +;}
         rb[s,u[2]];_rl_:=[0,1,[]];ly[s,u[2],_rl_];if ?_rl_[0]==1{if ?_rl_[1]==1{sm[l,u[0],_rl_[2]];}}_oi_=_oi_ 1 +;
     }
@@ -1205,25 +1252,41 @@
 ~xq d n {rv wb[d,[1,n]];}
 ~xz a n {rv wc[a,[1,n]];}
 ##! Collect function-local declarations to exclude them from root-global capture.
-~qh a n {i:=0;z@i:=ln[a];wl ?i<z{t:=a[i];o@i:=t[0];if ?o==1{sm[n,t[1],1];}ei ?o==4{qh[t[2],n];qh[t[3],n];}ei ?o==5{qh[t[2],n];}ei ?o==20{qh[t[3],n];}ei ?o==21{qh[t[2],n];}ei ?o==22{qh[t[4],n];}ei ?o==32{qh[t[1],n];?t[3]!=nn{qh[t[3],n];}?t[4]!=nn{qh[t[4],n];}}ei ?o==37{qh[t[6],n];}i=i 1 +;}rv 0;}
+~qh a n {i:=0;z@i:=ln[a];wl ?i<z{t:=a[i];o@i:=t[0];if ?o==1{sm[n,t[1],1];}ei ?o==34{if ?[t[1]==1]/[t[1]==3]{_declidx_:=0;_declnames_:=t[2];wl ?_declidx_<ln[_declnames_]{sm[n,_declnames_[_declidx_],1];_declidx_=_declidx_ 1 +;}}}ei ?o==4{qh[t[2],n];qh[t[3],n];}ei ?o==5{qh[t[2],n];}ei ?o==20{qh[t[3],n];}ei ?o==21{qh[t[2],n];}ei ?o==22{qh[t[4],n];}ei ?o==32{qh[t[1],n];?t[3]!=nn{qh[t[3],n];}?t[4]!=nn{qh[t[4],n];}}ei ?o==37{qh[t[6],n];}i=i 1 +;}rv 0;}
 ~zz p d {
  f:=p[0];_capture_:=[:];_fi_:=0;_fn_:=ln[f];
+ ##! Class lowering adds one compiler-private whole-root finalizer try. Its body
+ ##! is the original root lexical scope for capture discovery, not a user block.
+ _roots_:=p[1];_finalroot_:=0;_di_:=0;wl ?_di_<ln[d]{_decl_:=d[_di_];if ?_decl_[0]=='_SLUGFINREG_'{_finalroot_=1;}_di_=_di_ 1 +;}
+ if ?_finalroot_==1{if ?ln[_roots_]==1{if ?_roots_[0][0]==32{_roots_=_roots_[0][1];}}}
+ ##! Only root declaration statements can become captured globals.
+ ##! Collect the exact original candidates once rather than scan every
+ ##! executable root statement for each function. Preserve declaration
+ ##! order and original IR references, including multi-target declarations.
+ _rootdecls_:=[];_rdi_@i:=0;_rdn_@i:=ln[_roots_];wl ?_rdi_<_rdn_{t:=_roots_[_rdi_];if ?t[0]==1{LI.ap[_rootdecls_,t];}ei ?t[0]==34{?t[1]==1{LI.ap[_rootdecls_,t];}}_rdi_=_rdi_1+;}
  wl ?_fi_<_fn_ {
   u:=f[_fi_];_reads_:=[:];xz[u[2],_reads_];_qv_:=[:];qh[u[2],_qv_];
-  _roots_:=p[1];_ri_:=0;_rn_:=ln[_roots_];
+  _ri_:=0;_rn_:=ln[_rootdecls_];
   wl ?_ri_<_rn_ {
-   t:=_roots_[_ri_];if ?t[0]==1 {
+   t:=_rootdecls_[_ri_];if ?t[0]==1 {
     v:=t[1];if ?in[v,_reads_] {
      _params_:=u[1];_pi_:=0;_pn_:=ln[_params_];_shadow_:=0;
      wl ?_pi_<_pn_{?_params_[_pi_]==v{_shadow_=1;bl;}_pi_=_pi_ 1 +;}
      ?_shadow_==0{?![in[v,_qv_]]{sm[_capture_,v,1];}}
     }
    }
+   ei ?t[0]==34{if ?t[1]==1{_bindnames_:=t[2];_bindidx_:=0;
+    wl ?_bindidx_<ln[_bindnames_]{_bindname_:=_bindnames_[_bindidx_];if ?in[_bindname_,_reads_]{
+     _bindparams_:=u[1];_bindpi_:=0;_bindshadow_:=0;
+     wl ?_bindpi_<ln[_bindparams_]{?_bindparams_[_bindpi_]==_bindname_{_bindshadow_=1;bl;}_bindpi_=_bindpi_ 1 +;}
+     ?_bindshadow_==0{?![in[_bindname_,_qv_]]{sm[_capture_,_bindname_,1];}}
+    }_bindidx_=_bindidx_ 1 +;}
+   }}
    _ri_=_ri_ 1 +;
   }
   _fi_=_fi_ 1 +;
  }
- a:=p[1];i@i:=0;n@i:=ln[a];_seen_:=[:];j@i:=0;b@i:=ln[d];
+ a:=_roots_;i@i:=0;n@i:=ln[a];_seen_:=[:];j@i:=0;b@i:=ln[d];
  wl ?j<b {q:=d[j];sm[_seen_,q[0],1];j=j 1 +;}
  wl ?i<n {
   t:=a[i];if ?t[0]==1 {
@@ -1232,16 +1295,17 @@
     t[0]=2;a[i]=t;
    }
   }
+  ei ?t[0]==34{if ?t[1]==1{_captargets_:=[];_capany_:=0;_capidx_:=0;_caplist_:=t[2];wl ?_capidx_<ln[_caplist_]{_capname_:=_caplist_[_capidx_];if ?in[_capname_,_capture_]{_capany_=1;LI.ap[_captargets_,1];if ?![in[_capname_,_seen_]]{LI.ap[d,[_capname_,[[1,0]],0]];sm[_seen_,_capname_,1];}}ee{LI.ap[_captargets_,0];}_capidx_=_capidx_ 1 +;}if ?_capany_==1{LI.ap[t,_captargets_];}}}
   i=i 1 +;
  }
  rv d;
 }
 ~rs p {
     d:=p[2];d=zz[p,d];g:=[:];i@i:=0;n:=ln[d];
-    wl ?i<n{q:=d[i];v:=q[0];?in[v,g]{er'C50 duplicate global declaration';}sm[g,v,[i,q[2],0]];i=i 1 +;}
+    wl ?i<n{q:=d[i];v:=q[0];?in[v,g]{er'SLUG S102: Duplicate global declaration. Use distinct names within the same scope or module.';}if ?ln[q]>3{sm[g,v,[i,q[2],q[3][0],q[3]]];}ee{sm[g,v,[i,q[2],0]];}i=i 1 +;}
     s:=ns[g];a:=[[0]];LI.pp[a];i=0;
-    wl ?i<n{q:=d[i];re[s,q[1]];y:=et[s,q[1]];e:=gm[g,q[0]];e[2]=y;LI.ap[a,[31,e[0],q[1],y]];i=i 1 +;}
-    _pc_:=[:];?ln[p]>3{_pc_=kh[p[3]];}m:=km[p[0]];z:=dm[p[0],m];w:=pm[p[0],p[1],d,m,_pc_];_lr_:=[:];rf[p[0],g,m,w,z,_lr_];ix[p[0],z];ib[p[0],z];s=ns[g];LI.ap[s,m];LI.ap[s,z];LI.ap[s,[:]];rb[s,p[1]];_jp_:=jf[p[0],p[1],d,_pc_];jm[p[0],z,_jp_];_ji_:=0;_jn_:=ln[p[0]];wl ?_ji_<_jn_{jr[p[0][_ji_][2],p[0][_ji_][0]];_ji_=_ji_ 1 +;}i=0;n=ln[p[1]];wl ?i<n{LI.ap[a,p[1][i]];i=i 1 +;}p[1]=a;p[2]=ln[d];rv p;
+    wl ?i<n{q:=d[i];re[s,q[1]];ab[q[1]];y:=et[s,q[1]];e:=gm[g,q[0]];if ?ln[e]>3{_ct_:=e[3];gw[s,q[1],y,_ct_];e[2]=_ct_[0];LI.ap[a,[31,e[0],q[1],y,_ct_]];}ee{e[2]=y;LI.ap[a,[31,e[0],q[1],y]];}i=i 1 +;}
+    _pc_:=[:];?ln[p]>3{_pc_=kh[p[3]];}_sym_:=hz[p[0]];m:=km[p[0],_sym_];z:=dm[p[0],m];w:=pm[p[0],p[1],d,m,_pc_];_lr_:=[:];rf[p[0],g,m,w,z,_lr_,_sym_];ix[p[0],z];ib[p[0],z];s=ns[g];LI.ap[s,m];LI.ap[s,z];LI.ap[s,[:]];rb[s,p[1]];_jp_:=jf[p[0],p[1],d,_pc_,_sym_];jm[p[0],z,_jp_];_ji_:=0;_jn_:=ln[p[0]];wl ?_ji_<_jn_{jr[p[0][_ji_][2],p[0][_ji_][0]];_ji_=_ji_ 1 +;}i=0;n=ln[p[1]];wl ?i<n{LI.ap[a,p[1][i]];i=i 1 +;}p[1]=a;p[2]=ln[d];PA.jr[];rv p;
 }
 
 ~ju x@i {rv x;}
@@ -1251,7 +1315,7 @@
 ##! OPT102: one schema-driven resolver walker for the six existing analysis modes.
 ##! Ordered child paths and the mode-dependent call hooks retain exact behavior.
 ~we {
-    ?_srready_==1{rv 0;}_sretable_=[0,0,1,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,3,5,0,6,7,0,5,7,0,7,10,5,0,0,7,11,12,0,7,0,7,0,7,13,7,7,7,7,0,7,5,0,7,7,7,0,7,0,0,8,0,0,0,0,0,7,7,0,0,0,0,0,0,9,9,9,9,9,9,9,9,9,0,0,0,0,0,0,0];_srstable_=[0,10,10,0,14,15,0,0,0,0,0,0,6,16,0,0,0,0,0,10,17,18,19,0,0,5,20,7,5,12,7,10,21,13,11,16,7,22,20,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,7,7,0,0,0,0,0,0,9,9,9,9,9,9,9,9,9,0,0,0,0,0,0,0];_srpattern_=[0,0,0,0,0,16,0,0,0,0,17,0,0,0,0,18,0,0,0,0,19,0,0,0,0,1,2,0,0,0,14,0,0,0,0,1,0,0,0,0,20,0,0,0,0,21,0,0,0,0,2,0,0,0,0,4,0,0,0,0,1,2,3,0,0,22,0,0,0,0,13,8,9,0,0,13,8,0,0,0,23,0,0,0,0,2,9,0,0,0,1,8,0,0,0,2,3,10,0,0,1,15,3,0,0,24,0,0,0,0,2,3,4,5,12];_srready_=1;rv 0;
+    ?_srready_==1{rv 0;}_sretable_=[0,0,1,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,3,5,0,6,7,0,5,7,0,7,10,5,0,0,7,11,12,0,7,0,7,0,7,13,7,7,7,7,0,7,5,0,7,7,7,0,7,0,0,8,0,0,0,0,0,7,7,0,0,0,0,0,0,9,9,9,9,9,9,9,9,9,0,0,0,0,0,0,0,9];_srstable_=[0,10,10,0,14,15,0,0,0,0,0,0,6,16,0,0,0,0,0,10,17,18,19,0,0,5,20,7,5,12,7,10,21,13,11,16,7,22,20,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,7,7,0,0,0,0,0,0,9,9,9,9,9,9,9,9,9,0,0,0,0,0,0,0,9];_srpattern_=[0,0,0,0,0,16,0,0,0,0,17,0,0,0,0,18,0,0,0,0,19,0,0,0,0,1,2,0,0,0,14,0,0,0,0,1,0,0,0,0,20,0,0,0,0,21,0,0,0,0,2,0,0,0,0,4,0,0,0,0,1,2,3,0,0,22,0,0,0,0,13,8,9,0,0,13,8,0,0,0,23,0,0,0,0,2,9,0,0,0,1,8,0,0,0,2,3,10,0,0,1,15,3,0,0,24,0,0,0,0,2,3,4,5,12];_srready_=1;rv 0;
 }
 ~wa e _ctx_ {we[];t:=_sretable_;wd[e,_ctx_,t];rv 0;}
 ~wc a _ctx_ {we[];t:=_srstable_;wd[a,_ctx_,t];rv 0;}
@@ -1291,3 +1355,36 @@
         i=i 1 +;
     }rv 0;
 }
+
+##! Validate known assignment kinds; unknown dynamic locals must carry their actual runtime tag.
+~gw s e y@i c {_want_@i:=c[0];if ?y>0{?y!=11{?y!=_want_{er'SLUG S103: Global assignment violates declared type. Compare the declared type with the value being assigned or returned.';}rv 0;}}
+ q:=cf[s,e];if ?q==nn{if ?ln[e]==1{t:=e[0];?t[0]==2{t[0]=64;}}}rv 0;}
+
+~aa s e {re[s,e];k:=et[s,e];if ?k==0{cf[s,e];if ?ln[e]==1{q:=e[0];?q[0]==2{q[0]=64;}}k=11;}rv k;}
+
+~ab e {?ln[e]!=1{rv e;}t:=e[0];if ?t[0]==91{if ?ln[t]>4{t[4]=2;}ee{LI.ap[t,2];}rv e;}?t[0]!=6{rv e;}if ?ln[t]>4{if ?ln[t]>5{t[5]=1;}ee{LI.ap[t,1];}}rv e;}
+
+##! Static feasibility descriptor. Invalid descriptors still evaluate the value and return false.
+~cv c@s {n@i:=ln[c];?n==0{rv [0,0];}x:=c[0:1];if ?x=='s'{?n==1{rv [4,0];}rv [0,0];}if ?x=='b'{?n==1{rv [5,0];}rv [0,0];}if ?x=='f'{if ?[c=='f']/[c=='f64']{rv [3,64];}rv [0,0];}m@i:=0;if ?x=='i'{m=1;}ei ?x=='u'{m=2;}?m==0{rv [0,0];}?n==1{rv [m,64];}w:=c[1:n];if ?w=='8'{rv [m,8];}ei ?w=='16'{rv [m,16];}ei ?w=='32'{rv [m,32];}ei ?w=='64'{rv [m,64];}rv [0,0];}
+
+~ud n {_str_:=@s|n|;_alphabet_:='abcdefghijklmnopqrstuvwxyz';_idx_@i:=0;wl ?_idx_<26{_ascii_:=_idx_ 97 +;_num_:=@s|_ascii_|;if ?_str_==_num_{rv _alphabet_[_idx_:_idx_ 1 +];}_idx_=_idx_ 1 +;}rv _str_;}
+
+##! Private repeated pure call-sequence helpers.
+~ac a{LI.pp[a];LI.pp[a];rv 0;}
+~ad s t{ro[s,t[1]];ro[s,t[2]];rv 0;}
+~ae _vm_ t{LI.ap[t,11];LI.ap[t,_vm_];rv 0;}
+~af _mv_ t{LI.ap[t,11];LI.ap[t,_mv_];rv 0;}
+~ag s t{re[s,t[2]];re[s,t[3]];rv 0;}
+~ah d l p t{jj[t[2],d,l,p];jj[t[3],d,l,p];rv 0;}
+
+##! Shared resolver operations, preserving binding and provenance order.
+~qv s t y@i {_km_:=kv[s,t[1],y,t[2]];LI.ap[t,_km_];ca[s,t[1],ce[s,t[2]]];za[s,t[1],ze[s,t[2]]];lc[s,t[1],t[2]];rv 0;}
+~qw s t {re[s,t[2]];ab[t[2]];rv et[s,t[2]];}
+~qx s a {pu[s];rb[s,a];pp[s];rv 0;}
+~qy s {?ln[s]>=15{s[13]=[:];}rv 0;}
+~qz s a {qy[s];qx[s,a];qy[s];rv 0;}
+~xa q n {_name_:=ud[n];_msg_:=sx['SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: ',_name_];er dr[q,_msg_];}
+
+~xb s e {k@i:=et[s,e];if ?k==0{cf[s,e];if ?ln[e]==1{t:=e[0];?t[0]==2{t[0]=64;}}k=11;}rv k;}
+~xc {er'SLUG S003: Cannot index a structured error record with list or map syntax. Use co[e] to inspect the error or convert it to text with @s.';}
+~xd s t {re[s,t[1]];re[s,t[2]];rv 0;}

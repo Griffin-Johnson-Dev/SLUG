@@ -1,0 +1,1 @@
+a:=[14,7];s:=a[0];b:=s;i:=1;wl?i<ln[a]{v:=a[i];t:=s v+;?t>v{s=t;}ee{s=v;}?s>b{b=s;}i=i1+;}co[b];

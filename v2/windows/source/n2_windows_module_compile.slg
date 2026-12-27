@@ -6,13 +6,13 @@
 >'class_lower.slg':LO
 >'n2_codegen_windows_x86_64.slg':WG
 >'pe64_windows.slg':PE
+>'bytebuf.slg':BT
 >'@std/fs':FS
 >'@std/sys':SY
 
 a:=av[];?ln[a]!=2{er'usage: n2_windows_module_compile <input.slg> <output.exe>';}
 co['read'];s:=ML.zu[a[0]];
-co['lower'];s=LO.lo[s];
+co['lower'];s=LO.lo[s];ML.dr[s,LO.dm[]];
 co['parse'];r:=PA.px[s];s=BN.nv[];
 co['codegen'];q:=WG.cg[r];r=BN.nv[];
-co['pe'];e:=PE.pg[q[0],q[1]];q=BN.nv[];
-co['write'];FS.fw[a[1],e];co[ln[e]];
+co['pe'];e:=PE.wp[q[0],q[1],a[1]];q=BN.nv[];co['write'];co[e];

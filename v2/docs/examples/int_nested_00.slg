@@ -1,0 +1,1 @@
+f:=lb y {x:=y 3 +;rv lb z {rv x z +;};};g:=!f[2];co!g[4];

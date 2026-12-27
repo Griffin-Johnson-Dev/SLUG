@@ -1,0 +1,5028 @@
+[
+  {
+    "code": "B100",
+    "legacy": "C15 internal call arity exceeds seven",
+    "message": "Internal call arity exceeds seven. If your source is valid, report this compiler defect with a minimal reproducible program.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B101",
+    "legacy": "C17 invalid comparison left operand",
+    "message": "Invalid comparison left operand.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B102",
+    "legacy": "C17 invalid comparison right operand",
+    "message": "Invalid comparison right operand.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B103",
+    "legacy": "C18 invalid string comparison operand",
+    "message": "Invalid string comparison operand.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B104",
+    "legacy": "C18 strings support == and != conditions in this milestone",
+    "message": "Strings support == and != conditions in this milestone.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B105",
+    "legacy": "C20 Windows error payload too large",
+    "message": "Windows error payload too large.",
+    "modules": [
+      "n2_codegen_windows_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B106",
+    "legacy": "C20 error payload too large",
+    "message": "Error payload too large.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B107",
+    "legacy": "C20 finalizer report text too large",
+    "message": "Finalizer report text too large.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B108",
+    "legacy": "C20 user error is currently hosted-only",
+    "message": "User error is currently hosted-only.",
+    "modules": [
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B109",
+    "legacy": "C3 return outside native function",
+    "message": "Return outside native function.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B110",
+    "legacy": "C36 file write is Linux-hosted-only",
+    "message": "File write is Linux-hosted-only.",
+    "modules": [
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B111",
+    "legacy": "C36 file write requires string or bytes",
+    "message": "File write requires string or bytes.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B112",
+    "legacy": "C36 invalid file handle operation",
+    "message": "Invalid file handle operation.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B113",
+    "legacy": "C4 argument register out of range",
+    "message": "Argument register out of range.",
+    "modules": [
+      "x86_64.slg"
+    ]
+  },
+  {
+    "code": "B114",
+    "legacy": "C46 mixed numeric/text ordering is unsupported",
+    "message": "Mixed numeric/text ordering is unsupported.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B115",
+    "legacy": "C46 mixed text/numeric ordering is unsupported",
+    "message": "Mixed text/numeric ordering is unsupported.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B116",
+    "legacy": "C49 general console output is Linux-hosted-only",
+    "message": "General console output is Linux-hosted-only.",
+    "modules": [
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B117",
+    "legacy": "C5 function argument arity mismatch",
+    "message": "Wrong number of function arguments. Compare the call with the function declaration and any defaults or variadic capture.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B118",
+    "legacy": "C5 function return arity mismatch",
+    "message": "Function return value count does not match its declared or inferred return count. Check each rv branch.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_windows_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B119",
+    "legacy": "C5 undefined function",
+    "message": "Undefined function.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B120",
+    "legacy": "C54 structured exceptions are currently Linux-hosted-only",
+    "message": "Structured exceptions are currently Linux-hosted-only.",
+    "modules": [
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B121",
+    "legacy": "C56 forwarded return outside native function",
+    "message": "Forwarded return outside native function.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B122",
+    "legacy": "C56 multi-return vector requires arity >=2",
+    "message": "Multi-return vector requires arity >=2.",
+    "modules": [
+      "x86_64.slg"
+    ]
+  },
+  {
+    "code": "B123",
+    "legacy": "C56 native return arity mismatch",
+    "message": "Native return arity mismatch. Compare the number of arguments or results with the declared contract.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B124",
+    "legacy": "C58-WIP13 invalid lhs float kind",
+    "message": "Invalid lhs float kind.",
+    "modules": [
+      "x86_64.slg"
+    ]
+  },
+  {
+    "code": "B125",
+    "legacy": "C58-WIP13 invalid rhs float kind",
+    "message": "Invalid rhs float kind.",
+    "modules": [
+      "x86_64.slg"
+    ]
+  },
+  {
+    "code": "B126",
+    "legacy": "C58-WIP15 float comparison requires known numeric lhs",
+    "message": "Float comparison requires known numeric lhs.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B127",
+    "legacy": "C58-WIP15 float comparison requires known numeric operands",
+    "message": "Float comparison requires known numeric operands.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B128",
+    "legacy": "C58-WIP15 float comparison requires known numeric rhs",
+    "message": "Float comparison requires known numeric rhs.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B129",
+    "legacy": "C58-WIP15 invalid float comparison opcode",
+    "message": "Invalid float comparison opcode.",
+    "modules": [
+      "x86_64.slg"
+    ]
+  },
+  {
+    "code": "B130",
+    "legacy": "C59 invalid Boolean condition node",
+    "message": "Invalid Boolean condition node.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B131",
+    "legacy": "C59 invalid comparison inversion",
+    "message": "Invalid comparison inversion.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B132",
+    "legacy": "C6 break outside loop",
+    "message": "bl (break) used outside a loop. Place it inside the loop you intend to exit.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_windows_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B133",
+    "legacy": "C6 continue outside loop",
+    "message": "cl (continue) used outside a loop. Place it inside the loop you intend to advance.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_windows_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B134",
+    "legacy": "C60 @b codegen unsupported source kind",
+    "message": "@b codegen unsupported source kind.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B135",
+    "legacy": "C60 @f codegen unsupported source kind",
+    "message": "@f codegen unsupported source kind.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B136",
+    "legacy": "C60 @i codegen unsupported source kind",
+    "message": "@i codegen unsupported source kind.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B137",
+    "legacy": "C60 by requires string/list/bytes",
+    "message": "By requires string/list/bytes.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B138",
+    "legacy": "C60 dynamic @s codegen unsupported source kind",
+    "message": "Dynamic @s codegen unsupported source kind.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B139",
+    "legacy": "C60 dynamic cast codegen unsupported",
+    "message": "Dynamic cast codegen unsupported.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B140",
+    "legacy": "C60 unsupported scalar-to-text source kind",
+    "message": "Unsupported scalar-to-text source kind.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B141",
+    "legacy": "C60-I5 internal kind-lane arity mismatch",
+    "message": "Internal kind-lane arity mismatch. If your source is valid, report this compiler defect with a minimal reproducible program.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B142",
+    "legacy": "C60-I7 tagged map dynamic local missing kind sidecar slot",
+    "message": "Tagged map dynamic local missing kind sidecar slot. If your source is valid, report this compiler defect with a minimal reproducible program.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B143",
+    "legacy": "C60-I9 invalid bytes comparison operand",
+    "message": "Invalid bytes comparison operand.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B144",
+    "legacy": "C60-I9 map update missing value kind sidecar",
+    "message": "Map update missing value kind sidecar. If your source is valid, report this compiler defect with a minimal reproducible program.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B145",
+    "legacy": "C60-I9 mixed bytes ordering is unsupported",
+    "message": "Mixed bytes ordering is unsupported.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B146",
+    "legacy": "C61 invalid div precheck selector",
+    "message": "Invalid div precheck selector.",
+    "modules": [
+      "x86_64.slg"
+    ]
+  },
+  {
+    "code": "B147",
+    "legacy": "C61 invalid runtime guard selector",
+    "message": "Invalid runtime guard selector. If your source is valid, report this compiler defect with a minimal reproducible program.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B148",
+    "legacy": "C63 identity lhs kind unresolved",
+    "message": "Identity lhs kind unresolved.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B149",
+    "legacy": "C63 identity rhs kind unresolved",
+    "message": "Identity rhs kind unresolved.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B150",
+    "legacy": "C63 invalid identity operand",
+    "message": "Invalid identity operand.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B151",
+    "legacy": "C63 invalid signed comparison opcode",
+    "message": "Invalid signed comparison opcode.",
+    "modules": [
+      "x86_64.slg"
+    ]
+  },
+  {
+    "code": "B152",
+    "legacy": "C63 null ordering is unsupported",
+    "message": "Null ordering is unsupported.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B153",
+    "legacy": "C63 null supports == and !=",
+    "message": "Null supports == and !=.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B154",
+    "legacy": "C63 structural collections support equality and inequality",
+    "message": "Structural collections support equality and inequality.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B155",
+    "legacy": "C63 tagged character ordering unsupported",
+    "message": "Tagged character ordering unsupported.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B156",
+    "legacy": "C63 truthiness operand kind unresolved",
+    "message": "Truthiness operand kind unresolved.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B157",
+    "legacy": "C80 invalid networking IR",
+    "message": "Invalid networking IR.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B158",
+    "legacy": "C89 floating exponent requires a known numeric base",
+    "message": "Floating exponent requires a known numeric base.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B159",
+    "legacy": "C89 floating-exponent lowering requires numeric dispatcher",
+    "message": "Floating-exponent lowering requires numeric dispatcher.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B160",
+    "legacy": "L2 indirect closure call supports at most six explicit parameters",
+    "message": "Indirect closure call supports at most six explicit parameters.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B161",
+    "legacy": "N10 CR3 load is unavailable for hosted target",
+    "message": "CR3 load is unavailable for hosted target. This is a current compiler or target limitation, not necessarily invalid SLUG.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B162",
+    "legacy": "N11 stack switch is unavailable for hosted target",
+    "message": "Stack switch is unavailable for hosted target. This is a current compiler or target limitation, not necessarily invalid SLUG.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B163",
+    "legacy": "N12 immediate port exceeds 16 bits",
+    "message": "Immediate port exceeds 16 bits.",
+    "modules": [
+      "x86_64.slg"
+    ]
+  },
+  {
+    "code": "B164",
+    "legacy": "N12 immediate port value exceeds byte",
+    "message": "Immediate port value exceeds byte.",
+    "modules": [
+      "x86_64.slg"
+    ]
+  },
+  {
+    "code": "B165",
+    "legacy": "N12 port output is unavailable for hosted target",
+    "message": "Port output is unavailable for hosted target. This is a current compiler or target limitation, not necessarily invalid SLUG.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B166",
+    "legacy": "N2 duplicate function",
+    "message": "Duplicate function. Use distinct names within the same scope or module.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_windows_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B167",
+    "legacy": "N2 hosted console capability unavailable in this shared target path",
+    "message": "Hosted console capability unavailable in this shared target path.",
+    "modules": [
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B168",
+    "legacy": "N2 malformed RPN exponent operands",
+    "message": "Malformed RPN exponent operands.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B169",
+    "legacy": "N2 malformed RPN expression",
+    "message": "Postfix expression has too few operands for an operator. Check the operand count and $ integer boundaries.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B170",
+    "legacy": "N2 malformed RPN expression stack depth",
+    "message": "Postfix expression does not reduce to one value. Check for missing or extra operators and explicit integer boundaries.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B171",
+    "legacy": "N2 print payload too large",
+    "message": "Print payload too large.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B172",
+    "legacy": "N2 unsupported IR expression opcode",
+    "message": "Unsupported IR expression opcode. If your source is valid, report this compiler defect with a minimal reproducible program.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B173",
+    "legacy": "N2 unsupported statement IR opcode",
+    "message": "Unsupported statement IR opcode. If your source is valid, report this compiler defect with a minimal reproducible program.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B174",
+    "legacy": "N3 invalid memory-read width",
+    "message": "Invalid memory-read width.",
+    "modules": [
+      "x86_64.slg"
+    ]
+  },
+  {
+    "code": "B175",
+    "legacy": "N3 invalid memory-store width",
+    "message": "Invalid memory-store width.",
+    "modules": [
+      "x86_64.slg"
+    ]
+  },
+  {
+    "code": "B176",
+    "legacy": "N3 invalid signed width",
+    "message": "Invalid signed width.",
+    "modules": [
+      "x86_64.slg"
+    ]
+  },
+  {
+    "code": "B177",
+    "legacy": "N3 invalid simple operand",
+    "message": "Invalid simple operand.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B178",
+    "legacy": "N3 invalid unsigned width",
+    "message": "Invalid unsigned width.",
+    "modules": [
+      "x86_64.slg"
+    ]
+  },
+  {
+    "code": "B179",
+    "legacy": "N5 invalid entry argument",
+    "message": "Invalid entry argument.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B180",
+    "legacy": "N5 invalid static-data kind",
+    "message": "Invalid static-data kind.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B181",
+    "legacy": "N5 wide static text currently ASCII-only",
+    "message": "Wide static text currently ASCII-only.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B182",
+    "legacy": "N6 halt is unavailable for hosted target",
+    "message": "Halt is unavailable for hosted target. This is a current compiler or target limitation, not necessarily invalid SLUG.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B183",
+    "legacy": "N6 invalid target argument operand",
+    "message": "Invalid target argument operand.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B184",
+    "legacy": "N6 target-ABI foreign call is unavailable for this target",
+    "message": "Target-ABI foreign call is unavailable for this target.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B185",
+    "legacy": "OPT112 invalid runtime-kind dispatch selector",
+    "message": "Invalid runtime-kind dispatch selector.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B186",
+    "legacy": "OPT113 invalid native helper selector",
+    "message": "Invalid native helper selector. If your source is valid, report this compiler defect with a minimal reproducible program.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B187",
+    "legacy": "OPT17 unrecognized common expression opcode",
+    "message": "Unrecognized common expression opcode.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B188",
+    "legacy": "OPT30 invalid comparison opcode",
+    "message": "Invalid comparison opcode. If your source is valid, report this compiler defect with a minimal reproducible program.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B189",
+    "legacy": "OPT32 invalid comparison opcode",
+    "message": "Invalid comparison opcode. If your source is valid, report this compiler defect with a minimal reproducible program.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B190",
+    "legacy": "OPT42 short backward overflow",
+    "message": "Short backward overflow.",
+    "modules": [
+      "relax.slg"
+    ]
+  },
+  {
+    "code": "B191",
+    "legacy": "OPT42 short forward overflow",
+    "message": "Short forward overflow.",
+    "modules": [
+      "relax.slg"
+    ]
+  },
+  {
+    "code": "B192",
+    "legacy": "OPT43 relocation points into pruned code",
+    "message": "Relocation points into pruned code.",
+    "modules": [
+      "relax.slg"
+    ]
+  },
+  {
+    "code": "B193",
+    "legacy": "OPT43 short relocation overflow",
+    "message": "Short relocation overflow.",
+    "modules": [
+      "relax.slg"
+    ]
+  },
+  {
+    "code": "B194",
+    "legacy": "OPT43 short relocation underflow",
+    "message": "Short relocation underflow.",
+    "modules": [
+      "relax.slg"
+    ]
+  },
+  {
+    "code": "B195",
+    "legacy": "OPT56 backward displacement overflow",
+    "message": "Backward displacement overflow.",
+    "modules": [
+      "relax.slg"
+    ]
+  },
+  {
+    "code": "B196",
+    "legacy": "OPT56 forward displacement overflow",
+    "message": "Forward displacement overflow.",
+    "modules": [
+      "relax.slg"
+    ]
+  },
+  {
+    "code": "B197",
+    "legacy": "OPT74 invalid guard/store mode",
+    "message": "Invalid guard/store mode. If your source is valid, report this compiler defect with a minimal reproducible program.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg",
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B198",
+    "legacy": "PE code write failed",
+    "message": "PE code write failed.",
+    "modules": [
+      "pe64_windows.slg"
+    ]
+  },
+  {
+    "code": "B199",
+    "legacy": "PE header write failed",
+    "message": "PE header write failed.",
+    "modules": [
+      "pe64_windows.slg"
+    ]
+  },
+  {
+    "code": "B200",
+    "legacy": "PE import write failed",
+    "message": "PE import write failed.",
+    "modules": [
+      "pe64_windows.slg"
+    ]
+  },
+  {
+    "code": "B201",
+    "legacy": "R1 arena allocation is not yet ABI-safe for returning UEFI applications",
+    "message": "Arena allocation is not yet ABI-safe for returning UEFI applications.",
+    "modules": [
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B202",
+    "legacy": "R2 list literal too large",
+    "message": "List literal too large.",
+    "modules": [
+      "x86_64.slg"
+    ]
+  },
+  {
+    "code": "B203",
+    "legacy": "R75 invalid shared runtime selector",
+    "message": "Invalid shared runtime selector.",
+    "modules": [
+      "x86_64.slg"
+    ]
+  },
+  {
+    "code": "B204",
+    "legacy": "V2 Windows PE headers exceeded 512 bytes",
+    "message": "Windows PE headers exceeded 512 bytes.",
+    "modules": [
+      "pe64_windows.slg"
+    ]
+  },
+  {
+    "code": "B205",
+    "legacy": "V2 Windows error payload too large",
+    "message": "Windows error payload too large.",
+    "modules": [
+      "n2_codegen_windows_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B206",
+    "legacy": "V2 Windows import kind above range",
+    "message": "Windows import kind above range.",
+    "modules": [
+      "pe64_windows.slg"
+    ]
+  },
+  {
+    "code": "B207",
+    "legacy": "V2 Windows import kind below range",
+    "message": "Windows import kind below range.",
+    "modules": [
+      "pe64_windows.slg"
+    ]
+  },
+  {
+    "code": "B208",
+    "legacy": "V2 Windows import layout mismatch",
+    "message": "Windows import layout mismatch.",
+    "modules": [
+      "pe64_windows.slg"
+    ]
+  },
+  {
+    "code": "B209",
+    "legacy": "V2 Windows print payload too large",
+    "message": "Windows print payload too large.",
+    "modules": [
+      "n2_codegen_windows_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B210",
+    "legacy": "V2 internal argument register out of range",
+    "message": "Internal argument register out of range.",
+    "modules": [
+      "x86_64.slg"
+    ]
+  },
+  {
+    "code": "B211",
+    "legacy": "V2 invalid comparison opcode",
+    "message": "Invalid comparison opcode. If your source is valid, report this compiler defect with a minimal reproducible program.",
+    "modules": [
+      "x86_64.slg"
+    ]
+  },
+  {
+    "code": "B212",
+    "legacy": "V2 statement is unavailable on Windows hosted target",
+    "message": "Statement is unavailable on Windows hosted target.",
+    "modules": [
+      "n2_codegen_windows_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B213",
+    "legacy": "Windows 9-import layout mismatch",
+    "message": "Windows 9-import layout mismatch.",
+    "modules": [
+      "pe64_windows.slg"
+    ]
+  },
+  {
+    "code": "B214",
+    "legacy": "Windows VirtualAlloc import layout mismatch",
+    "message": "Windows VirtualAlloc import layout mismatch.",
+    "modules": [
+      "pe64_windows.slg"
+    ]
+  },
+  {
+    "code": "B215",
+    "legacy": "Windows backend rejected Linux syscall instruction sequence; Windows runtime helper required",
+    "message": "Windows backend rejected Linux syscall instruction sequence; Windows runtime helper required.",
+    "modules": [
+      "n2_codegen_windows_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B216",
+    "legacy": "Windows console output requires statically resolved integer/text or direct global load",
+    "message": "Windows console output requires statically resolved integer/text or direct global load.",
+    "modules": [
+      "n2_codegen_windows_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B217",
+    "legacy": "Windows error fragment too long",
+    "message": "Windows error fragment too long.",
+    "modules": [
+      "n2_codegen_windows_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B218",
+    "legacy": "Windows extended import kind above range",
+    "message": "Windows extended import kind above range.",
+    "modules": [
+      "pe64_windows.slg"
+    ]
+  },
+  {
+    "code": "B219",
+    "legacy": "Windows extended import kind below range",
+    "message": "Windows extended import kind below range.",
+    "modules": [
+      "pe64_windows.slg"
+    ]
+  },
+  {
+    "code": "B220",
+    "legacy": "Windows extended runtime requires hosted arena",
+    "message": "Windows extended runtime requires hosted arena.",
+    "modules": [
+      "n2_codegen_windows_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B221",
+    "legacy": "Windows file import kind above range",
+    "message": "Windows file import kind above range.",
+    "modules": [
+      "pe64_windows.slg"
+    ]
+  },
+  {
+    "code": "B222",
+    "legacy": "Windows file import kind below range",
+    "message": "Windows file import kind below range.",
+    "modules": [
+      "pe64_windows.slg"
+    ]
+  },
+  {
+    "code": "B223",
+    "legacy": "Windows file path must be text",
+    "message": "Windows file path must be text.",
+    "modules": [
+      "n2_codegen_windows_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B224",
+    "legacy": "Windows file write CreateFileA only supports ASCII paths",
+    "message": "Windows file write CreateFileA only supports ASCII paths.",
+    "modules": [
+      "n2_codegen_windows_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B225",
+    "legacy": "Windows file write currently requires a literal ASCII path",
+    "message": "Windows file write currently requires a literal ASCII path.",
+    "modules": [
+      "n2_codegen_windows_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B226",
+    "legacy": "Windows file write exceeds DWORD length",
+    "message": "Windows file write exceeds DWORD length.",
+    "modules": [
+      "n2_codegen_windows_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B227",
+    "legacy": "Windows file write rejects embedded NUL paths",
+    "message": "Windows file write rejects embedded NUL paths.",
+    "modules": [
+      "n2_codegen_windows_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B228",
+    "legacy": "Windows file write requires a literal bytes conversion",
+    "message": "Windows file write requires a literal bytes conversion.",
+    "modules": [
+      "n2_codegen_windows_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B229",
+    "legacy": "Windows file write requires by[literal text]",
+    "message": "Windows file write requires by[literal text].",
+    "modules": [
+      "n2_codegen_windows_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B230",
+    "legacy": "Windows file write requires bytes, not integer",
+    "message": "Windows file write requires bytes, not integer.",
+    "modules": [
+      "n2_codegen_windows_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B231",
+    "legacy": "Windows file write requires bytes, not text",
+    "message": "Windows file write requires bytes, not text.",
+    "modules": [
+      "n2_codegen_windows_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B232",
+    "legacy": "Windows file write requires literal text in by[]",
+    "message": "Windows file write requires literal text in by[].",
+    "modules": [
+      "n2_codegen_windows_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B233",
+    "legacy": "Windows file write requires one text literal",
+    "message": "Windows file write requires one text literal.",
+    "modules": [
+      "n2_codegen_windows_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B234",
+    "legacy": "Windows file-write import layout mismatch",
+    "message": "Windows file-write import layout mismatch.",
+    "modules": [
+      "pe64_windows.slg"
+    ]
+  },
+  {
+    "code": "B235",
+    "legacy": "Windows globals exceed 512 KiB allocation budget",
+    "message": "Windows globals exceed 512 KiB allocation budget.",
+    "modules": [
+      "n2_codegen_windows_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B236",
+    "legacy": "Windows import above range",
+    "message": "Windows import above range.",
+    "modules": [
+      "pe64_windows.slg"
+    ]
+  },
+  {
+    "code": "B237",
+    "legacy": "Windows import below range",
+    "message": "Windows import below range.",
+    "modules": [
+      "pe64_windows.slg"
+    ]
+  },
+  {
+    "code": "B238",
+    "legacy": "Windows import kind above range",
+    "message": "Windows import kind above range.",
+    "modules": [
+      "pe64_windows.slg"
+    ]
+  },
+  {
+    "code": "B239",
+    "legacy": "Windows import kind below range",
+    "message": "Windows import kind below range.",
+    "modules": [
+      "pe64_windows.slg"
+    ]
+  },
+  {
+    "code": "B240",
+    "legacy": "Windows raised-error string too large",
+    "message": "Windows raised-error string too large.",
+    "modules": [
+      "n2_codegen_windows_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B241",
+    "legacy": "Windows root frame exceeds the conservative 512 KiB stack budget",
+    "message": "Windows root frame exceeds the conservative 512 KiB stack budget.",
+    "modules": [
+      "n2_codegen_windows_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B242",
+    "legacy": "malformed typed postfix",
+    "message": "Malformed typed postfix.",
+    "modules": [
+      "n2_codegen_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B243",
+    "legacy": "malformed unsigned postfix",
+    "message": "Malformed unsigned postfix.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg"
+    ]
+  },
+  {
+    "code": "B244",
+    "legacy": "unsigned mixed integer operation not supported",
+    "message": "Unsigned mixed integer operation not supported.",
+    "modules": [
+      "n2_codegen_linux_x86_64.slg"
+    ]
+  },
+  {
+    "code": "I100",
+    "legacy": "L1 lambda capture analysis missing",
+    "message": "Lambda capture analysis missing.",
+    "modules": [
+      "lambda_lift.slg"
+    ]
+  },
+  {
+    "code": "I101",
+    "legacy": "L2 captured cell requires resolved runtime kind",
+    "message": "Captured cell requires resolved runtime kind.",
+    "modules": [
+      "lambda_lift.slg"
+    ]
+  },
+  {
+    "code": "I102",
+    "legacy": "L2 immutable captured cell requires resolved runtime kind",
+    "message": "Immutable captured cell requires resolved runtime kind.",
+    "modules": [
+      "lambda_lift.slg"
+    ]
+  },
+  {
+    "code": "I103",
+    "legacy": "V2 byte value above 255",
+    "message": "Byte value above 255.",
+    "modules": [
+      "bytebuf.slg"
+    ]
+  },
+  {
+    "code": "I104",
+    "legacy": "V2 byte value below zero",
+    "message": "Byte value below zero.",
+    "modules": [
+      "bytebuf.slg"
+    ]
+  },
+  {
+    "code": "I105",
+    "legacy": "V2 little-endian value below zero",
+    "message": "Little-endian value below zero.",
+    "modules": [
+      "bytebuf.slg"
+    ]
+  },
+  {
+    "code": "I106",
+    "legacy": "V2 little-endian value does not fit requested width",
+    "message": "Little-endian value does not fit requested width.",
+    "modules": [
+      "bytebuf.slg"
+    ]
+  },
+  {
+    "code": "I107",
+    "legacy": "V2 patch value above signed32 range",
+    "message": "Patch value above signed32 range.",
+    "modules": [
+      "bytebuf.slg"
+    ]
+  },
+  {
+    "code": "I108",
+    "legacy": "V2 patch value below signed32 range",
+    "message": "Patch value below signed32 range.",
+    "modules": [
+      "bytebuf.slg"
+    ]
+  },
+  {
+    "code": "L001",
+    "legacy": null,
+    "message": "Unterminated string. Close the string with a single quote; escape an embedded quote with a backslash.",
+    "alternate_messages": [],
+    "modules": [
+      "module_link.slg"
+    ],
+    "detail": "Original module path and physical one-based line and character column precede the diagnostic."
+  },
+  {
+    "code": "L002",
+    "legacy": null,
+    "message": "Unterminated block comment. Close each opening #* with *#.",
+    "alternate_messages": [],
+    "modules": [
+      "module_link.slg"
+    ],
+    "detail": "Original module path and physical one-based line and character column precede the diagnostic."
+  },
+  {
+    "code": "L003",
+    "legacy": null,
+    "message": "Unexpected closing delimiter. Remove it or add the matching opening bracket or brace.",
+    "alternate_messages": [],
+    "modules": [
+      "module_link.slg"
+    ],
+    "detail": "Original module path and physical one-based line and character column precede the diagnostic."
+  },
+  {
+    "code": "L004",
+    "legacy": null,
+    "message": "Mismatched closing delimiter. Close the innermost explicitly opened bracket or brace first.",
+    "alternate_messages": [],
+    "modules": [
+      "module_link.slg"
+    ],
+    "detail": "Original module path and physical one-based line and character column precede the diagnostic."
+  },
+  {
+    "code": "L005",
+    "legacy": null,
+    "message": "Unclosed square bracket. Add its matching ] or omit the entire optional bracket pair where SLUG allows it.",
+    "alternate_messages": [],
+    "modules": [
+      "module_link.slg"
+    ],
+    "detail": "Original module path and physical one-based line and character column precede the diagnostic."
+  },
+  {
+    "code": "L006",
+    "legacy": null,
+    "message": "Unclosed brace. Add its matching closing brace to finish the explicit block.",
+    "alternate_messages": [],
+    "modules": [
+      "module_link.slg"
+    ],
+    "detail": "Original module path and physical one-based line and character column precede the diagnostic."
+  },
+  {
+    "code": "M001",
+    "legacy": null,
+    "message": "Cannot open source file for reading:",
+    "alternate_messages": [
+      "Cannot read source file:"
+    ],
+    "modules": [
+      "module_link.slg"
+    ],
+    "detail": "The corresponding source path, module alias, callable, or binding name is appended."
+  },
+  {
+    "code": "M002",
+    "legacy": null,
+    "message": "Module import cycle. This module is already being loaded:",
+    "alternate_messages": [],
+    "modules": [
+      "module_link.slg"
+    ],
+    "detail": "The corresponding source path, module alias, callable, or binding name is appended."
+  },
+  {
+    "code": "M003",
+    "legacy": null,
+    "message": "Module does not export this callable:",
+    "alternate_messages": [],
+    "modules": [
+      "module_link.slg"
+    ],
+    "detail": "The corresponding source path, module alias, callable, or binding name is appended."
+  },
+  {
+    "code": "M004",
+    "legacy": null,
+    "message": "Unknown or unsupported standard module:",
+    "alternate_messages": [],
+    "modules": [
+      "module_link.slg"
+    ],
+    "detail": "The corresponding source path, module alias, callable, or binding name is appended."
+  },
+  {
+    "code": "M100",
+    "legacy": "C43 duplicate provider function",
+    "message": "Duplicate provider function. Use distinct names within the same scope or module.",
+    "modules": [
+      "module_link.slg"
+    ]
+  },
+  {
+    "code": "M101",
+    "legacy": "C43 unterminated import path",
+    "message": "Unterminated import path.",
+    "modules": [
+      "module_link.slg"
+    ]
+  },
+  {
+    "code": "M102",
+    "legacy": "C44 unsupported @std/fs function",
+    "message": "Unsupported @std/fs function.",
+    "modules": [
+      "module_link.slg"
+    ]
+  },
+  {
+    "code": "M103",
+    "legacy": "C44 unsupported @std/list function",
+    "message": "Unsupported @std/list function.",
+    "modules": [
+      "module_link.slg"
+    ]
+  },
+  {
+    "code": "M104",
+    "legacy": "C44 unsupported @std/rand function",
+    "message": "Unsupported @std/rand function.",
+    "modules": [
+      "module_link.slg"
+    ]
+  },
+  {
+    "code": "M105",
+    "legacy": "C44 unsupported @std/sys function",
+    "message": "Unsupported @std/sys function.",
+    "modules": [
+      "module_link.slg"
+    ]
+  },
+  {
+    "code": "M106",
+    "legacy": "C44 unsupported @std/time function",
+    "message": "Unsupported @std/time function.",
+    "modules": [
+      "module_link.slg"
+    ]
+  },
+  {
+    "code": "M107",
+    "legacy": "C45 duplicate module alias",
+    "message": "Duplicate module alias. Use distinct names within the same scope or module.",
+    "modules": [
+      "module_link.slg"
+    ]
+  },
+  {
+    "code": "M108",
+    "legacy": "C45 invalid module alias",
+    "message": "Invalid module alias.",
+    "modules": [
+      "module_link.slg"
+    ]
+  },
+  {
+    "code": "M109",
+    "legacy": "C45 trailing tokens after module import",
+    "message": "Trailing tokens after module import.",
+    "modules": [
+      "module_link.slg"
+    ]
+  },
+  {
+    "code": "M110",
+    "legacy": "C49 active namespace missing target",
+    "message": "Active namespace missing target.",
+    "modules": [
+      "module_link.slg"
+    ]
+  },
+  {
+    "code": "M111",
+    "legacy": "C49 direct import function collision",
+    "message": "Direct import function collision.",
+    "modules": [
+      "module_link.slg"
+    ]
+  },
+  {
+    "code": "M112",
+    "legacy": "C49 invalid active namespace alias",
+    "message": "Invalid active namespace alias.",
+    "modules": [
+      "module_link.slg"
+    ]
+  },
+  {
+    "code": "M113",
+    "legacy": "C49 local/direct function collision",
+    "message": "Local/direct function collision.",
+    "modules": [
+      "module_link.slg"
+    ]
+  },
+  {
+    "code": "M114",
+    "legacy": "C49 root escape requires a name",
+    "message": "Root escape requires a name.",
+    "modules": [
+      "module_link.slg"
+    ]
+  },
+  {
+    "code": "M115",
+    "legacy": "C49 standard modules require aliases",
+    "message": "Standard modules require aliases.",
+    "modules": [
+      "module_link.slg"
+    ]
+  },
+  {
+    "code": "M116",
+    "legacy": "C49 unknown active namespace alias",
+    "message": "Unknown active namespace alias.",
+    "modules": [
+      "module_link.slg"
+    ]
+  },
+  {
+    "code": "M117",
+    "legacy": "C49 unknown active standard namespace",
+    "message": "Unknown active standard namespace.",
+    "modules": [
+      "module_link.slg"
+    ]
+  },
+  {
+    "code": "M118",
+    "legacy": "C49 unknown root escape name",
+    "message": "Unknown root escape name.",
+    "modules": [
+      "module_link.slg"
+    ]
+  },
+  {
+    "code": "M119",
+    "legacy": "C50 direct import global collision",
+    "message": "Direct import global collision.",
+    "modules": [
+      "module_link.slg"
+    ]
+  },
+  {
+    "code": "M120",
+    "legacy": "C50 duplicate provider global",
+    "message": "Duplicate provider global. Use distinct names within the same scope or module.",
+    "modules": [
+      "module_link.slg"
+    ]
+  },
+  {
+    "code": "M121",
+    "legacy": "C50 global declaration missing identifier",
+    "message": "Global declaration missing identifier.",
+    "modules": [
+      "module_link.slg"
+    ]
+  },
+  {
+    "code": "M122",
+    "legacy": "C50 local/direct global collision",
+    "message": "Local/direct global collision.",
+    "modules": [
+      "module_link.slg"
+    ]
+  },
+  {
+    "code": "M123",
+    "legacy": "C50 provider global symbol pool exhausted",
+    "message": "Provider global symbol pool exhausted.",
+    "modules": [
+      "module_link.slg"
+    ]
+  },
+  {
+    "code": "M124",
+    "legacy": "C51 unterminated block comment",
+    "message": "Unterminated block comment.",
+    "modules": [
+      "module_link.slg"
+    ]
+  },
+  {
+    "code": "M125",
+    "legacy": "C52 direct import class collision",
+    "message": "Direct import class collision.",
+    "modules": [
+      "module_link.slg"
+    ]
+  },
+  {
+    "code": "M126",
+    "legacy": "C52 duplicate provider class",
+    "message": "Duplicate provider class. Use distinct names within the same scope or module.",
+    "modules": [
+      "module_link.slg"
+    ]
+  },
+  {
+    "code": "M127",
+    "legacy": "C52 local/direct class collision",
+    "message": "Local/direct class collision.",
+    "modules": [
+      "module_link.slg"
+    ]
+  },
+  {
+    "code": "M128",
+    "legacy": "C63 internal callable spelling is reserved",
+    "message": "This spelling is reserved for compiler-generated internal callables. Choose a public SLUG function name instead.",
+    "modules": [
+      "module_link.slg"
+    ]
+  },
+  {
+    "code": "M129",
+    "legacy": "C63 internal class spelling is reserved",
+    "message": "This spelling is reserved for compiler-generated internal class symbols. Choose a public SLUG class name instead.",
+    "modules": [
+      "module_link.slg"
+    ]
+  },
+  {
+    "code": "M130",
+    "legacy": "C80 unsupported @std/net function",
+    "message": "Unsupported @std/net function.",
+    "modules": [
+      "module_link.slg"
+    ]
+  },
+  {
+    "code": "O100",
+    "legacy": "C52 ambiguous trait defaults; override explicitly",
+    "message": "Ambiguous trait defaults; override explicitly.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O101",
+    "legacy": "C52 class does not implement interface method",
+    "message": "A class is missing a required interface method. Implement it with a matching signature.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O102",
+    "legacy": "C52 class field missing :=",
+    "message": "Class field missing :=.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O103",
+    "legacy": "C52 class field missing name",
+    "message": "Class field missing name.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O104",
+    "legacy": "C52 class field requires :=",
+    "message": "Class field requires :=.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O105",
+    "legacy": "C52 class has no parent but uses super constructor",
+    "message": "Class has no parent but uses super constructor.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O106",
+    "legacy": "C52 class interface missing",
+    "message": "Class interface missing.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O107",
+    "legacy": "C52 class invokes parent constructor more than once",
+    "message": "Class invokes parent constructor more than once.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O108",
+    "legacy": "C52 class missing body",
+    "message": "Class missing body. Check the construct header and its explicitly written block delimiters.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O109",
+    "legacy": "C52 conflicting interface method signatures",
+    "message": "Conflicting interface method signatures.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O110",
+    "legacy": "C52 constructor statements interleaved with fields require ordered initialization",
+    "message": "Constructor statements interleaved with fields require ordered initialization.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O111",
+    "legacy": "C52 duplicate class",
+    "message": "Duplicate class. Use distinct names within the same scope or module.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O112",
+    "legacy": "C52 duplicate class method",
+    "message": "Duplicate class method. Use distinct names within the same scope or module.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O113",
+    "legacy": "C52 duplicate finalizer",
+    "message": "Duplicate finalizer. Use distinct names within the same scope or module.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O114",
+    "legacy": "C52 duplicate instance field",
+    "message": "Duplicate instance field. Use distinct names within the same scope or module.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O115",
+    "legacy": "C52 duplicate instance method",
+    "message": "Duplicate instance method. Use distinct names within the same scope or module.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O116",
+    "legacy": "C52 duplicate interface declaration",
+    "message": "Duplicate interface declaration. Use distinct names within the same scope or module.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O117",
+    "legacy": "C52 duplicate interface method",
+    "message": "Duplicate interface method. Use distinct names within the same scope or module.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O118",
+    "legacy": "C52 duplicate static field",
+    "message": "Duplicate static field. Use distinct names within the same scope or module.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O119",
+    "legacy": "C52 duplicate static method",
+    "message": "Duplicate static method. Use distinct names within the same scope or module.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O120",
+    "legacy": "C52 dynamic field method arguments not yet supported",
+    "message": "Dynamic field method arguments not yet supported. This is a current compiler or target limitation, not necessarily invalid SLUG.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O121",
+    "legacy": "C52 empty class field initializer",
+    "message": "Empty class field initializer.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O122",
+    "legacy": "C52 expected argument list",
+    "message": "Expected argument list.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O123",
+    "legacy": "C52 expected block",
+    "message": "Expected block.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O124",
+    "legacy": "C52 explicit super constructor must be first child construction statement",
+    "message": "Explicit super constructor must be first child construction statement.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O125",
+    "legacy": "C52 finalizer global declaration could not be parsed",
+    "message": "Finalizer global declaration could not be parsed.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O126",
+    "legacy": "C52 finalizer global declaration made no progress",
+    "message": "Finalizer global declaration made no progress.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O127",
+    "legacy": "C52 finalizer missing body",
+    "message": "Finalizer missing body. Check the construct header and its explicitly written block delimiters.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O128",
+    "legacy": "C52 finalizer requires body",
+    "message": "Finalizer requires body.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O129",
+    "legacy": "C52 generated function symbol pool exhausted",
+    "message": "Generated function symbol pool exhausted.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O130",
+    "legacy": "C52 inheritance missing parent",
+    "message": "Inheritance missing parent.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O131",
+    "legacy": "C52 inherited field redeclaration",
+    "message": "Inherited field redeclaration.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O132",
+    "legacy": "C52 interface body requires methods",
+    "message": "Interface body requires methods.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O133",
+    "legacy": "C52 interface inheritance cycle",
+    "message": "Interface inheritance cycle.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O134",
+    "legacy": "C52 interface method cannot be private",
+    "message": "Interface method cannot be private.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O135",
+    "legacy": "C52 interface missing body",
+    "message": "Interface missing body. Check the construct header and its explicitly written block delimiters.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O136",
+    "legacy": "C52 interface name missing",
+    "message": "Interface name missing.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O137",
+    "legacy": "C52 interface parent missing",
+    "message": "Interface parent missing.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O138",
+    "legacy": "C52 invalid constructor statement",
+    "message": "Invalid constructor statement.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O139",
+    "legacy": "C52 invalid field index",
+    "message": "Invalid field index.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O140",
+    "legacy": "C52 invalid first constructor default",
+    "message": "Invalid first constructor default.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O141",
+    "legacy": "C52 invalid second constructor default",
+    "message": "Invalid second constructor default.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O142",
+    "legacy": "C52 invalid second constructor parameter",
+    "message": "Invalid second constructor parameter.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O143",
+    "legacy": "C52 malformed super constructor",
+    "message": "Malformed super constructor.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O144",
+    "legacy": "C52 method does not match interface signature",
+    "message": "Class method signature does not match the interface. Compare parameter and return contracts.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O145",
+    "legacy": "C52 method missing body",
+    "message": "Method missing body. Check the construct header and its explicitly written block delimiters.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O146",
+    "legacy": "C52 method name missing",
+    "message": "Method name missing.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O147",
+    "legacy": "C52 method name requires lowercase",
+    "message": "Method name requires lowercase.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O148",
+    "legacy": "C52 missing required constructor argument",
+    "message": "Missing required constructor argument.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O149",
+    "legacy": "C52 missing required first constructor argument",
+    "message": "Missing required first constructor argument.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O150",
+    "legacy": "C52 missing required second constructor argument",
+    "message": "Missing required second constructor argument.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O151",
+    "legacy": "C52 name is both class and interface",
+    "message": "Name is both class and interface.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O152",
+    "legacy": "C52 private member missing",
+    "message": "Private member missing.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O153",
+    "legacy": "C52 private method cannot satisfy interface",
+    "message": "Private method cannot satisfy interface.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O154",
+    "legacy": "C52 super constructor requires argument list",
+    "message": "Super constructor requires argument list.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O155",
+    "legacy": "C52 super method missing brackets",
+    "message": "Super method missing brackets.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O156",
+    "legacy": "C52 super method not found",
+    "message": "Super method not found.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O157",
+    "legacy": "C52 super method requires brackets",
+    "message": "Super method requires brackets.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O158",
+    "legacy": "C52 supports at most ten instance fields",
+    "message": "Supports at most ten instance fields.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O159",
+    "legacy": "C52 supports at most two constructor parameters",
+    "message": "Supports at most two constructor parameters.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O160",
+    "legacy": "C52 too many constructor arguments",
+    "message": "Too many constructor arguments.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O161",
+    "legacy": "C52 unclosed argument list",
+    "message": "Unclosed argument list.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O162",
+    "legacy": "C52 unclosed class/method block",
+    "message": "Unclosed class/method block.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O163",
+    "legacy": "C52 unknown class interface",
+    "message": "Unknown class interface.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O164",
+    "legacy": "C52 unknown parent class",
+    "message": "Unknown parent class.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O165",
+    "legacy": "C52 unknown parent interface",
+    "message": "Unknown parent interface.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O166",
+    "legacy": "C52 unsupported class body item",
+    "message": "Unsupported class body item.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O167",
+    "legacy": "C52 unsupported constructor parameter surface",
+    "message": "Unsupported constructor parameter surface.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O168",
+    "legacy": "C59 dense argument supplied to zero-parameter constructor",
+    "message": "Dense argument supplied to zero-parameter constructor.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "O169",
+    "legacy": "C59 unclosed dense constructor string",
+    "message": "Unclosed dense constructor string.",
+    "modules": [
+      "class_lower.slg"
+    ]
+  },
+  {
+    "code": "P001",
+    "legacy": null,
+    "message": "Unsupported expression token. Check the operands, postfix operator and delimiters ($, ; or brackets where needed).",
+    "alternate_messages": [],
+    "modules": [
+      "n2_parser.slg"
+    ],
+    "detail": "A zero-based offset in normalized linked source is appended, not a physical file coordinate."
+  },
+  {
+    "code": "P002",
+    "legacy": null,
+    "message": "Unsupported condition-expression token. Check the comparison or Boolean expression.",
+    "alternate_messages": [],
+    "modules": [
+      "n2_parser.slg"
+    ],
+    "detail": "A zero-based offset in normalized linked source is appended, not a physical file coordinate."
+  },
+  {
+    "code": "P003",
+    "legacy": null,
+    "message": "Cannot interpret this statement. Check the command, assignment or expression delimiters.",
+    "alternate_messages": [],
+    "modules": [
+      "n2_parser.slg"
+    ],
+    "detail": "A zero-based offset in normalized linked source is appended, not a physical file coordinate."
+  },
+  {
+    "code": "P004",
+    "legacy": null,
+    "message": "Unsupported argument-expression token. Check for a missing closing bracket, comma or invalid expression.",
+    "alternate_messages": [],
+    "modules": [
+      "n2_parser.slg"
+    ],
+    "detail": "A zero-based offset in normalized linked source is appended, not a physical file coordinate."
+  },
+  {
+    "code": "P005",
+    "legacy": null,
+    "message": "Unsupported comparison. Use a supported comparison operator and compatible operands.",
+    "alternate_messages": [],
+    "modules": [
+      "n2_parser.slg"
+    ],
+    "detail": "A zero-based offset in normalized linked source is appended, not a physical file coordinate."
+  },
+  {
+    "code": "P006",
+    "legacy": null,
+    "message": "Console expression must yield exactly one value. Check operands and postfix operators; use $ to separate adjacent integer operands.",
+    "alternate_messages": [],
+    "modules": [
+      "n2_parser.slg"
+    ],
+    "detail": "A zero-based offset in normalized linked source is appended, not a physical file coordinate."
+  },
+  {
+    "code": "P100",
+    "legacy": "C10 compact foreach source must be a local list",
+    "message": "Compact foreach source must be a local list.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P101",
+    "legacy": "C11 counted repeat expects one count expression",
+    "message": "Counted repeat expects one count expression.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P102",
+    "legacy": "C11 fl missing block or operand",
+    "message": "Fl missing block or operand. Check the construct header and its explicitly written block delimiters.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P103",
+    "legacy": "C11 fl missing block or stop bound",
+    "message": "Fl missing block or stop bound. Check the construct header and its explicitly written block delimiters.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P104",
+    "legacy": "C11 fl missing loop form",
+    "message": "Fl missing loop form.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P105",
+    "legacy": "C11 range/slice missing block or bound",
+    "message": "Range/slice missing block or bound. Check the construct header and its explicitly written block delimiters.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P106",
+    "legacy": "C11 repeat missing block",
+    "message": "Repeat missing block. Check the construct header and its explicitly written block delimiters.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P107",
+    "legacy": "C11 unsupported fl form",
+    "message": "Unsupported fl form.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P108",
+    "legacy": "C12 expected ? after ei",
+    "message": "Expected ? after ei.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P109",
+    "legacy": "C12 expected ? after if",
+    "message": "Expected ? after if.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P110",
+    "legacy": "C12 expected block after condition",
+    "message": "Expected block after condition.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P111",
+    "legacy": "C12 expected block after ei condition",
+    "message": "Expected block after ei condition.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P112",
+    "legacy": "C12 expected block after else",
+    "message": "Expected block after else.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P113",
+    "legacy": "C13 @std/list requires LI alias",
+    "message": "@std/list requires LI alias.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P114",
+    "legacy": "C13 import missing alias",
+    "message": "Import missing alias.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P115",
+    "legacy": "C13 import missing module URI",
+    "message": "Import missing module URI.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P116",
+    "legacy": "C13 standard import requires alias",
+    "message": "Standard import requires alias.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P117",
+    "legacy": "C15 native functions support at most seven parameters",
+    "message": "Native functions support at most seven parameters.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P118",
+    "legacy": "C16 comparison character literal must be ASCII",
+    "message": "Comparison character literal must be ASCII.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P119",
+    "legacy": "C16 comparison character literal requires exactly one ASCII character",
+    "message": "Comparison character literal requires exactly one ASCII character.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P120",
+    "legacy": "C17 condition requires expression",
+    "message": "Condition requires expression.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P121",
+    "legacy": "C17 empty comparison left expression",
+    "message": "Comparison is missing its left operand. Supply both operands for binary comparisons.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P122",
+    "legacy": "C17 empty condition expression",
+    "message": "Condition is empty. Supply a value or comparison after ?.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P123",
+    "legacy": "C18 slice missing close bracket",
+    "message": "Slice missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P124",
+    "legacy": "C18 slice missing delimiter",
+    "message": "Slice missing delimiter.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P125",
+    "legacy": "C18 stepped slice missing close bracket",
+    "message": "Stepped slice missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P126",
+    "legacy": "C18 true division slice bound is incomplete",
+    "message": "True division slice bound is incomplete.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P127",
+    "legacy": "C18 unsupported slice-bound token",
+    "message": "Unsupported slice-bound token.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P128",
+    "legacy": "C19 chained index missing close bracket",
+    "message": "Chained index missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P129",
+    "legacy": "C19 index expression missing close bracket",
+    "message": "Index expression missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P130",
+    "legacy": "C20 er requires a static string payload",
+    "message": "Er requires a static string payload.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P131",
+    "legacy": "C22 list literal expected comma or close bracket",
+    "message": "List literal expected comma or close bracket.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P132",
+    "legacy": "C22 list literal missing close bracket",
+    "message": "List literal missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P133",
+    "legacy": "C24 append missing close bracket",
+    "message": "Append missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P134",
+    "legacy": "C24 append missing comma",
+    "message": "Append missing comma.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P135",
+    "legacy": "C25 function body may fall through",
+    "message": "A value-returning function can reach the end without returning. Add rv on every reachable path or declare a compatible contract.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P136",
+    "legacy": "C26 ln missing close bracket",
+    "message": "Ln missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P137",
+    "legacy": "C29 LI.pp missing close bracket",
+    "message": "LI.pp missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P138",
+    "legacy": "C3 function body cannot be empty",
+    "message": "Function body cannot be empty.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P139",
+    "legacy": "C35 by missing close bracket",
+    "message": "By missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P140",
+    "legacy": "C35 in missing close bracket",
+    "message": "In missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P141",
+    "legacy": "C35 in missing comma",
+    "message": "In missing comma.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P142",
+    "legacy": "C36 file handle argument missing comma",
+    "message": "File handle argument missing comma.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P143",
+    "legacy": "C36 file handle operation missing close bracket",
+    "message": "File handle operation missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P144",
+    "legacy": "C36 file read missing close bracket",
+    "message": "File read missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P145",
+    "legacy": "C36 file seek argument missing comma",
+    "message": "File seek argument missing comma.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P146",
+    "legacy": "C36 file write missing close bracket",
+    "message": "File write missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P147",
+    "legacy": "C36 filesystem operation missing comma",
+    "message": "Filesystem operation missing comma.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P148",
+    "legacy": "C36 fw missing close bracket",
+    "message": "Fw missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P149",
+    "legacy": "C36 fw missing comma",
+    "message": "Fw missing comma.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P150",
+    "legacy": "C36 fw requires semicolon",
+    "message": "Fw requires semicolon. This particular construct requires an explicit context delimiter; semicolons are not mandatory for every SLUG statement.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P151",
+    "legacy": "C38 mg missing close bracket",
+    "message": "Mg missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P152",
+    "legacy": "C38 mg missing comma",
+    "message": "Mg missing comma.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P153",
+    "legacy": "C38 mu missing close bracket",
+    "message": "Mu missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P154",
+    "legacy": "C38 mu missing first comma",
+    "message": "Mu missing first comma.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P155",
+    "legacy": "C38 mu missing second comma",
+    "message": "Mu missing second comma.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P156",
+    "legacy": "C38 mu requires semicolon",
+    "message": "Mu requires semicolon. This particular construct requires an explicit context delimiter; semicolons are not mandatory for every SLUG statement.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P157",
+    "legacy": "C4 empty argument expression",
+    "message": "Empty argument expression.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P158",
+    "legacy": "C4 function call expected comma or close bracket",
+    "message": "Function call expected comma or close bracket.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P159",
+    "legacy": "C4 function call missing close bracket",
+    "message": "Function call missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P160",
+    "legacy": "C44 @std/fs requires FS alias",
+    "message": "@std/fs requires FS alias.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P161",
+    "legacy": "C44 @std/rand requires RA alias",
+    "message": "@std/rand requires RA alias.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P162",
+    "legacy": "C44 @std/sys requires SY alias",
+    "message": "@std/sys requires SY alias.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P163",
+    "legacy": "C44 compact frontend unsupported standard module",
+    "message": "Compact frontend unsupported standard module. Check the standard-library module name and supported target.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P164",
+    "legacy": "C49 co missing close bracket",
+    "message": "Console output expected a closing ] after one expression. Check for extra commas or operands; co42 is also valid without brackets.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P165",
+    "legacy": "C49 co requires expression",
+    "message": "Co requires expression.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P166",
+    "legacy": "C49 incomplete internal finalizer report",
+    "message": "Incomplete internal finalizer report.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P167",
+    "legacy": "C5 function argument arity mismatch",
+    "message": "Wrong number of function arguments. Compare the call with the function declaration and any defaults or variadic capture.",
+    "modules": [
+      "n2_parser.slg"
+    ],
+    "detail": "Where the callable contract is known, the actual received, required and maximum count (or variadic allowance) is appended."
+  },
+  {
+    "code": "P168",
+    "legacy": "C5 function return arity mismatch",
+    "message": "Function return value count does not match its declared or inferred return count. Check each rv branch.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P169",
+    "legacy": "C50 global declaration missing =",
+    "message": "Global declaration missing =.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P170",
+    "legacy": "C50 global declaration missing assignment",
+    "message": "Global declaration missing assignment.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P171",
+    "legacy": "C50 global declaration missing name",
+    "message": "Global declaration missing name.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P172",
+    "legacy": "C50 global declaration requires := or ::=",
+    "message": "Global declaration requires := or ::=.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P173",
+    "legacy": "C50 immutable global missing =",
+    "message": "Immutable global missing =.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P174",
+    "legacy": "C52 internal finalizer argument missing close bracket",
+    "message": "Internal finalizer argument missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P175",
+    "legacy": "C52 method missing body",
+    "message": "Method missing body. Check the construct header and its explicitly written block delimiters.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P176",
+    "legacy": "C53 duplicate method parameter",
+    "message": "Duplicate method parameter. Use distinct names within the same scope or module.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P177",
+    "legacy": "C53 duplicate variadic capture",
+    "message": "Duplicate variadic capture. Use distinct names within the same scope or module.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P178",
+    "legacy": "C53 function return contract arity mismatch",
+    "message": "Function return contract arity mismatch. Compare the number of arguments or results with the declared contract.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P179",
+    "legacy": "C53 invalid variadic header",
+    "message": "Invalid variadic header.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P180",
+    "legacy": "C53 malformed return contract",
+    "message": "Malformed return contract.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P181",
+    "legacy": "C53 malformed type annotation",
+    "message": "Malformed type annotation.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P182",
+    "legacy": "C53 missing required function argument",
+    "message": "A required function argument is missing. Supply its value or use xx only when that parameter has a default.",
+    "modules": [
+      "n2_parser.slg"
+    ],
+    "detail": "Where the callable contract is known, the actual received, required and maximum count (or variadic allowance) is appended."
+  },
+  {
+    "code": "P183",
+    "legacy": "C53 required parameter cannot follow a defaulted parameter",
+    "message": "Required parameter cannot follow a defaulted parameter.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P184",
+    "legacy": "C53 unsupported/default expression",
+    "message": "Unsupported/default expression. Check the default parameter value against the supported default-expression forms.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P185",
+    "legacy": "C53 unterminated return contract",
+    "message": "Unterminated return contract.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P186",
+    "legacy": "C53 variadic binding duplicates a fixed parameter",
+    "message": "Variadic binding duplicates a fixed parameter. Use distinct names within the same scope or module.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P187",
+    "legacy": "C53 variadic binding duplicates fixed parameter",
+    "message": "Variadic binding duplicates fixed parameter. Use distinct names within the same scope or module.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P188",
+    "legacy": "C53 variadic capture missing close bracket",
+    "message": "Variadic capture missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P189",
+    "legacy": "C53 variadic capture must be final",
+    "message": "Variadic capture must be final.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P190",
+    "legacy": "C54 catch missing block",
+    "message": "Catch missing block. Check the construct header and its explicitly written block delimiters.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P191",
+    "legacy": "C54 finally missing block",
+    "message": "Finally missing block. Check the construct header and its explicitly written block delimiters.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P192",
+    "legacy": "C54 try missing block",
+    "message": "Try missing block. Check the construct header and its explicitly written block delimiters.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P193",
+    "legacy": "C54 try requires catch or finally",
+    "message": "Try requires catch or finally.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P194",
+    "legacy": "C56 duplicate multi-assignment target",
+    "message": "Duplicate multi-assignment target. Use distinct names within the same scope or module.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P195",
+    "legacy": "C56 expected = after :",
+    "message": "Expected = after :.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P196",
+    "legacy": "C56 expected = after ::",
+    "message": "Expected = after ::.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P197",
+    "legacy": "C56 expected assignment after :",
+    "message": "Expected assignment after :.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P198",
+    "legacy": "C56 missing return value",
+    "message": "Missing return value.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P199",
+    "legacy": "C56 unsupported leading multi-return expression",
+    "message": "Unsupported leading multi-return expression.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P200",
+    "legacy": "C57 indexed assignment missing =",
+    "message": "Indexed assignment missing =.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P201",
+    "legacy": "C57 indexed assignment missing close bracket",
+    "message": "Indexed assignment missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P202",
+    "legacy": "C57 malformed nested target type",
+    "message": "Malformed nested target type.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P203",
+    "legacy": "C57 malformed target type",
+    "message": "Malformed target type.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P204",
+    "legacy": "C57 nested ::= missing =",
+    "message": "Nested ::= missing =.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P205",
+    "legacy": "C57 nested assignment missing =",
+    "message": "Nested assignment missing =.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P206",
+    "legacy": "C58 ci accepts zero or one prompt",
+    "message": "Console input ci accepts zero or one text prompt. Remove extra arguments; ci[] reads without a prompt.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P207",
+    "legacy": "C58 ci missing close bracket",
+    "message": "Console input ci expected a closing ]. Use ci[] or a single text prompt such as ci['Name: '].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P208",
+    "legacy": "C58 cv missing close bracket",
+    "message": "Cv missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P209",
+    "legacy": "C58 cv missing comma",
+    "message": "Cv missing comma.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P210",
+    "legacy": "C58 cv missing type",
+    "message": "Cv missing type.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P211",
+    "legacy": "C58 dynamic cv type is not native-lowered yet",
+    "message": "Dynamic cv type is not native-lowered yet. This is a current compiler or target limitation, not necessarily invalid SLUG.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P212",
+    "legacy": "C58 float cast missing operand",
+    "message": "Float cast missing operand.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P213",
+    "legacy": "C58 integer cast missing operand",
+    "message": "Integer cast missing operand.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P214",
+    "legacy": "C58 ty missing close bracket",
+    "message": "Ty missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P215",
+    "legacy": "C59 Boolean group did not terminate cleanly",
+    "message": "Boolean group did not terminate cleanly.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P216",
+    "legacy": "C59 Boolean group missing [",
+    "message": "Boolean group missing [.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P217",
+    "legacy": "C59 Boolean group parse failed",
+    "message": "Boolean group parse failed.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P218",
+    "legacy": "C59 Boolean primary missing",
+    "message": "Boolean primary missing.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P219",
+    "legacy": "C59 dynamic cast missing close |",
+    "message": "Dynamic cast missing close |.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P220",
+    "legacy": "C59 dynamic cast missing value",
+    "message": "Dynamic cast missing value.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P221",
+    "legacy": "C59 empty inferred return",
+    "message": "Empty inferred return.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P222",
+    "legacy": "C59 finalizer report expression must yield one value",
+    "message": "Finalizer report expression must yield one value.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P223",
+    "legacy": "C59 malformed inferred return RPN",
+    "message": "Malformed inferred return RPN.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P224",
+    "legacy": "C59 root parser made no progress",
+    "message": "Compiler could not advance while parsing the next statement. Check the preceding construct; if valid SLUG reproduces this, report a compiler defect.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P225",
+    "legacy": "C59 slice missing block or step",
+    "message": "Slice missing block or step. Check the construct header and its explicitly written block delimiters.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P226",
+    "legacy": "C59 slice step cannot be zero",
+    "message": "Slice step is zero. Use a positive or negative nonzero integer.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P227",
+    "legacy": "C59 slice-step expects source,start,stop,step",
+    "message": "Slice-step expects source,start,stop,step.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P228",
+    "legacy": "C59 slice-step missing block",
+    "message": "Slice-step missing block. Check the construct header and its explicitly written block delimiters.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P229",
+    "legacy": "C59 unsupported dynamic-cast value atom",
+    "message": "Unsupported dynamic-cast value atom.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P230",
+    "legacy": "C59 unterminated Boolean group",
+    "message": "Unterminated Boolean group.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P231",
+    "legacy": "C59 unterminated block comment",
+    "message": "Unterminated block comment.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P232",
+    "legacy": "C6 break/continue outside loop",
+    "message": "Loop control used outside a loop. Move bl or cl into a loop body.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P233",
+    "legacy": "C60 @s missing close |",
+    "message": "@s missing close |.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P234",
+    "legacy": "C60 Boolean cast missing close |",
+    "message": "Boolean cast missing close |.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P235",
+    "legacy": "C60 Boolean cast missing operand",
+    "message": "Boolean cast missing operand.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P236",
+    "legacy": "C60 decimal literal exceeds uint64",
+    "message": "Decimal integer literal exceeds the unsigned 64-bit range. Maximum is 18446744073709551615.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P237",
+    "legacy": "C60 empty hard-pipe expression",
+    "message": "Empty hard-pipe expression.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P238",
+    "legacy": "C60 float cast missing close |",
+    "message": "Float cast missing close |.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P239",
+    "legacy": "C60 hard-pipe expression missing close |",
+    "message": "Hard-pipe expression missing close |.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P240",
+    "legacy": "C60 integer cast missing close |",
+    "message": "Integer cast missing close |.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P241",
+    "legacy": "C60 integer cast missing value",
+    "message": "Integer cast missing value.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P242",
+    "legacy": "C60 invalid decimal digit",
+    "message": "Invalid decimal digit.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P243",
+    "legacy": "C60 missing decimal",
+    "message": "Missing decimal.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P244",
+    "legacy": "C60 negative integer literal exceeds signed int64",
+    "message": "Negative integer literal exceeds the signed 64-bit range. Use a value from -9223372036854775808 to 9223372036854775807.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P245",
+    "legacy": "C60 unsigned cast missing close |",
+    "message": "Unsigned cast missing close |.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P246",
+    "legacy": "C60 unsigned cast missing value",
+    "message": "Unsigned cast missing value.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P247",
+    "legacy": "C60 unsupported hard-pipe expression token",
+    "message": "Unsupported hard-pipe expression token.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P248",
+    "legacy": "C60 xx is invalid for this callable",
+    "message": "Xx is invalid for this callable.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P249",
+    "legacy": "C60 xx is invalid in variadic tail",
+    "message": "Xx is invalid in variadic tail.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P250",
+    "legacy": "C60 xx used for required function argument",
+    "message": "Xx used for required function argument.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P251",
+    "legacy": "C63 LI.rm requires a search value",
+    "message": "LI.rm requires a search value.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P252",
+    "legacy": "C63 chained map index missing close bracket",
+    "message": "Chained map index missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P253",
+    "legacy": "C63 empty map missing close bracket",
+    "message": "Empty map missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P254",
+    "legacy": "C63 empty map-key expression",
+    "message": "Empty map-key expression.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P255",
+    "legacy": "C63 indexed assignment expects = or :=",
+    "message": "Indexed assignment expects = or :=.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P256",
+    "legacy": "C63 indexed assignment missing =",
+    "message": "Indexed assignment missing =.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P257",
+    "legacy": "C63 indexed assignment missing assignment",
+    "message": "Indexed assignment missing assignment.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P258",
+    "legacy": "C63 indexed assignment missing close bracket",
+    "message": "Indexed assignment missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P259",
+    "legacy": "C63 indexed assignment missing key/index",
+    "message": "Indexed assignment missing key/index.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P260",
+    "legacy": "C63 inferred call requires one value",
+    "message": "Inferred call requires one value.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P261",
+    "legacy": "C63 list function missing close bracket",
+    "message": "List function missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P262",
+    "legacy": "C63 literal-index missing close bracket",
+    "message": "Literal-index missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P263",
+    "legacy": "C63 map literal expected comma or close bracket",
+    "message": "Map literal expected comma or close bracket.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P264",
+    "legacy": "C63 map literal missing close bracket",
+    "message": "Map literal missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P265",
+    "legacy": "C63 map literal missing next key",
+    "message": "Map literal missing next key.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P266",
+    "legacy": "C63 map-key expression missing colon",
+    "message": "Map-key expression missing colon.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P267",
+    "legacy": "C63 post-call index missing close bracket",
+    "message": "Post-call index missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P268",
+    "legacy": "C63 unsupported map-key expression token",
+    "message": "Unsupported map-key expression token.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P269",
+    "legacy": "C66 entropy argument missing close bracket",
+    "message": "Entropy argument missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P270",
+    "legacy": "C67 sort missing close bracket",
+    "message": "Sort missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P271",
+    "legacy": "C7 empty extended identifier",
+    "message": "Empty extended identifier.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P272",
+    "legacy": "C7 expected local identifier",
+    "message": "Expected local identifier.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P273",
+    "legacy": "C7 extended identifier body must be ASCII alphanumeric",
+    "message": "Extended identifier body must be ASCII alphanumeric.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P274",
+    "legacy": "C7 incomplete extended identifier",
+    "message": "Incomplete extended identifier.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P275",
+    "legacy": "C7 unterminated extended identifier",
+    "message": "Unterminated extended identifier.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P276",
+    "legacy": "C72 ev missing close bracket",
+    "message": "Ev missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P277",
+    "legacy": "C73 pc missing close bracket",
+    "message": "Pc missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P278",
+    "legacy": "C76 wt missing close bracket",
+    "message": "Wt missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P279",
+    "legacy": "C78 internal error missing close bracket",
+    "message": "Internal error missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P280",
+    "legacy": "C78 unknown internal error",
+    "message": "Unknown internal error.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P281",
+    "legacy": "C80 @std/net requires NE alias",
+    "message": "@std/net requires NE alias.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P282",
+    "legacy": "C80 network argument missing",
+    "message": "Network argument missing.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P283",
+    "legacy": "C80 network call arity mismatch",
+    "message": "Network call arity mismatch. Compare the number of arguments or results with the declared contract.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P284",
+    "legacy": "C80 network call missing [",
+    "message": "Network call missing [.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P285",
+    "legacy": "C80 network call missing ]",
+    "message": "Network call missing ]. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P286",
+    "legacy": "C80 network call missing comma",
+    "message": "Network call missing comma.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P287",
+    "legacy": "C9 expected = after ::",
+    "message": "Expected = after ::.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P288",
+    "legacy": "Frozen container literal requires list/map",
+    "message": "Frozen container literal requires list/map.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P289",
+    "legacy": "L1 callable argument list missing",
+    "message": "Callable argument list missing.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P290",
+    "legacy": "L1 callable argument list missing close",
+    "message": "Callable argument list missing close.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P291",
+    "legacy": "L1 callable arguments require comma or close bracket",
+    "message": "Callable arguments require comma or close bracket.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P292",
+    "legacy": "L1 callable console expression must yield one value",
+    "message": "Callable console expression must yield one value.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P293",
+    "legacy": "L1 callable missing",
+    "message": "Callable missing.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P294",
+    "legacy": "L1 duplicate lambda parameter",
+    "message": "Duplicate lambda parameter. Use distinct names within the same scope or module.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P295",
+    "legacy": "L1 duplicate variadic parameter",
+    "message": "Duplicate variadic parameter. Use distinct names within the same scope or module.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P296",
+    "legacy": "L1 forwarded named multi-result in lambda requires tuple forwarding",
+    "message": "Forwarded named multi-result in lambda requires tuple forwarding.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P297",
+    "legacy": "L1 inconsistent lambda result arity",
+    "message": "Inconsistent lambda result arity.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P298",
+    "legacy": "L1 lambda body missing",
+    "message": "Lambda body missing.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P299",
+    "legacy": "L1 lambda result arity violates contract",
+    "message": "Lambda result arity violates contract.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P300",
+    "legacy": "L1 lambda return contract expects a single value",
+    "message": "Lambda return contract expects a single value.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P301",
+    "legacy": "L1 malformed lambda return contract",
+    "message": "Malformed lambda return contract.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P302",
+    "legacy": "L1 named callable missing arguments",
+    "message": "Named callable missing arguments.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P303",
+    "legacy": "L1 required lambda parameter cannot follow default",
+    "message": "Required lambda parameter cannot follow default.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P304",
+    "legacy": "L1 result tuple contract arity mismatch",
+    "message": "Result tuple contract arity mismatch. Compare the number of arguments or results with the declared contract.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P305",
+    "legacy": "L1 unterminated lambda return contract",
+    "message": "Unterminated lambda return contract.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P306",
+    "legacy": "L1 variadic capture missing close bracket",
+    "message": "Variadic capture missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P307",
+    "legacy": "L1 variadic capture must be final",
+    "message": "Variadic capture must be final.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P308",
+    "legacy": "LI.ap missing close bracket",
+    "message": "LI.ap missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P309",
+    "legacy": "LI.ip missing close bracket",
+    "message": "LI.ip missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P310",
+    "legacy": "LI.ip missing second comma",
+    "message": "LI.ip missing second comma.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P311",
+    "legacy": "N10 c3 missing close bracket",
+    "message": "C3 missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P312",
+    "legacy": "N10 c3 requires semicolon",
+    "message": "C3 requires semicolon. This particular construct requires an explicit context delimiter; semicolons are not mandatory for every SLUG statement.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P313",
+    "legacy": "N11 ss missing close bracket",
+    "message": "Ss missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P314",
+    "legacy": "N11 ss requires semicolon",
+    "message": "Ss requires semicolon. This particular construct requires an explicit context delimiter; semicolons are not mandatory for every SLUG statement.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P315",
+    "legacy": "N12 po missing close bracket",
+    "message": "Po missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P316",
+    "legacy": "N12 po missing comma",
+    "message": "Po missing comma.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P317",
+    "legacy": "N12 po requires semicolon",
+    "message": "Po requires semicolon. This particular construct requires an explicit context delimiter; semicolons are not mandatory for every SLUG statement.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P318",
+    "legacy": "N2 comparison operands are integer literals, ASCII character literals, or locals",
+    "message": "Comparison operands are integer literals, ASCII character literals, or locals.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P319",
+    "legacy": "N2 empty expression",
+    "message": "Empty expression.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P320",
+    "legacy": "N2 expected !=",
+    "message": "Expected !=.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P321",
+    "legacy": "N2 expected :=, ::=, or =",
+    "message": "Expected :=, ::=, or =.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P322",
+    "legacy": "N2 expected = after :",
+    "message": "Expected = after :.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P323",
+    "legacy": "N2 expected ==",
+    "message": "Expected ==.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P324",
+    "legacy": "N2 expected ? after wl",
+    "message": "Expected ? after wl.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P325",
+    "legacy": "N2 expected assignment",
+    "message": "Expected assignment.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P326",
+    "legacy": "N2 expected assignment after :",
+    "message": "Expected assignment after :.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P327",
+    "legacy": "N2 expected block after while condition",
+    "message": "Expected block after while condition.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P328",
+    "legacy": "N2 expected comparison operand",
+    "message": "Expected comparison operand.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P329",
+    "legacy": "N2 expected decimal integer",
+    "message": "Expected decimal integer.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P330",
+    "legacy": "N2 expected single-quoted string",
+    "message": "Expected single-quoted string.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P331",
+    "legacy": "N2 expected string",
+    "message": "Expected string.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P332",
+    "legacy": "N2 expected variable",
+    "message": "Expected variable.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P333",
+    "legacy": "N2 function name requires exactly two lowercase letters",
+    "message": "Function name requires exactly two lowercase letters.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P334",
+    "legacy": "N2 function requires body",
+    "message": "Function requires body.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P335",
+    "legacy": "N2 internal parser sentinel is reserved",
+    "message": "Internal parser sentinel is reserved.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P336",
+    "legacy": "N2 missing block close",
+    "message": "Missing block close. Check the construct header and its explicitly written block delimiters.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P337",
+    "legacy": "N2 unknown string escape",
+    "message": "Unknown string escape.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P338",
+    "legacy": "N2 unterminated escape",
+    "message": "Unterminated escape.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P339",
+    "legacy": "N2 unterminated string",
+    "message": "Unterminated string.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P340",
+    "legacy": "N3 local address missing close bracket",
+    "message": "Local address missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P341",
+    "legacy": "N3 memory read missing close bracket",
+    "message": "Memory read missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P342",
+    "legacy": "N3 memory store missing close bracket",
+    "message": "Memory store missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P343",
+    "legacy": "N3 memory store missing comma",
+    "message": "Memory store missing comma.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P344",
+    "legacy": "N3 memory store requires semicolon",
+    "message": "Memory store requires semicolon. This particular construct requires an explicit context delimiter; semicolons are not mandatory for every SLUG statement.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P345",
+    "legacy": "N3 width cast missing close bracket",
+    "message": "Width cast missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P346",
+    "legacy": "N4 static bytes missing close bracket",
+    "message": "Static bytes missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P347",
+    "legacy": "N5 entry arg missing close bracket",
+    "message": "Entry arg missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P348",
+    "legacy": "N5 wide static text missing close bracket",
+    "message": "Wide static text missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P349",
+    "legacy": "N6 foreign call missing argument comma",
+    "message": "Foreign call missing argument comma.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P350",
+    "legacy": "N6 foreign call missing close bracket",
+    "message": "Foreign call missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P351",
+    "legacy": "N6 foreign call missing result comma",
+    "message": "Foreign call missing result comma.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P352",
+    "legacy": "N6 foreign call requires semicolon",
+    "message": "Foreign call requires semicolon. This particular construct requires an explicit context delimiter; semicolons are not mandatory for every SLUG statement.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P353",
+    "legacy": "N6 halt missing close bracket",
+    "message": "Halt missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P354",
+    "legacy": "N6 halt requires semicolon",
+    "message": "Halt requires semicolon. This particular construct requires an explicit context delimiter; semicolons are not mandatory for every SLUG statement.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P355",
+    "legacy": "R1 heap allocation missing close bracket",
+    "message": "Heap allocation missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P356",
+    "legacy": "R4 byte access missing close bracket",
+    "message": "Byte access missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P357",
+    "legacy": "R4 byte access missing comma",
+    "message": "Byte access missing comma.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P358",
+    "legacy": "R5 concat missing close bracket",
+    "message": "Concat missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P359",
+    "legacy": "R5 concat missing comma",
+    "message": "Concat missing comma.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P360",
+    "legacy": "R5 concat operands must be text",
+    "message": "Concat operands must be text.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P361",
+    "legacy": "R6 equality missing close bracket",
+    "message": "Equality missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P362",
+    "legacy": "R6 equality missing comma",
+    "message": "Equality missing comma.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P363",
+    "legacy": "R7 map lookup missing close bracket",
+    "message": "Map lookup missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "P364",
+    "legacy": "list mutation missing comma",
+    "message": "List mutation missing comma.",
+    "modules": [
+      "n2_parser.slg"
+    ]
+  },
+  {
+    "code": "S001",
+    "legacy": null,
+    "message": "Undefined local binding. Declare or initialize this name before using it:",
+    "alternate_messages": [],
+    "modules": [
+      "scope_resolve.slg"
+    ],
+    "detail": "The corresponding source path, module alias, callable, or binding name is appended."
+  },
+  {
+    "code": "S002",
+    "legacy": null,
+    "message": "Undefined local/global binding. Declare or initialize this name before using it:",
+    "alternate_messages": [],
+    "modules": [
+      "scope_resolve.slg"
+    ],
+    "detail": "The corresponding source path, module alias, callable, or binding name is appended."
+  },
+  {
+    "code": "S003",
+    "legacy": null,
+    "message": "Cannot index a structured error record with list or map syntax. Use co[e] to inspect the error or convert it to text with @s.",
+    "alternate_messages": [],
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S100",
+    "legacy": "C46 quotient requires numeric operands",
+    "message": "Quotient requires numeric operands.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S101",
+    "legacy": "C46 remainder requires numeric operands",
+    "message": "Remainder requires numeric operands.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S102",
+    "legacy": "C50 duplicate global declaration",
+    "message": "Duplicate global declaration. Use distinct names within the same scope or module.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S103",
+    "legacy": "C50 global assignment violates declared type",
+    "message": "Global assignment violates declared type. Compare the declared type with the value being assigned or returned.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S104",
+    "legacy": "C50 immutable global cannot be updated",
+    "message": "Cannot update an immutable global declared with ::=. Declare it with := if it must change.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S105",
+    "legacy": "C50 tuple assignment to unknown global binding",
+    "message": "Tuple assignment to unknown global binding.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S106",
+    "legacy": "C54 bare raise outside catch",
+    "message": "Bare er can only rethrow an error inside a catch block. Provide an error value if you intend to raise a new error.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S107",
+    "legacy": "C57 assignment violates declared target type",
+    "message": "Assignment violates declared target type. Compare the declared type with the value being assigned or returned.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S108",
+    "legacy": "C57 invalid nested assignment mode",
+    "message": "Invalid nested assignment mode.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S109",
+    "legacy": "C57 nested assignment violates declared target type",
+    "message": "Nested assignment violates declared target type. Compare the declared type with the value being assigned or returned.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S110",
+    "legacy": "C58 unsupported static ty kind",
+    "message": "Unsupported static ty kind.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S111",
+    "legacy": "C58-WIP13 / requires integer or float lhs",
+    "message": "/ requires integer or float lhs.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S112",
+    "legacy": "C58-WIP13 / requires integer or float rhs",
+    "message": "/ requires integer or float rhs.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S113",
+    "legacy": "C58-WIP13 @i requires text, integer or float",
+    "message": "@i requires text, integer or float.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S114",
+    "legacy": "C58-WIP13 cv f validator requires text",
+    "message": "Cv f validator requires text.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S115",
+    "legacy": "C58-WIP13 f64 to i64 cast requires float",
+    "message": "F64 to i64 cast requires float.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S116",
+    "legacy": "C58-WIP13 f64 to i64 feasibility requires float",
+    "message": "F64 to i64 feasibility requires float.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S117",
+    "legacy": "C58-WIP14 multiplication requires numeric operands",
+    "message": "Multiplication requires numeric operands.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S118",
+    "legacy": "C58-WIP14 subtraction requires numeric operands",
+    "message": "Subtraction requires numeric operands.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S119",
+    "legacy": "C58-WIP16 @f requires integer or text",
+    "message": "@f requires integer or text.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S120",
+    "legacy": "C59 dynamic cast descriptor must be text",
+    "message": "Dynamic cast descriptor must be text.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S121",
+    "legacy": "C59 dynamic cast descriptor must resolve from ty[]",
+    "message": "Dynamic cast descriptor must resolve from ty[].",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S122",
+    "legacy": "C59 dynamic cast descriptor must resolve statically",
+    "message": "Dynamic cast descriptor must resolve statically.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S123",
+    "legacy": "C59 dynamic cast target is not native-lowered",
+    "message": "Dynamic cast target is not native-lowered. This is a current compiler or target limitation, not necessarily invalid SLUG.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S124",
+    "legacy": "C59 slice start must be integer",
+    "message": "Slice start must be integer.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S125",
+    "legacy": "C59 slice step must be integer",
+    "message": "Slice step must be integer.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S126",
+    "legacy": "C59 slice stop must be integer",
+    "message": "Slice stop must be integer.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S127",
+    "legacy": "C60 @b dynamic unknown source is not native-lowered",
+    "message": "@b dynamic unknown source is not native-lowered. This is a current compiler or target limitation, not necessarily invalid SLUG.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S128",
+    "legacy": "C60 @f source type is not convertible",
+    "message": "@f source type is not convertible.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S129",
+    "legacy": "C60 @i dynamic unknown source is not native-lowered",
+    "message": "@i dynamic unknown source is not native-lowered. This is a current compiler or target limitation, not necessarily invalid SLUG.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S130",
+    "legacy": "C60 @i source type is not convertible",
+    "message": "@i source type is not convertible.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S131",
+    "legacy": "C60 @s source is not a supported scalar",
+    "message": "@s source is not a supported scalar.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S132",
+    "legacy": "C60 binding or return contract type mismatch",
+    "message": "Binding or return contract type mismatch. Compare the declared type with the value being assigned or returned.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S133",
+    "legacy": "C60 cv requires kind-carrying value",
+    "message": "Cv requires kind-carrying value.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S134",
+    "legacy": "C60 dynamic cast source kind is not native-lowered",
+    "message": "Dynamic cast source kind is not native-lowered. This is a current compiler or target limitation, not necessarily invalid SLUG.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S135",
+    "legacy": "C60 dynamic cast to b unsupported for source type",
+    "message": "Dynamic cast to b unsupported for source type.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S136",
+    "legacy": "C60 dynamic cast to f unsupported for source type",
+    "message": "Dynamic cast to f unsupported for source type.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S137",
+    "legacy": "C60 dynamic cast to i unsupported for source type",
+    "message": "Dynamic cast to i unsupported for source type.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S138",
+    "legacy": "C60 dynamic cast to s unsupported for source type",
+    "message": "Dynamic cast to s unsupported for source type.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S139",
+    "legacy": "C60 dynamic numeric division requires kind-carrying local",
+    "message": "Dynamic numeric division requires kind-carrying local.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S140",
+    "legacy": "C60 foreach source must be list, text, bytes, or map",
+    "message": "Cannot iterate over this value with foreach. Supply a list, text, bytes or map.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S141",
+    "legacy": "C60-I dynamic @b may receive an unsupported value",
+    "message": "Dynamic @b may receive an unsupported value.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S142",
+    "legacy": "C60-I dynamic @f may receive a non-convertible value",
+    "message": "Dynamic @f may receive a non-convertible value.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S143",
+    "legacy": "C60-I dynamic cast may receive a non-convertible value",
+    "message": "Dynamic cast may receive a non-convertible value.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S144",
+    "legacy": "C60-I runtime ty requires a kind-carrying dynamic value",
+    "message": "Runtime ty requires a kind-carrying dynamic value.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S145",
+    "legacy": "C60-I5 dynamic @b parameter is unsupported",
+    "message": "Dynamic @b parameter is unsupported.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S146",
+    "legacy": "C60-I5 dynamic @f parameter is not convertible",
+    "message": "Dynamic @f parameter is not convertible.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S147",
+    "legacy": "C60-I5 dynamic @i parameter is not convertible",
+    "message": "Dynamic @i parameter is not convertible.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S148",
+    "legacy": "C60-I5 dynamic @s parameter may receive non-scalar value",
+    "message": "Dynamic @s parameter may receive non-scalar value.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S149",
+    "legacy": "C60-I5 dynamic console parameter may require collection formatting",
+    "message": "Dynamic console parameter may require collection formatting.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S150",
+    "legacy": "C60-I5 dynamic descriptor parameter is not convertible",
+    "message": "Dynamic descriptor parameter is not convertible.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S151",
+    "legacy": "C60-I5 unresolved dynamic @b parameter",
+    "message": "Unresolved dynamic @b parameter.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S152",
+    "legacy": "C60-I5 unresolved dynamic @f parameter",
+    "message": "Unresolved dynamic @f parameter.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S153",
+    "legacy": "C60-I5 unresolved dynamic @i parameter",
+    "message": "Unresolved dynamic @i parameter.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S154",
+    "legacy": "C60-I5 unresolved dynamic @s parameter",
+    "message": "Unresolved dynamic @s parameter.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S155",
+    "legacy": "C60-I5 unresolved dynamic console parameter",
+    "message": "Unresolved dynamic console parameter.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S156",
+    "legacy": "C60-I5 unresolved dynamic descriptor parameter",
+    "message": "Unresolved dynamic descriptor parameter.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S157",
+    "legacy": "C60-I5 unresolved runtime ty parameter",
+    "message": "Unresolved runtime ty parameter.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S158",
+    "legacy": "C60-I6 collection capability state missing",
+    "message": "Collection capability state missing. If your source is valid, report this compiler defect with a minimal reproducible program.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S159",
+    "legacy": "C60-I6 tagged list mutation requires a kind-carrying value",
+    "message": "Tagged list mutation requires a kind-carrying value.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S160",
+    "legacy": "C60-I7 map capability state missing",
+    "message": "Map capability state missing. If your source is valid, report this compiler defect with a minimal reproducible program.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S161",
+    "legacy": "C60-I8 sliced foreach source must be list, text, or bytes",
+    "message": "Sliced foreach source must be list, text, or bytes.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S162",
+    "legacy": "C60-I9 map indexed store accepts one key",
+    "message": "Map indexed store accepts one key.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S163",
+    "legacy": "C60-I9 map literal contains an untrackable value",
+    "message": "Map literal contains an untrackable value.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S164",
+    "legacy": "C60-I9 map literal dynamic value lost capability",
+    "message": "Map literal dynamic value lost capability.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S165",
+    "legacy": "C60-I9 map update requires a kind-carrying value",
+    "message": "Map update requires a kind-carrying value.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S166",
+    "legacy": "C63 generic indexed assignment requires one index",
+    "message": "Generic indexed assignment requires one index.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S167",
+    "legacy": "C63 indexing requires an indexable value",
+    "message": "Cannot index this value. Use an indexable list, text, bytes or map with an appropriate index or key.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S168",
+    "legacy": "C63 map indexed assignment accepts one key",
+    "message": "Map indexed assignment accepts one key.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S169",
+    "legacy": "C63 map literal value lost semantic kind",
+    "message": "Map literal value lost semantic kind. If your source is valid, report this compiler defect with a minimal reproducible program.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S170",
+    "legacy": "C63 mutation requires a list or map target",
+    "message": "Mutation requires a list or map target.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S171",
+    "legacy": "C63 unresolved runtime indexed-assignment target",
+    "message": "Unresolved runtime indexed-assignment target.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S172",
+    "legacy": "C9 immutable binding cannot be replaced",
+    "message": "Cannot replace an immutable binding declared with ::=. Declare it with := if it must change.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S173",
+    "legacy": "C9 immutable binding cannot be updated",
+    "message": "Cannot update an immutable binding declared with ::=. Declare it with := if it must change.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  },
+  {
+    "code": "S174",
+    "legacy": "C9 immutable binding redefinition",
+    "message": "Immutable binding redefinition.",
+    "modules": [
+      "scope_resolve.slg"
+    ]
+  }
+]

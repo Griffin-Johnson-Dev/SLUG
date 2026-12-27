@@ -1,0 +1,44 @@
+{
+  "candidate": "R164",
+  "compiler_sha256": "3c51dfaf6a064cd5da1232d3ce23e62013f8dbabc5aadfaded8248e853371df7",
+  "compiler_bytes": 7761920,
+  "linux_parent": "E494 (unchanged, independently qualified)",
+  "hosted_PE": {
+    "groups": 19199,
+    "passed": 19199,
+    "layouts": 57182,
+    "byte_identical_groups": 19199,
+    "salt_layouts": 7,
+    "salt_assertions_each": 272,
+    "targeted_diagnostics": 30,
+    "source_positions": 228,
+    "seeded_algorithms": 42,
+    "systems": 5,
+    "focused": 16
+  },
+  "native_windows": "pass: native maintainer result independently audited",
+  "hosted_self_build": {
+    "status": "pass",
+    "generations": [
+      {
+        "name": "R164-crossgenerated.exe",
+        "sha256": "3c51dfaf6a064cd5da1232d3ce23e62013f8dbabc5aadfaded8248e853371df7",
+        "bytes": 7761920
+      },
+      {
+        "name": "R164-hostgen.exe",
+        "sha256": "3c51dfaf6a064cd5da1232d3ce23e62013f8dbabc5aadfaded8248e853371df7",
+        "bytes": 7761920
+      },
+      {
+        "name": "R164-hostgen2.exe",
+        "sha256": "3c51dfaf6a064cd5da1232d3ce23e62013f8dbabc5aadfaded8248e853371df7",
+        "bytes": 7761920
+      }
+    ],
+    "byte_identical": true,
+    "method": "Linux-hosted PE runner; not native Windows"
+  },
+  "hosted_windows_capability_probe": "native cmd.exe exit-7 capability verified",
+  "optimization_parity": "Windows target-specific runtime; Linux-specific packed-selection markers not applicable; native performance comparison not yet measured"
+}

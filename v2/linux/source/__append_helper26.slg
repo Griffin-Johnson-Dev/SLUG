@@ -1,4 +1,0 @@
->'@std/list':LI
-~nn {n:=['a','b','c','d','e','f','g','h','i','j','k','l','m','n','o','p','q','r','s','t','u','v','w','x','y','z'];rv n;}
-~bc n s {LI.ap[n,s];rv 0;}
-n:=nn[];co[n[0]];bc[n,'_extra_'];co[n[0]];co[ln[n]];

@@ -1,4 +1,0 @@
->'n2_parser.slg':PA
->'scope_resolve.slg':SR
->'@std/fs':FS
-p:=PA.px[FS.ft['/mnt/data/queen_argv_fix/source/__argv_kind_repro.slg']];p=SR.rs[p];r:=p[1];i:=0;wl ?i<ln[r]{s:=r[i];co['STMT'];co[s[0]];co[ln[s]];j:=1;wl ?j<ln[s]{co[j];co[s[j]];j=j 1 +;}i=i 1 +;}

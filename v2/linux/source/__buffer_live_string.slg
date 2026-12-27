@@ -1,2 +1,0 @@
->'bytebuf.slg':BT
-s:='output-file-name';b:=BT.nb[];co[s];BT.le[b,12345,4];co[s];co[ln[b]];

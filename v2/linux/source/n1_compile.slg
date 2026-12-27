@@ -1,9 +1,0 @@
-##! SLUG V2 N1 Linux x86-64 bootstrap compiler.
->'n1_parser.slg':PA
->'linux_x86_64.slg':LX
->'elf64.slg':EL
->'@std/fs':FS
->'@std/sys':SY
-
-a:=SY.av[];?ln[a]!=2{er'usage: n1_compile <input.slg> <output.elf>';}
-s:=FS.ft[a[0]];v:=PA.ps[s];v=v '\n' +;c:=LX.ot[v];e:=EL.ex[c];FS.fw[a[1],e];co[ln[e]];

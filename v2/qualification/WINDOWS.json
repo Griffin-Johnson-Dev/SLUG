@@ -1,25 +1,3830 @@
 {
-  "name": "SLUG V2 R23 Windows x86-64",
-  "date": "2026-12-25",
-  "status": "native triple fixed point and included qualification passed",
-  "compiler_sha256": "a7e9fbe8caec0958806610ac5220507e77b5643a10f798cdd2d26637d38693af",
-  "compiler_bytes": 49418240,
-  "source_files": 621,
-  "generation_hashes": [
-    "a7e9fbe8caec0958806610ac5220507e77b5643a10f798cdd2d26637d38693af",
-    "a7e9fbe8caec0958806610ac5220507e77b5643a10f798cdd2d26637d38693af",
-    "a7e9fbe8caec0958806610ac5220507e77b5643a10f798cdd2d26637d38693af"
-  ],
-  "native_checks": {
-    "preflight": 53,
-    "focused_per_compiler": 480,
-    "compilers_tested": 4,
-    "whitespace_groups_per_compiler": 160,
-    "generated_semantic": 10000,
-    "practical_algorithms": 792,
-    "cross_feature": 180,
-    "test_executions": 12945
+  "candidate": "R164",
+  "seed_sha256": "3c51dfaf6a064cd5da1232d3ce23e62013f8dbabc5aadfaded8248e853371df7",
+  "status": "native_qualification_pass",
+  "defender": {
+    "antivirus": true,
+    "realtime": true,
+    "signature": "1.467.201.0",
+    "signatureUpdated": "12/27/2026 04:19:01",
+    "activeThreatCount": 0,
+    "candidateDetectionCount": 0
   },
-  "public_evidence_sha256": "f9f4af74b9e17bef1f81ea085d5463fe0746b19e307a92db281fcd8edde1b3c7",
-  "evidence_limit": "Project qualification, not external certification or exhaustive correctness proof."
+  "native_capabilities": {
+    "compile": {
+      "exit": 0,
+      "stdout": "read\nlower\nparse\ncodegen\npe\nwrite\n33280\n",
+      "stderr": "",
+      "seconds": 0.0526
+    },
+    "run": {
+      "exit": 0,
+      "stdout": "windows\n1\ntrue\nhéllö 🐌\nnn\ntrue\ntrue\n7\n4\n4\ntrue\ntrue\n",
+      "stderr": "",
+      "seconds": 0.0719
+    },
+    "expected": "windows\n1\ntrue\nhéllö 🐌\nnn\ntrue\ntrue\n7\n4\n4\ntrue\ntrue\n",
+    "pass_": true
+  },
+  "targeted": {
+    "count": 30,
+    "passed": 30,
+    "rows": [
+      {
+        "name": "unterminated-string",
+        "pass_": true,
+        "results": [
+          {
+            "layout": "original",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\n",
+              "stderr": "ER(kind='user', message='user error', payload='<validation-root>/results-20261227-134928/tmpa3dr3id3/source.slg:1:4: SLUG L001: Unterminated string. Close the string with a single quote; escape an embedded quote with a backslash.', cause=nn, suppressed=[])\n",
+              "seconds": 0.0118
+            },
+            "pass_": true
+          },
+          {
+            "layout": "leading-newlines",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\n",
+              "stderr": "ER(kind='user', message='user error', payload='<validation-root>/results-20261227-134928/tmpa3dr3id3/source.slg:3:4: SLUG L001: Unterminated string. Close the string with a single quote; escape an embedded quote with a backslash.', cause=nn, suppressed=[])\n",
+              "seconds": 0.0105
+            },
+            "pass_": true
+          }
+        ]
+      },
+      {
+        "name": "multiline-string",
+        "pass_": true,
+        "results": [
+          {
+            "layout": "original",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\n",
+              "stderr": "ER(kind='user', message='user error', payload='<validation-root>/results-20261227-134928/tmpa3dr3id3/source.slg:2:4: SLUG L001: Unterminated string. Close the string with a single quote; escape an embedded quote with a backslash.', cause=nn, suppressed=[])\n",
+              "seconds": 0.011
+            },
+            "pass_": true
+          },
+          {
+            "layout": "leading-newlines",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\n",
+              "stderr": "ER(kind='user', message='user error', payload='<validation-root>/results-20261227-134928/tmpa3dr3id3/source.slg:4:4: SLUG L001: Unterminated string. Close the string with a single quote; escape an embedded quote with a backslash.', cause=nn, suppressed=[])\n",
+              "seconds": 0.0103
+            },
+            "pass_": true
+          }
+        ]
+      },
+      {
+        "name": "quoted-delimiter-and-comment",
+        "pass_": true,
+        "results": [
+          {
+            "layout": "original",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\n",
+              "stderr": "ER(kind='user', message='user error', payload='<validation-root>/results-20261227-134928/tmpa3dr3id3/source.slg:3:1: SLUG L002: Unterminated block comment. Close each opening #* with *#.', cause=nn, suppressed=[])\n",
+              "seconds": 0.0103
+            },
+            "pass_": true
+          },
+          {
+            "layout": "leading-newlines",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\n",
+              "stderr": "ER(kind='user', message='user error', payload='<validation-root>/results-20261227-134928/tmpa3dr3id3/source.slg:5:1: SLUG L002: Unterminated block comment. Close each opening #* with *#.', cause=nn, suppressed=[])\n",
+              "seconds": 0.0095
+            },
+            "pass_": true
+          }
+        ]
+      },
+      {
+        "name": "extra-square",
+        "pass_": true,
+        "results": [
+          {
+            "layout": "original",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\n",
+              "stderr": "ER(kind='user', message='user error', payload='<validation-root>/results-20261227-134928/tmpa3dr3id3/source.slg:1:4: SLUG L003: Unexpected closing delimiter. Remove it or add the matching opening bracket or brace.', cause=nn, suppressed=[])\n",
+              "seconds": 0.0063
+            },
+            "pass_": true
+          },
+          {
+            "layout": "leading-newlines",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\n",
+              "stderr": "ER(kind='user', message='user error', payload='<validation-root>/results-20261227-134928/tmpa3dr3id3/source.slg:3:4: SLUG L003: Unexpected closing delimiter. Remove it or add the matching opening bracket or brace.', cause=nn, suppressed=[])\n",
+              "seconds": 0.0089
+            },
+            "pass_": true
+          }
+        ]
+      },
+      {
+        "name": "mismatched-close",
+        "pass_": true,
+        "results": [
+          {
+            "layout": "original",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\n",
+              "stderr": "ER(kind='user', message='user error', payload='<validation-root>/results-20261227-134928/tmpa3dr3id3/source.slg:1:5: SLUG L004: Mismatched closing delimiter. Close the innermost explicitly opened bracket or brace first.', cause=nn, suppressed=[])\n",
+              "seconds": 0.0087
+            },
+            "pass_": true
+          },
+          {
+            "layout": "leading-newlines",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\n",
+              "stderr": "ER(kind='user', message='user error', payload='<validation-root>/results-20261227-134928/tmpa3dr3id3/source.slg:3:5: SLUG L004: Mismatched closing delimiter. Close the innermost explicitly opened bracket or brace first.', cause=nn, suppressed=[])\n",
+              "seconds": 0.0084
+            },
+            "pass_": true
+          }
+        ]
+      },
+      {
+        "name": "unclosed-square",
+        "pass_": true,
+        "results": [
+          {
+            "layout": "original",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\n",
+              "stderr": "ER(kind='user', message='user error', payload='<validation-root>/results-20261227-134928/tmpa3dr3id3/source.slg:1:3: SLUG L005: Unclosed square bracket. Add its matching ] or omit the entire optional bracket pair where SLUG allows it.', cause=nn, suppressed=[])\n",
+              "seconds": 0.0056
+            },
+            "pass_": true
+          },
+          {
+            "layout": "leading-newlines",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\n",
+              "stderr": "ER(kind='user', message='user error', payload='<validation-root>/results-20261227-134928/tmpa3dr3id3/source.slg:3:3: SLUG L005: Unclosed square bracket. Add its matching ] or omit the entire optional bracket pair where SLUG allows it.', cause=nn, suppressed=[])\n",
+              "seconds": 0.0084
+            },
+            "pass_": true
+          }
+        ]
+      },
+      {
+        "name": "unclosed-brace",
+        "pass_": true,
+        "results": [
+          {
+            "layout": "original",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\n",
+              "stderr": "ER(kind='user', message='user error', payload='<validation-root>/results-20261227-134928/tmpa3dr3id3/source.slg:1:6: SLUG L006: Unclosed brace. Add its matching closing brace to finish the explicit block.', cause=nn, suppressed=[])\n",
+              "seconds": 0.0085
+            },
+            "pass_": true
+          },
+          {
+            "layout": "leading-newlines",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\n",
+              "stderr": "ER(kind='user', message='user error', payload='<validation-root>/results-20261227-134928/tmpa3dr3id3/source.slg:3:6: SLUG L006: Unclosed brace. Add its matching closing brace to finish the explicit block.', cause=nn, suppressed=[])\n",
+              "seconds": 0.009
+            },
+            "pass_": true
+          }
+        ]
+      },
+      {
+        "name": "missing-provider",
+        "pass_": true,
+        "results": [
+          {
+            "layout": "original",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\n",
+              "stderr": "ER(kind='user', message='user error', payload='SLUG M001: Cannot open source file for reading: <validation-root>/results-20261227-134928/tmpa3dr3id3/missing.slg', cause=nn, suppressed=[])\n",
+              "seconds": 0.0085
+            },
+            "pass_": true
+          },
+          {
+            "layout": "leading-newlines",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\n",
+              "stderr": "ER(kind='user', message='user error', payload='SLUG M001: Cannot open source file for reading: <validation-root>/results-20261227-134928/tmpa3dr3id3/missing.slg', cause=nn, suppressed=[])\n",
+              "seconds": 0.0091
+            },
+            "pass_": true
+          }
+        ]
+      },
+      {
+        "name": "undefined-local",
+        "pass_": true,
+        "results": [
+          {
+            "layout": "original",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\nlower\nparse\ncodegen\n",
+              "stderr": "ER(kind='user', message='user error', payload='<validation-root>/results-20261227-134928/tmpa3dr3id3/source.slg:1:4: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n",
+              "seconds": 0.0117
+            },
+            "pass_": true
+          },
+          {
+            "layout": "leading-newlines",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\nlower\nparse\ncodegen\n",
+              "stderr": "ER(kind='user', message='user error', payload='<validation-root>/results-20261227-134928/tmpa3dr3id3/source.slg:3:4: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n",
+              "seconds": 0.0115
+            },
+            "pass_": true
+          }
+        ]
+      },
+      {
+        "name": "undefined-extended-local",
+        "pass_": true,
+        "results": [
+          {
+            "layout": "original",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\nlower\nparse\ncodegen\n",
+              "stderr": "ER(kind='user', message='user error', payload='<validation-root>/results-20261227-134928/tmpa3dr3id3/source.slg:1:4: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: _fizz_', cause=nn, suppressed=[])\n",
+              "seconds": 0.0107
+            },
+            "pass_": true
+          },
+          {
+            "layout": "leading-newlines",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\nlower\nparse\ncodegen\n",
+              "stderr": "ER(kind='user', message='user error', payload='<validation-root>/results-20261227-134928/tmpa3dr3id3/source.slg:3:4: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: _fizz_', cause=nn, suppressed=[])\n",
+              "seconds": 0.0109
+            },
+            "pass_": true
+          }
+        ]
+      },
+      {
+        "name": "empty-expression",
+        "pass_": true,
+        "results": [
+          {
+            "layout": "original",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\nlower\nparse\n",
+              "stderr": "ER(kind='user', message='user error', payload='<validation-root>/results-20261227-134928/tmpa3dr3id3/source.slg:1:5: SLUG P122: Condition is empty. Supply a value or comparison after ?.', cause=nn, suppressed=[])\n",
+              "seconds": 0.0088
+            },
+            "pass_": true
+          },
+          {
+            "layout": "leading-newlines",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\nlower\nparse\n",
+              "stderr": "ER(kind='user', message='user error', payload='<validation-root>/results-20261227-134928/tmpa3dr3id3/source.slg:3:5: SLUG P122: Condition is empty. Supply a value or comparison after ?.', cause=nn, suppressed=[])\n",
+              "seconds": 0.0103
+            },
+            "pass_": true
+          }
+        ]
+      },
+      {
+        "name": "extra-console-comma",
+        "pass_": true,
+        "results": [
+          {
+            "layout": "original",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\nlower\nparse\n",
+              "stderr": "ER(kind='user', message='user error', payload='<validation-root>/results-20261227-134928/tmpa3dr3id3/source.slg:1:5: SLUG P164: Console output expected a closing ] after one expression. Check for extra commas or operands; co42 is also valid without brackets.', cause=nn, suppressed=[])\n",
+              "seconds": 0.0096
+            },
+            "pass_": true
+          },
+          {
+            "layout": "leading-newlines",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\nlower\nparse\n",
+              "stderr": "ER(kind='user', message='user error', payload='<validation-root>/results-20261227-134928/tmpa3dr3id3/source.slg:3:5: SLUG P164: Console output expected a closing ] after one expression. Check for extra commas or operands; co42 is also valid without brackets.', cause=nn, suppressed=[])\n",
+              "seconds": 0.0099
+            },
+            "pass_": true
+          }
+        ]
+      },
+      {
+        "name": "multiple-results",
+        "pass_": true,
+        "results": [
+          {
+            "layout": "original",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\nlower\nparse\n",
+              "stderr": "ER(kind='user', message='user error', payload='<validation-root>/results-20261227-134928/tmpa3dr3id3/source.slg:1:3: SLUG P006: Console expression must yield exactly one value. Check operands and postfix operators; use $ to separate adjacent integer operands.', cause=nn, suppressed=[])\n",
+              "seconds": 0.0098
+            },
+            "pass_": true
+          },
+          {
+            "layout": "leading-newlines",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\nlower\nparse\n",
+              "stderr": "ER(kind='user', message='user error', payload='<validation-root>/results-20261227-134928/tmpa3dr3id3/source.slg:3:3: SLUG P006: Console expression must yield exactly one value. Check operands and postfix operators; use $ to separate adjacent integer operands.', cause=nn, suppressed=[])\n",
+              "seconds": 0.0105
+            },
+            "pass_": true
+          }
+        ]
+      },
+      {
+        "name": "missing-call-argument",
+        "pass_": true,
+        "results": [
+          {
+            "layout": "original",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\nlower\nparse\n",
+              "stderr": "ER(kind='user', message='user error', payload='SLUG P182: A required function argument is missing. Supply its value or use xx only when that parameter has a default. Received: 0. Required: 1. Maximum: 1.', cause=nn, suppressed=[])\n",
+              "seconds": 0.0122
+            },
+            "pass_": true
+          },
+          {
+            "layout": "leading-newlines",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\nlower\nparse\n",
+              "stderr": "ER(kind='user', message='user error', payload='SLUG P182: A required function argument is missing. Supply its value or use xx only when that parameter has a default. Received: 0. Required: 1. Maximum: 1.', cause=nn, suppressed=[])\n",
+              "seconds": 0.0115
+            },
+            "pass_": true
+          }
+        ]
+      },
+      {
+        "name": "excess-call-argument",
+        "pass_": true,
+        "results": [
+          {
+            "layout": "original",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\nlower\nparse\n",
+              "stderr": "ER(kind='user', message='user error', payload='SLUG P167: Wrong number of function arguments. Compare the call with the function declaration and any defaults or variadic capture. Received: 2. Required: 1. Maximum: 1.', cause=nn, suppressed=[])\n",
+              "seconds": 0.0118
+            },
+            "pass_": true
+          },
+          {
+            "layout": "leading-newlines",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\nlower\nparse\n",
+              "stderr": "ER(kind='user', message='user error', payload='SLUG P167: Wrong number of function arguments. Compare the call with the function declaration and any defaults or variadic capture. Received: 2. Required: 1. Maximum: 1.', cause=nn, suppressed=[])\n",
+              "seconds": 0.0114
+            },
+            "pass_": true
+          }
+        ]
+      },
+      {
+        "name": "immutable-write",
+        "pass_": true,
+        "results": [
+          {
+            "layout": "original",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\nlower\nparse\ncodegen\n",
+              "stderr": "ER(kind='user', message='user error', payload='<validation-root>/results-20261227-134928/tmpa3dr3id3/source.slg:1:7: SLUG S173: Cannot update an immutable binding declared with ::=. Declare it with := if it must change.', cause=nn, suppressed=[])\n",
+              "seconds": 0.0125
+            },
+            "pass_": true
+          },
+          {
+            "layout": "leading-newlines",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\nlower\nparse\ncodegen\n",
+              "stderr": "ER(kind='user', message='user error', payload='<validation-root>/results-20261227-134928/tmpa3dr3id3/source.slg:3:7: SLUG S173: Cannot update an immutable binding declared with ::=. Declare it with := if it must change.', cause=nn, suppressed=[])\n",
+              "seconds": 0.0123
+            },
+            "pass_": true
+          }
+        ]
+      },
+      {
+        "name": "break-outside-loop",
+        "pass_": true,
+        "results": [
+          {
+            "layout": "original",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\nlower\nparse\n",
+              "stderr": "ER(kind='user', message='user error', payload='<validation-root>/results-20261227-134928/tmpa3dr3id3/source.slg:1:1: SLUG P232: Loop control used outside a loop. Move bl or cl into a loop body.', cause=nn, suppressed=[])\n",
+              "seconds": 0.0062
+            },
+            "pass_": true
+          },
+          {
+            "layout": "leading-newlines",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\nlower\nparse\n",
+              "stderr": "ER(kind='user', message='user error', payload='<validation-root>/results-20261227-134928/tmpa3dr3id3/source.slg:3:1: SLUG P232: Loop control used outside a loop. Move bl or cl into a loop body.', cause=nn, suppressed=[])\n",
+              "seconds": 0.0097
+            },
+            "pass_": true
+          }
+        ]
+      },
+      {
+        "name": "ci-extra-arguments",
+        "pass_": true,
+        "results": [
+          {
+            "layout": "original",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\nlower\nparse\n",
+              "stderr": "ER(kind='user', message='user error', payload='<validation-root>/results-20261227-134928/tmpa3dr3id3/source.slg:1:4: SLUG P206: Console input ci accepts zero or one text prompt. Remove extra arguments; ci[] reads without a prompt.', cause=nn, suppressed=[])\n",
+              "seconds": 0.0092
+            },
+            "pass_": true
+          },
+          {
+            "layout": "leading-newlines",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\nlower\nparse\n",
+              "stderr": "ER(kind='user', message='user error', payload='<validation-root>/results-20261227-134928/tmpa3dr3id3/source.slg:3:4: SLUG P206: Console input ci accepts zero or one text prompt. Remove extra arguments; ci[] reads without a prompt.', cause=nn, suppressed=[])\n",
+              "seconds": 0.01
+            },
+            "pass_": true
+          }
+        ]
+      },
+      {
+        "name": "bad-index",
+        "pass_": true,
+        "results": [
+          {
+            "layout": "original",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\nlower\nparse\ncodegen\n",
+              "stderr": "ER(kind='user', message='user error', payload='SLUG S167: Cannot index this value. Use an indexable list, text, bytes or map with an appropriate index or key.', cause=nn, suppressed=[])\n",
+              "seconds": 0.0114
+            },
+            "pass_": true
+          },
+          {
+            "layout": "leading-newlines",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\nlower\nparse\ncodegen\n",
+              "stderr": "ER(kind='user', message='user error', payload='SLUG S167: Cannot index this value. Use an indexable list, text, bytes or map with an appropriate index or key.', cause=nn, suppressed=[])\n",
+              "seconds": 0.0111
+            },
+            "pass_": true
+          }
+        ]
+      },
+      {
+        "name": "error-record-list-index",
+        "pass_": true,
+        "results": [
+          {
+            "layout": "original",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\nlower\nparse\ncodegen\n",
+              "stderr": "ER(kind='user', message='user error', payload='SLUG S003: Cannot index a structured error record with list or map syntax. Use co[e] to inspect the error or convert it to text with @s.', cause=nn, suppressed=[])\n",
+              "seconds": 0.0116
+            },
+            "pass_": true
+          },
+          {
+            "layout": "leading-newlines",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\nlower\nparse\ncodegen\n",
+              "stderr": "ER(kind='user', message='user error', payload='SLUG S003: Cannot index a structured error record with list or map syntax. Use co[e] to inspect the error or convert it to text with @s.', cause=nn, suppressed=[])\n",
+              "seconds": 0.0119
+            },
+            "pass_": true
+          }
+        ]
+      },
+      {
+        "name": "error-record-map-index",
+        "pass_": true,
+        "results": [
+          {
+            "layout": "original",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\nlower\nparse\ncodegen\n",
+              "stderr": "ER(kind='user', message='user error', payload='SLUG S003: Cannot index a structured error record with list or map syntax. Use co[e] to inspect the error or convert it to text with @s.', cause=nn, suppressed=[])\n",
+              "seconds": 0.0125
+            },
+            "pass_": true
+          },
+          {
+            "layout": "leading-newlines",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\nlower\nparse\ncodegen\n",
+              "stderr": "ER(kind='user', message='user error', payload='SLUG S003: Cannot index a structured error record with list or map syntax. Use co[e] to inspect the error or convert it to text with @s.', cause=nn, suppressed=[])\n",
+              "seconds": 0.0124
+            },
+            "pass_": true
+          }
+        ]
+      },
+      {
+        "name": "error-record-literal-key",
+        "pass_": true,
+        "results": [
+          {
+            "layout": "original",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\nlower\nparse\ncodegen\n",
+              "stderr": "ER(kind='user', message='user error', payload='SLUG S003: Cannot index a structured error record with list or map syntax. Use co[e] to inspect the error or convert it to text with @s.', cause=nn, suppressed=[])\n",
+              "seconds": 0.0116
+            },
+            "pass_": true
+          },
+          {
+            "layout": "leading-newlines",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\nlower\nparse\ncodegen\n",
+              "stderr": "ER(kind='user', message='user error', payload='SLUG S003: Cannot index a structured error record with list or map syntax. Use co[e] to inspect the error or convert it to text with @s.', cause=nn, suppressed=[])\n",
+              "seconds": 0.0118
+            },
+            "pass_": true
+          }
+        ]
+      },
+      {
+        "name": "CR-only-location",
+        "pass_": true,
+        "results": [
+          {
+            "layout": "original",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\n",
+              "stderr": "ER(kind='user', message='user error', payload='<validation-root>/results-20261227-134928/tmpa3dr3id3/source.slg:2:3: SLUG L005: Unclosed square bracket. Add its matching ] or omit the entire optional bracket pair where SLUG allows it.', cause=nn, suppressed=[])\n",
+              "seconds": 0.0094
+            },
+            "pass_": true
+          },
+          {
+            "layout": "leading-newlines",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\n",
+              "stderr": "ER(kind='user', message='user error', payload='<validation-root>/results-20261227-134928/tmpa3dr3id3/source.slg:4:3: SLUG L005: Unclosed square bracket. Add its matching ] or omit the entire optional bracket pair where SLUG allows it.', cause=nn, suppressed=[])\n",
+              "seconds": 0.0093
+            },
+            "pass_": true
+          }
+        ]
+      },
+      {
+        "name": "CRLF-location",
+        "pass_": true,
+        "results": [
+          {
+            "layout": "original",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\n",
+              "stderr": "ER(kind='user', message='user error', payload='<validation-root>/results-20261227-134928/tmpa3dr3id3/source.slg:2:3: SLUG L005: Unclosed square bracket. Add its matching ] or omit the entire optional bracket pair where SLUG allows it.', cause=nn, suppressed=[])\n",
+              "seconds": 0.0082
+            },
+            "pass_": true
+          },
+          {
+            "layout": "leading-newlines",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\n",
+              "stderr": "ER(kind='user', message='user error', payload='<validation-root>/results-20261227-134928/tmpa3dr3id3/source.slg:4:3: SLUG L005: Unclosed square bracket. Add its matching ] or omit the entire optional bracket pair where SLUG allows it.', cause=nn, suppressed=[])\n",
+              "seconds": 0.0094
+            },
+            "pass_": true
+          }
+        ]
+      },
+      {
+        "name": "unicode-location",
+        "pass_": true,
+        "results": [
+          {
+            "layout": "original",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\n",
+              "stderr": "ER(kind='user', message='user error', payload='<validation-root>/results-20261227-134928/tmpa3dr3id3/source.slg:1:11: SLUG L005: Unclosed square bracket. Add its matching ] or omit the entire optional bracket pair where SLUG allows it.', cause=nn, suppressed=[])\n",
+              "seconds": 0.0088
+            },
+            "pass_": true
+          },
+          {
+            "layout": "leading-newlines",
+            "compile": {
+              "exit": 66,
+              "stdout": "read\n",
+              "stderr": "ER(kind='user', message='user error', payload='<validation-root>/results-20261227-134928/tmpa3dr3id3/source.slg:3:11: SLUG L005: Unclosed square bracket. Add its matching ] or omit the entire optional bracket pair where SLUG allows it.', cause=nn, suppressed=[])\n",
+              "seconds": 0.0088
+            },
+            "pass_": true
+          }
+        ]
+      },
+      {
+        "name": "imported-source",
+        "pass_": true,
+        "compile": {
+          "exit": 66,
+          "stdout": "read\n",
+          "stderr": "ER(kind='user', message='user error', payload='<validation-root>/results-20261227-134928/tmpa3dr3id3/bad.slg:2:4: SLUG L001: Unterminated string. Close the string with a single quote; escape an embedded quote with a backslash.', cause=nn, suppressed=[])\n",
+          "seconds": 0.0135
+        }
+      },
+      {
+        "name": "terse-and-layout",
+        "pass_": true,
+        "results": [
+          {
+            "compile": {
+              "exit": 0,
+              "stdout": "read\nlower\nparse\ncodegen\npe\nwrite\n12288\n",
+              "stderr": "",
+              "seconds": 0.0135
+            },
+            "run": {
+              "exit": 0,
+              "stdout": "242\n",
+              "stderr": "",
+              "seconds": 0.0439
+            },
+            "sha256": "eeec851baba43df6bb349bd41e35c0040fbb7c477456888dd4b82c424a1bac5f",
+            "pass_": true
+          },
+          {
+            "compile": {
+              "exit": 0,
+              "stdout": "read\nlower\nparse\ncodegen\npe\nwrite\n12288\n",
+              "stderr": "",
+              "seconds": 0.0139
+            },
+            "run": {
+              "exit": 0,
+              "stdout": "242\n",
+              "stderr": "",
+              "seconds": 0.0354
+            },
+            "sha256": "eeec851baba43df6bb349bd41e35c0040fbb7c477456888dd4b82c424a1bac5f",
+            "pass_": true
+          }
+        ]
+      },
+      {
+        "name": "explicit-negative",
+        "pass_": true,
+        "results": [
+          {
+            "compile": {
+              "exit": 0,
+              "stdout": "read\nlower\nparse\ncodegen\npe\nwrite\n1536\n",
+              "stderr": "",
+              "seconds": 0.012
+            },
+            "run": {
+              "exit": 0,
+              "stdout": "-12\n",
+              "stderr": "",
+              "seconds": 0.0227
+            },
+            "sha256": "1a78d6d06ba04836973021add6aafcbf6a5dec85315af76243cd9b24b26dedc4",
+            "pass_": true
+          },
+          {
+            "compile": {
+              "exit": 0,
+              "stdout": "read\nlower\nparse\ncodegen\npe\nwrite\n1536\n",
+              "stderr": "",
+              "seconds": 0.0129
+            },
+            "run": {
+              "exit": 0,
+              "stdout": "-12\n",
+              "stderr": "",
+              "seconds": 0.0155
+            },
+            "sha256": "1a78d6d06ba04836973021add6aafcbf6a5dec85315af76243cd9b24b26dedc4",
+            "pass_": true
+          }
+        ]
+      },
+      {
+        "name": "opaque-delimiters",
+        "pass_": true,
+        "results": [
+          {
+            "compile": {
+              "exit": 0,
+              "stdout": "read\nlower\nparse\ncodegen\npe\nwrite\n1536\n",
+              "stderr": "",
+              "seconds": 0.0125
+            },
+            "run": {
+              "exit": 0,
+              "stdout": "[{}]\n",
+              "stderr": "",
+              "seconds": 0.0231
+            },
+            "sha256": "d6aa5ca0ed1c2eb3889774fdb88d5d2e941e19d7c6b2492343ba4cf033ef5fbe",
+            "pass_": true
+          },
+          {
+            "compile": {
+              "exit": 0,
+              "stdout": "read\nlower\nparse\ncodegen\npe\nwrite\n1536\n",
+              "stderr": "",
+              "seconds": 0.0131
+            },
+            "run": {
+              "exit": 0,
+              "stdout": "[{}]\n",
+              "stderr": "",
+              "seconds": 0.0163
+            },
+            "sha256": "d6aa5ca0ed1c2eb3889774fdb88d5d2e941e19d7c6b2492343ba4cf033ef5fbe",
+            "pass_": true
+          }
+        ]
+      },
+      {
+        "name": "comments",
+        "pass_": true,
+        "results": [
+          {
+            "compile": {
+              "exit": 0,
+              "stdout": "read\nlower\nparse\ncodegen\npe\nwrite\n1536\n",
+              "stderr": "",
+              "seconds": 0.0134
+            },
+            "run": {
+              "exit": 0,
+              "stdout": "42\n",
+              "stderr": "",
+              "seconds": 0.0236
+            },
+            "sha256": "5856c64031e69d95cd09e6aa9c62348b618bc65b98fa36ee0b4c307b92b3db71",
+            "pass_": true
+          },
+          {
+            "compile": {
+              "exit": 0,
+              "stdout": "read\nlower\nparse\ncodegen\npe\nwrite\n1536\n",
+              "stderr": "",
+              "seconds": 0.0119
+            },
+            "run": {
+              "exit": 0,
+              "stdout": "42\n",
+              "stderr": "",
+              "seconds": 0.0154
+            },
+            "sha256": "5856c64031e69d95cd09e6aa9c62348b618bc65b98fa36ee0b4c307b92b3db71",
+            "pass_": true
+          }
+        ]
+      }
+    ]
+  },
+  "source_positions": {
+    "count": 228,
+    "passed": 228,
+    "rows": [
+      {
+        "name": "missing-question",
+        "layout": 0,
+        "expected": "source.slg:3:4: SLUG P109:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:4: SLUG P109: Expected ? after if.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "missing-question",
+        "layout": 1,
+        "expected": "source.slg:3:4: SLUG P109:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:4: SLUG P109: Expected ? after if.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "missing-question",
+        "layout": 2,
+        "expected": "source.slg:3:4: SLUG P109:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:4: SLUG P109: Expected ? after if.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "missing-question",
+        "layout": 3,
+        "expected": "source.slg:5:4: SLUG P109:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:5:4: SLUG P109: Expected ? after if.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "missing-question",
+        "layout": 4,
+        "expected": "source.slg:5:5: SLUG P109:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:5:5: SLUG P109: Expected ? after if.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "missing-question",
+        "layout": 5,
+        "expected": "source.slg:5:4: SLUG P109:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:5:4: SLUG P109: Expected ? after if.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "missing-question",
+        "layout": 6,
+        "expected": "source.slg:5:2: SLUG P109:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:5:2: SLUG P109: Expected ? after if.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "missing-question",
+        "layout": 7,
+        "expected": "source.slg:5:1: SLUG P109:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:5:1: SLUG P109: Expected ? after if.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "missing-question",
+        "layout": 8,
+        "expected": "source.slg:6:5: SLUG P109:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:6:5: SLUG P109: Expected ? after if.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "missing-question",
+        "layout": 9,
+        "expected": "source.slg:5:6: SLUG P109:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:5:6: SLUG P109: Expected ? after if.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "missing-question",
+        "layout": 10,
+        "expected": "source.slg:7:1: SLUG P109:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:7:1: SLUG P109: Expected ? after if.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "missing-question",
+        "layout": 11,
+        "expected": "source.slg:7:5: SLUG P109:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:7:5: SLUG P109: Expected ? after if.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "missing-equals",
+        "layout": 0,
+        "expected": "source.slg:2:3: SLUG P322:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:2:3: SLUG P322: Expected = after :.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "missing-equals",
+        "layout": 1,
+        "expected": "source.slg:2:3: SLUG P322:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:2:3: SLUG P322: Expected = after :.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "missing-equals",
+        "layout": 2,
+        "expected": "source.slg:2:3: SLUG P322:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:2:3: SLUG P322: Expected = after :.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "missing-equals",
+        "layout": 3,
+        "expected": "source.slg:4:3: SLUG P322:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:4:3: SLUG P322: Expected = after :.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "missing-equals",
+        "layout": 4,
+        "expected": "source.slg:3:3: SLUG P322:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:3: SLUG P322: Expected = after :.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "missing-equals",
+        "layout": 5,
+        "expected": "source.slg:3:1: SLUG P322:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:1: SLUG P322: Expected = after :.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "missing-equals",
+        "layout": 6,
+        "expected": "source.slg:3:3: SLUG P322:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:3: SLUG P322: Expected = after :.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "missing-equals",
+        "layout": 7,
+        "expected": "source.slg:2:5: SLUG P322:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:2:5: SLUG P322: Expected = after :.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "missing-equals",
+        "layout": 8,
+        "expected": "source.slg:4:1: SLUG P322:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:4:1: SLUG P322: Expected = after :.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "missing-equals",
+        "layout": 9,
+        "expected": "source.slg:3:4: SLUG P322:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:4: SLUG P322: Expected = after :.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "missing-equals",
+        "layout": 10,
+        "expected": "source.slg:4:3: SLUG P322:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:4:3: SLUG P322: Expected = after :.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "missing-equals",
+        "layout": 11,
+        "expected": "source.slg:5:3: SLUG P322:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:5:3: SLUG P322: Expected = after :.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "missing-block",
+        "layout": 0,
+        "expected": "source.slg:2:6: SLUG P110:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:2:6: SLUG P110: Expected block after condition.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "missing-block",
+        "layout": 1,
+        "expected": "source.slg:2:6: SLUG P110:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:2:6: SLUG P110: Expected block after condition.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "missing-block",
+        "layout": 2,
+        "expected": "source.slg:2:6: SLUG P110:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:2:6: SLUG P110: Expected block after condition.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "missing-block",
+        "layout": 3,
+        "expected": "source.slg:4:6: SLUG P110:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:4:6: SLUG P110: Expected block after condition.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "missing-block",
+        "layout": 4,
+        "expected": "source.slg:4:4: SLUG P110:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:4:4: SLUG P110: Expected block after condition.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "missing-block",
+        "layout": 5,
+        "expected": "source.slg:3:5: SLUG P110:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:5: SLUG P110: Expected block after condition.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "missing-block",
+        "layout": 6,
+        "expected": "source.slg:3:8: SLUG P110:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:8: SLUG P110: Expected block after condition.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "missing-block",
+        "layout": 7,
+        "expected": "source.slg:3:4: SLUG P110:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:4: SLUG P110: Expected block after condition.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "missing-block",
+        "layout": 8,
+        "expected": "source.slg:5:1: SLUG P110:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:5:1: SLUG P110: Expected block after condition.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "missing-block",
+        "layout": 9,
+        "expected": "source.slg:4:4: SLUG P110:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:4:4: SLUG P110: Expected block after condition.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "missing-block",
+        "layout": 10,
+        "expected": "source.slg:5:1: SLUG P110:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:5:1: SLUG P110: Expected block after condition.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "missing-block",
+        "layout": 11,
+        "expected": "source.slg:6:2: SLUG P110:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:6:2: SLUG P110: Expected block after condition.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "extra-comma",
+        "layout": 0,
+        "expected": "source.slg:2:5: SLUG P164:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:2:5: SLUG P164: Console output expected a closing ] after one expression. Check for extra commas or operands; co42 is also valid without brackets.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "extra-comma",
+        "layout": 1,
+        "expected": "source.slg:2:5: SLUG P164:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:2:5: SLUG P164: Console output expected a closing ] after one expression. Check for extra commas or operands; co42 is also valid without brackets.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "extra-comma",
+        "layout": 2,
+        "expected": "source.slg:2:5: SLUG P164:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:2:5: SLUG P164: Console output expected a closing ] after one expression. Check for extra commas or operands; co42 is also valid without brackets.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "extra-comma",
+        "layout": 3,
+        "expected": "source.slg:4:5: SLUG P164:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:4:5: SLUG P164: Console output expected a closing ] after one expression. Check for extra commas or operands; co42 is also valid without brackets.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "extra-comma",
+        "layout": 4,
+        "expected": "source.slg:4:3: SLUG P164:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:4:3: SLUG P164: Console output expected a closing ] after one expression. Check for extra commas or operands; co42 is also valid without brackets.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "extra-comma",
+        "layout": 5,
+        "expected": "source.slg:3:4: SLUG P164:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:4: SLUG P164: Console output expected a closing ] after one expression. Check for extra commas or operands; co42 is also valid without brackets.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "extra-comma",
+        "layout": 6,
+        "expected": "source.slg:3:7: SLUG P164:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:7: SLUG P164: Console output expected a closing ] after one expression. Check for extra commas or operands; co42 is also valid without brackets.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "extra-comma",
+        "layout": 7,
+        "expected": "source.slg:3:3: SLUG P164:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:3: SLUG P164: Console output expected a closing ] after one expression. Check for extra commas or operands; co42 is also valid without brackets.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "extra-comma",
+        "layout": 8,
+        "expected": "source.slg:4:4: SLUG P164:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:4:4: SLUG P164: Console output expected a closing ] after one expression. Check for extra commas or operands; co42 is also valid without brackets.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "extra-comma",
+        "layout": 9,
+        "expected": "source.slg:4:2: SLUG P164:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:4:2: SLUG P164: Console output expected a closing ] after one expression. Check for extra commas or operands; co42 is also valid without brackets.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "extra-comma",
+        "layout": 10,
+        "expected": "source.slg:4:5: SLUG P164:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:4:5: SLUG P164: Console output expected a closing ] after one expression. Check for extra commas or operands; co42 is also valid without brackets.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "extra-comma",
+        "layout": 11,
+        "expected": "source.slg:6:1: SLUG P164:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:6:1: SLUG P164: Console output expected a closing ] after one expression. Check for extra commas or operands; co42 is also valid without brackets.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "empty-condition",
+        "layout": 0,
+        "expected": "source.slg:1:5: SLUG P122:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:5: SLUG P122: Condition is empty. Supply a value or comparison after ?.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "empty-condition",
+        "layout": 1,
+        "expected": "source.slg:1:5: SLUG P122:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:5: SLUG P122: Condition is empty. Supply a value or comparison after ?.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "empty-condition",
+        "layout": 2,
+        "expected": "source.slg:1:5: SLUG P122:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:5: SLUG P122: Condition is empty. Supply a value or comparison after ?.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "empty-condition",
+        "layout": 3,
+        "expected": "source.slg:3:5: SLUG P122:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:5: SLUG P122: Condition is empty. Supply a value or comparison after ?.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "empty-condition",
+        "layout": 4,
+        "expected": "source.slg:1:7: SLUG P122:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:7: SLUG P122: Condition is empty. Supply a value or comparison after ?.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "empty-condition",
+        "layout": 5,
+        "expected": "source.slg:1:5: SLUG P122:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:5: SLUG P122: Condition is empty. Supply a value or comparison after ?.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "empty-condition",
+        "layout": 6,
+        "expected": "source.slg:1:6: SLUG P122:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:6: SLUG P122: Condition is empty. Supply a value or comparison after ?.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "empty-condition",
+        "layout": 7,
+        "expected": "source.slg:1:9: SLUG P122:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:9: SLUG P122: Condition is empty. Supply a value or comparison after ?.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "empty-condition",
+        "layout": 8,
+        "expected": "source.slg:2:6: SLUG P122:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:2:6: SLUG P122: Condition is empty. Supply a value or comparison after ?.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "empty-condition",
+        "layout": 9,
+        "expected": "source.slg:2:1: SLUG P122:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:2:1: SLUG P122: Condition is empty. Supply a value or comparison after ?.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "empty-condition",
+        "layout": 10,
+        "expected": "source.slg:2:2: SLUG P122:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:2:2: SLUG P122: Condition is empty. Supply a value or comparison after ?.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "empty-condition",
+        "layout": 11,
+        "expected": "source.slg:3:2: SLUG P122:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:2: SLUG P122: Condition is empty. Supply a value or comparison after ?.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "multiple-results",
+        "layout": 0,
+        "expected": "source.slg:1:3: SLUG P006:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:3: SLUG P006: Console expression must yield exactly one value. Check operands and postfix operators; use $ to separate adjacent integer operands.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "multiple-results",
+        "layout": 1,
+        "expected": "source.slg:1:3: SLUG P006:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:3: SLUG P006: Console expression must yield exactly one value. Check operands and postfix operators; use $ to separate adjacent integer operands.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "multiple-results",
+        "layout": 2,
+        "expected": "source.slg:1:3: SLUG P006:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:3: SLUG P006: Console expression must yield exactly one value. Check operands and postfix operators; use $ to separate adjacent integer operands.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "multiple-results",
+        "layout": 3,
+        "expected": "source.slg:3:3: SLUG P006:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:3: SLUG P006: Console expression must yield exactly one value. Check operands and postfix operators; use $ to separate adjacent integer operands.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "multiple-results",
+        "layout": 4,
+        "expected": "source.slg:1:4: SLUG P006:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:4: SLUG P006: Console expression must yield exactly one value. Check operands and postfix operators; use $ to separate adjacent integer operands.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "multiple-results",
+        "layout": 5,
+        "expected": "source.slg:1:3: SLUG P006:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:3: SLUG P006: Console expression must yield exactly one value. Check operands and postfix operators; use $ to separate adjacent integer operands.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "multiple-results",
+        "layout": 6,
+        "expected": "source.slg:1:3: SLUG P006:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:3: SLUG P006: Console expression must yield exactly one value. Check operands and postfix operators; use $ to separate adjacent integer operands.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "multiple-results",
+        "layout": 7,
+        "expected": "source.slg:1:5: SLUG P006:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:5: SLUG P006: Console expression must yield exactly one value. Check operands and postfix operators; use $ to separate adjacent integer operands.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "multiple-results",
+        "layout": 8,
+        "expected": "source.slg:2:3: SLUG P006:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:2:3: SLUG P006: Console expression must yield exactly one value. Check operands and postfix operators; use $ to separate adjacent integer operands.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "multiple-results",
+        "layout": 9,
+        "expected": "source.slg:1:4: SLUG P006:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:4: SLUG P006: Console expression must yield exactly one value. Check operands and postfix operators; use $ to separate adjacent integer operands.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "multiple-results",
+        "layout": 10,
+        "expected": "source.slg:1:4: SLUG P006:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:4: SLUG P006: Console expression must yield exactly one value. Check operands and postfix operators; use $ to separate adjacent integer operands.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "multiple-results",
+        "layout": 11,
+        "expected": "source.slg:2:3: SLUG P006:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:2:3: SLUG P006: Console expression must yield exactly one value. Check operands and postfix operators; use $ to separate adjacent integer operands.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "input-extra-arguments",
+        "layout": 0,
+        "expected": "source.slg:1:4: SLUG P206:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:4: SLUG P206: Console input ci accepts zero or one text prompt. Remove extra arguments; ci[] reads without a prompt.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "input-extra-arguments",
+        "layout": 1,
+        "expected": "source.slg:1:4: SLUG P206:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:4: SLUG P206: Console input ci accepts zero or one text prompt. Remove extra arguments; ci[] reads without a prompt.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "input-extra-arguments",
+        "layout": 2,
+        "expected": "source.slg:1:4: SLUG P206:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:4: SLUG P206: Console input ci accepts zero or one text prompt. Remove extra arguments; ci[] reads without a prompt.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "input-extra-arguments",
+        "layout": 3,
+        "expected": "source.slg:3:4: SLUG P206:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:4: SLUG P206: Console input ci accepts zero or one text prompt. Remove extra arguments; ci[] reads without a prompt.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "input-extra-arguments",
+        "layout": 4,
+        "expected": "source.slg:1:5: SLUG P206:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:5: SLUG P206: Console input ci accepts zero or one text prompt. Remove extra arguments; ci[] reads without a prompt.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "input-extra-arguments",
+        "layout": 5,
+        "expected": "source.slg:1:4: SLUG P206:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:4: SLUG P206: Console input ci accepts zero or one text prompt. Remove extra arguments; ci[] reads without a prompt.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "input-extra-arguments",
+        "layout": 6,
+        "expected": "source.slg:1:4: SLUG P206:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:4: SLUG P206: Console input ci accepts zero or one text prompt. Remove extra arguments; ci[] reads without a prompt.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "input-extra-arguments",
+        "layout": 7,
+        "expected": "source.slg:1:7: SLUG P206:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:7: SLUG P206: Console input ci accepts zero or one text prompt. Remove extra arguments; ci[] reads without a prompt.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "input-extra-arguments",
+        "layout": 8,
+        "expected": "source.slg:2:5: SLUG P206:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:2:5: SLUG P206: Console input ci accepts zero or one text prompt. Remove extra arguments; ci[] reads without a prompt.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "input-extra-arguments",
+        "layout": 9,
+        "expected": "source.slg:1:6: SLUG P206:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:6: SLUG P206: Console input ci accepts zero or one text prompt. Remove extra arguments; ci[] reads without a prompt.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "input-extra-arguments",
+        "layout": 10,
+        "expected": "source.slg:2:1: SLUG P206:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:2:1: SLUG P206: Console input ci accepts zero or one text prompt. Remove extra arguments; ci[] reads without a prompt.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "input-extra-arguments",
+        "layout": 11,
+        "expected": "source.slg:3:1: SLUG P206:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:1: SLUG P206: Console input ci accepts zero or one text prompt. Remove extra arguments; ci[] reads without a prompt.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "loop-control",
+        "layout": 0,
+        "expected": "source.slg:1:1: SLUG P232:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:1: SLUG P232: Loop control used outside a loop. Move bl or cl into a loop body.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "loop-control",
+        "layout": 1,
+        "expected": "source.slg:1:1: SLUG P232:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:1: SLUG P232: Loop control used outside a loop. Move bl or cl into a loop body.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "loop-control",
+        "layout": 2,
+        "expected": "source.slg:1:1: SLUG P232:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:1: SLUG P232: Loop control used outside a loop. Move bl or cl into a loop body.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "loop-control",
+        "layout": 3,
+        "expected": "source.slg:3:1: SLUG P232:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:1: SLUG P232: Loop control used outside a loop. Move bl or cl into a loop body.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "loop-control",
+        "layout": 4,
+        "expected": "source.slg:1:1: SLUG P232:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:1: SLUG P232: Loop control used outside a loop. Move bl or cl into a loop body.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "loop-control",
+        "layout": 5,
+        "expected": "source.slg:1:1: SLUG P232:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:1: SLUG P232: Loop control used outside a loop. Move bl or cl into a loop body.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "loop-control",
+        "layout": 6,
+        "expected": "source.slg:1:1: SLUG P232:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:1: SLUG P232: Loop control used outside a loop. Move bl or cl into a loop body.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "loop-control",
+        "layout": 7,
+        "expected": "source.slg:1:1: SLUG P232:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:1: SLUG P232: Loop control used outside a loop. Move bl or cl into a loop body.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "loop-control",
+        "layout": 8,
+        "expected": "source.slg:1:1: SLUG P232:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:1: SLUG P232: Loop control used outside a loop. Move bl or cl into a loop body.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "loop-control",
+        "layout": 9,
+        "expected": "source.slg:1:1: SLUG P232:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:1: SLUG P232: Loop control used outside a loop. Move bl or cl into a loop body.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "loop-control",
+        "layout": 10,
+        "expected": "source.slg:1:1: SLUG P232:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:1: SLUG P232: Loop control used outside a loop. Move bl or cl into a loop body.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "loop-control",
+        "layout": 11,
+        "expected": "source.slg:1:1: SLUG P232:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:1: SLUG P232: Loop control used outside a loop. Move bl or cl into a loop body.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "undefined-binding",
+        "layout": 0,
+        "expected": "source.slg:2:4: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:2:4: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "undefined-binding",
+        "layout": 1,
+        "expected": "source.slg:2:4: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:2:4: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "undefined-binding",
+        "layout": 2,
+        "expected": "source.slg:2:4: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:2:4: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "undefined-binding",
+        "layout": 3,
+        "expected": "source.slg:4:4: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:4:4: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "undefined-binding",
+        "layout": 4,
+        "expected": "source.slg:4:1: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:4:1: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "undefined-binding",
+        "layout": 5,
+        "expected": "source.slg:3:2: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:2: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "undefined-binding",
+        "layout": 6,
+        "expected": "source.slg:3:5: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:5: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "undefined-binding",
+        "layout": 7,
+        "expected": "source.slg:3:1: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:1: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "undefined-binding",
+        "layout": 8,
+        "expected": "source.slg:4:3: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:4:3: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "undefined-binding",
+        "layout": 9,
+        "expected": "source.slg:4:1: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:4:1: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "undefined-binding",
+        "layout": 10,
+        "expected": "source.slg:4:4: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:4:4: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "undefined-binding",
+        "layout": 11,
+        "expected": "source.slg:5:4: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:5:4: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "extended-binding",
+        "layout": 0,
+        "expected": "source.slg:1:4: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:4: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: _fizz_', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "extended-binding",
+        "layout": 1,
+        "expected": "source.slg:1:4: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:4: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: _fizz_', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "extended-binding",
+        "layout": 2,
+        "expected": "source.slg:1:4: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:4: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: _fizz_', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "extended-binding",
+        "layout": 3,
+        "expected": "source.slg:3:4: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:4: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: _fizz_', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "extended-binding",
+        "layout": 4,
+        "expected": "source.slg:1:5: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:5: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: _fizz_', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "extended-binding",
+        "layout": 5,
+        "expected": "source.slg:1:4: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:4: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: _fizz_', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "extended-binding",
+        "layout": 6,
+        "expected": "source.slg:1:4: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:4: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: _fizz_', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "extended-binding",
+        "layout": 7,
+        "expected": "source.slg:1:7: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:7: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: _fizz_', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "extended-binding",
+        "layout": 8,
+        "expected": "source.slg:2:5: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:2:5: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: _fizz_', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "extended-binding",
+        "layout": 9,
+        "expected": "source.slg:1:6: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:6: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: _fizz_', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "extended-binding",
+        "layout": 10,
+        "expected": "source.slg:2:1: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:2:1: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: _fizz_', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "extended-binding",
+        "layout": 11,
+        "expected": "source.slg:3:1: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:1: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: _fizz_', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "undefined-condition",
+        "layout": 0,
+        "expected": "source.slg:2:5: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:2:5: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "undefined-condition",
+        "layout": 1,
+        "expected": "source.slg:2:5: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:2:5: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "undefined-condition",
+        "layout": 2,
+        "expected": "source.slg:2:5: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:2:5: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "undefined-condition",
+        "layout": 3,
+        "expected": "source.slg:4:5: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:4:5: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "undefined-condition",
+        "layout": 4,
+        "expected": "source.slg:4:3: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:4:3: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "undefined-condition",
+        "layout": 5,
+        "expected": "source.slg:3:4: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:4: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "undefined-condition",
+        "layout": 6,
+        "expected": "source.slg:3:7: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:7: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "undefined-condition",
+        "layout": 7,
+        "expected": "source.slg:3:3: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:3: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "undefined-condition",
+        "layout": 8,
+        "expected": "source.slg:4:4: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:4:4: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "undefined-condition",
+        "layout": 9,
+        "expected": "source.slg:4:2: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:4:2: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "undefined-condition",
+        "layout": 10,
+        "expected": "source.slg:4:5: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:4:5: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "undefined-condition",
+        "layout": 11,
+        "expected": "source.slg:6:1: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:6:1: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "undefined-update",
+        "layout": 0,
+        "expected": "source.slg:2:1: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:2:1: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "undefined-update",
+        "layout": 1,
+        "expected": "source.slg:2:1: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:2:1: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "undefined-update",
+        "layout": 2,
+        "expected": "source.slg:2:1: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:2:1: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "undefined-update",
+        "layout": 3,
+        "expected": "source.slg:4:1: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:4:1: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "undefined-update",
+        "layout": 4,
+        "expected": "source.slg:3:1: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:1: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "undefined-update",
+        "layout": 5,
+        "expected": "source.slg:2:1: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:2:1: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "undefined-update",
+        "layout": 6,
+        "expected": "source.slg:3:1: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:1: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "undefined-update",
+        "layout": 7,
+        "expected": "source.slg:2:1: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:2:1: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "undefined-update",
+        "layout": 8,
+        "expected": "source.slg:3:1: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:1: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "undefined-update",
+        "layout": 9,
+        "expected": "source.slg:3:1: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:1: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "undefined-update",
+        "layout": 10,
+        "expected": "source.slg:3:1: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:1: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "undefined-update",
+        "layout": 11,
+        "expected": "source.slg:4:1: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:4:1: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "immutable-update",
+        "layout": 0,
+        "expected": "source.slg:3:1: SLUG S173:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:1: SLUG S173: Cannot update an immutable binding declared with ::=. Declare it with := if it must change.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "immutable-update",
+        "layout": 1,
+        "expected": "source.slg:3:1: SLUG S173:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:1: SLUG S173: Cannot update an immutable binding declared with ::=. Declare it with := if it must change.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "immutable-update",
+        "layout": 2,
+        "expected": "source.slg:3:1: SLUG S173:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:1: SLUG S173: Cannot update an immutable binding declared with ::=. Declare it with := if it must change.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "immutable-update",
+        "layout": 3,
+        "expected": "source.slg:5:1: SLUG S173:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:5:1: SLUG S173: Cannot update an immutable binding declared with ::=. Declare it with := if it must change.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "immutable-update",
+        "layout": 4,
+        "expected": "source.slg:5:1: SLUG S173:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:5:1: SLUG S173: Cannot update an immutable binding declared with ::=. Declare it with := if it must change.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "immutable-update",
+        "layout": 5,
+        "expected": "source.slg:5:1: SLUG S173:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:5:1: SLUG S173: Cannot update an immutable binding declared with ::=. Declare it with := if it must change.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "immutable-update",
+        "layout": 6,
+        "expected": "source.slg:5:1: SLUG S173:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:5:1: SLUG S173: Cannot update an immutable binding declared with ::=. Declare it with := if it must change.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "immutable-update",
+        "layout": 7,
+        "expected": "source.slg:4:1: SLUG S173:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:4:1: SLUG S173: Cannot update an immutable binding declared with ::=. Declare it with := if it must change.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "immutable-update",
+        "layout": 8,
+        "expected": "source.slg:6:1: SLUG S173:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:6:1: SLUG S173: Cannot update an immutable binding declared with ::=. Declare it with := if it must change.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "immutable-update",
+        "layout": 9,
+        "expected": "source.slg:5:1: SLUG S173:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:5:1: SLUG S173: Cannot update an immutable binding declared with ::=. Declare it with := if it must change.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "immutable-update",
+        "layout": 10,
+        "expected": "source.slg:6:1: SLUG S173:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:6:1: SLUG S173: Cannot update an immutable binding declared with ::=. Declare it with := if it must change.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "immutable-update",
+        "layout": 11,
+        "expected": "source.slg:7:1: SLUG S173:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:7:1: SLUG S173: Cannot update an immutable binding declared with ::=. Declare it with := if it must change.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "imported-parser",
+        "layout": 0,
+        "expected": "dep.slg:1:9: SLUG P322:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/dep.slg:1:9: SLUG P322: Expected = after :.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "imported-parser",
+        "layout": 1,
+        "expected": "dep.slg:1:9: SLUG P322:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/dep.slg:1:9: SLUG P322: Expected = after :.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "imported-parser",
+        "layout": 2,
+        "expected": "dep.slg:1:9: SLUG P322:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/dep.slg:1:9: SLUG P322: Expected = after :.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "imported-parser",
+        "layout": 3,
+        "expected": "dep.slg:3:9: SLUG P322:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/dep.slg:3:9: SLUG P322: Expected = after :.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "imported-parser",
+        "layout": 4,
+        "expected": "dep.slg:3:1: SLUG P322:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/dep.slg:3:1: SLUG P322: Expected = after :.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "imported-parser",
+        "layout": 5,
+        "expected": "dep.slg:2:2: SLUG P322:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/dep.slg:2:2: SLUG P322: Expected = after :.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "imported-parser",
+        "layout": 6,
+        "expected": "dep.slg:2:5: SLUG P322:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/dep.slg:2:5: SLUG P322: Expected = after :.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "imported-parser",
+        "layout": 7,
+        "expected": "dep.slg:2:1: SLUG P322:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/dep.slg:2:1: SLUG P322: Expected = after :.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "imported-parser",
+        "layout": 8,
+        "expected": "dep.slg:3:3: SLUG P322:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/dep.slg:3:3: SLUG P322: Expected = after :.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "imported-parser",
+        "layout": 9,
+        "expected": "dep.slg:3:1: SLUG P322:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/dep.slg:3:1: SLUG P322: Expected = after :.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "imported-parser",
+        "layout": 10,
+        "expected": "dep.slg:3:4: SLUG P322:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/dep.slg:3:4: SLUG P322: Expected = after :.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "imported-parser",
+        "layout": 11,
+        "expected": "dep.slg:4:4: SLUG P322:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/dep.slg:4:4: SLUG P322: Expected = after :.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "imported-scope",
+        "layout": 0,
+        "expected": "dep.slg:2:4: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/dep.slg:2:4: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: _fizz_', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "imported-scope",
+        "layout": 1,
+        "expected": "dep.slg:2:4: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/dep.slg:2:4: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: _fizz_', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "imported-scope",
+        "layout": 2,
+        "expected": "dep.slg:2:4: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/dep.slg:2:4: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: _fizz_', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "imported-scope",
+        "layout": 3,
+        "expected": "dep.slg:4:4: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/dep.slg:4:4: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: _fizz_', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "imported-scope",
+        "layout": 4,
+        "expected": "dep.slg:4:3: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/dep.slg:4:3: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: _fizz_', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "imported-scope",
+        "layout": 5,
+        "expected": "dep.slg:3:4: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/dep.slg:3:4: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: _fizz_', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "imported-scope",
+        "layout": 6,
+        "expected": "dep.slg:3:6: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/dep.slg:3:6: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: _fizz_', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "imported-scope",
+        "layout": 7,
+        "expected": "dep.slg:3:3: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/dep.slg:3:3: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: _fizz_', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "imported-scope",
+        "layout": 8,
+        "expected": "dep.slg:4:4: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/dep.slg:4:4: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: _fizz_', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "imported-scope",
+        "layout": 9,
+        "expected": "dep.slg:4:2: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/dep.slg:4:2: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: _fizz_', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "imported-scope",
+        "layout": 10,
+        "expected": "dep.slg:4:5: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/dep.slg:4:5: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: _fizz_', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "imported-scope",
+        "layout": 11,
+        "expected": "dep.slg:6:1: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/dep.slg:6:1: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: _fizz_', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "class-copy",
+        "layout": 0,
+        "expected": "source.slg:3:4: SLUG P109:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:4: SLUG P109: Expected ? after if.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "class-copy",
+        "layout": 1,
+        "expected": "source.slg:3:4: SLUG P109:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:4: SLUG P109: Expected ? after if.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "class-copy",
+        "layout": 2,
+        "expected": "source.slg:3:4: SLUG P109:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:4: SLUG P109: Expected ? after if.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "class-copy",
+        "layout": 3,
+        "expected": "source.slg:5:4: SLUG P109:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:5:4: SLUG P109: Expected ? after if.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "class-copy",
+        "layout": 4,
+        "expected": "source.slg:11:1: SLUG P109:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:11:1: SLUG P109: Expected ? after if.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "class-copy",
+        "layout": 5,
+        "expected": "source.slg:6:4: SLUG P109:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:6:4: SLUG P109: Expected ? after if.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "class-copy",
+        "layout": 6,
+        "expected": "source.slg:7:4: SLUG P109:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:7:4: SLUG P109: Expected ? after if.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "class-copy",
+        "layout": 7,
+        "expected": "source.slg:5:6: SLUG P109:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:5:6: SLUG P109: Expected ? after if.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "class-copy",
+        "layout": 8,
+        "expected": "source.slg:7:6: SLUG P109:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:7:6: SLUG P109: Expected ? after if.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "class-copy",
+        "layout": 9,
+        "expected": "source.slg:6:2: SLUG P109:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:6:2: SLUG P109: Expected ? after if.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "class-copy",
+        "layout": 10,
+        "expected": "source.slg:7:6: SLUG P109:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:7:6: SLUG P109: Expected ? after if.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "class-copy",
+        "layout": 11,
+        "expected": "source.slg:7:4: SLUG P109:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:7:4: SLUG P109: Expected ? after if.', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "class-scope",
+        "layout": 0,
+        "expected": "source.slg:3:4: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:4: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "class-scope",
+        "layout": 1,
+        "expected": "source.slg:3:4: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:4: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "class-scope",
+        "layout": 2,
+        "expected": "source.slg:3:4: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:4: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "class-scope",
+        "layout": 3,
+        "expected": "source.slg:5:4: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:5:4: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "class-scope",
+        "layout": 4,
+        "expected": "source.slg:11:1: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:11:1: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "class-scope",
+        "layout": 5,
+        "expected": "source.slg:6:4: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:6:4: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "class-scope",
+        "layout": 6,
+        "expected": "source.slg:7:4: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:7:4: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "class-scope",
+        "layout": 7,
+        "expected": "source.slg:5:6: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:5:6: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "class-scope",
+        "layout": 8,
+        "expected": "source.slg:7:6: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:7:6: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "class-scope",
+        "layout": 9,
+        "expected": "source.slg:6:2: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:6:2: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "class-scope",
+        "layout": 10,
+        "expected": "source.slg:7:6: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:7:6: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "class-scope",
+        "layout": 11,
+        "expected": "source.slg:7:4: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:7:4: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "unicode-same-line",
+        "layout": 0,
+        "expected": "source.slg:1:12: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:12: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "unicode-same-line",
+        "layout": 1,
+        "expected": "source.slg:1:12: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:12: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "unicode-same-line",
+        "layout": 2,
+        "expected": "source.slg:1:12: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:1:12: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "unicode-same-line",
+        "layout": 3,
+        "expected": "source.slg:3:12: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:12: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "unicode-same-line",
+        "layout": 4,
+        "expected": "source.slg:3:1: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:1: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "unicode-same-line",
+        "layout": 5,
+        "expected": "source.slg:2:2: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:2:2: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "unicode-same-line",
+        "layout": 6,
+        "expected": "source.slg:2:5: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:2:5: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "unicode-same-line",
+        "layout": 7,
+        "expected": "source.slg:2:1: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:2:1: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "unicode-same-line",
+        "layout": 8,
+        "expected": "source.slg:3:3: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:3: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "unicode-same-line",
+        "layout": 9,
+        "expected": "source.slg:3:1: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:1: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "unicode-same-line",
+        "layout": 10,
+        "expected": "source.slg:3:4: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:4: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "unicode-same-line",
+        "layout": 11,
+        "expected": "source.slg:4:4: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:4:4: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "unicode-literal",
+        "layout": 0,
+        "expected": "source.slg:2:4: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:2:4: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "unicode-literal",
+        "layout": 1,
+        "expected": "source.slg:2:4: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:2:4: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "unicode-literal",
+        "layout": 2,
+        "expected": "source.slg:2:4: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:2:4: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "unicode-literal",
+        "layout": 3,
+        "expected": "source.slg:4:4: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:4:4: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "unicode-literal",
+        "layout": 4,
+        "expected": "source.slg:4:1: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:4:1: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "unicode-literal",
+        "layout": 5,
+        "expected": "source.slg:3:2: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:2: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "unicode-literal",
+        "layout": 6,
+        "expected": "source.slg:3:5: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:5: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "unicode-literal",
+        "layout": 7,
+        "expected": "source.slg:3:1: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:3:1: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "unicode-literal",
+        "layout": 8,
+        "expected": "source.slg:4:3: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:4:3: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "unicode-literal",
+        "layout": 9,
+        "expected": "source.slg:4:1: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:4:1: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "unicode-literal",
+        "layout": 10,
+        "expected": "source.slg:4:4: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:4:4: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      },
+      {
+        "name": "unicode-literal",
+        "layout": 11,
+        "expected": "source.slg:5:4: SLUG S002:",
+        "exit": 66,
+        "pass_": true,
+        "stderr": "ER(kind='user', message='user error', payload='<test>/source.slg:5:4: SLUG S002: Undefined local/global binding. Declare or initialize this name before using it: z', cause=nn, suppressed=[])\n"
+      }
+    ]
+  },
+  "suites": {
+    "generated_semantic": {
+      "total": 10000,
+      "passed": 10000,
+      "raw_passed": 10000,
+      "byte_identical": 10000
+    },
+    "practical_algorithms": {
+      "total": 792,
+      "passed": 792,
+      "raw_passed": 792,
+      "byte_identical": 792
+    },
+    "cross_feature": {
+      "total": 180,
+      "passed": 180,
+      "raw_passed": 180,
+      "byte_identical": 180
+    },
+    "focus": {
+      "total": 533,
+      "passed": 533,
+      "raw_passed": 524,
+      "byte_identical": 533
+    },
+    "explicit_numeric": {
+      "total": 366,
+      "passed": 366,
+      "raw_passed": 366,
+      "byte_identical": 366
+    },
+    "explicit_unary_migration": {
+      "total": 11,
+      "passed": 11,
+      "raw_passed": 11,
+      "byte_identical": 11
+    },
+    "nearest_contract": {
+      "total": 1,
+      "passed": 1,
+      "raw_passed": 1,
+      "byte_identical": 1
+    },
+    "extreme": {
+      "total": 42,
+      "passed": 42,
+      "raw_passed": 42,
+      "byte_identical": 42
+    },
+    "extended": {
+      "total": 20,
+      "passed": 20,
+      "raw_passed": 20,
+      "byte_identical": 20
+    },
+    "runtime_input": {
+      "total": 13,
+      "passed": 13,
+      "raw_passed": 13,
+      "byte_identical": 13
+    },
+    "negative_index_region": {
+      "total": 230,
+      "passed": 230,
+      "raw_passed": 230,
+      "byte_identical": 230
+    },
+    "mixed_scalar_recurrence": {
+      "total": 192,
+      "passed": 192,
+      "raw_passed": 192,
+      "byte_identical": 192
+    },
+    "byte_interval_region": {
+      "total": 424,
+      "passed": 424,
+      "raw_passed": 424,
+      "byte_identical": 424
+    },
+    "bulk_append_region": {
+      "total": 310,
+      "passed": 310,
+      "raw_passed": 310,
+      "byte_identical": 310
+    },
+    "affine_strength_region": {
+      "total": 186,
+      "passed": 186,
+      "raw_passed": 186,
+      "byte_identical": 186
+    },
+    "guarded_load_cache": {
+      "total": 108,
+      "passed": 108,
+      "raw_passed": 108,
+      "byte_identical": 108
+    },
+    "finite_float_region": {
+      "total": 125,
+      "passed": 125,
+      "raw_passed": 125,
+      "byte_identical": 125
+    },
+    "residue_induction": {
+      "total": 214,
+      "passed": 214,
+      "raw_passed": 214,
+      "byte_identical": 214
+    },
+    "single_store_region": {
+      "total": 174,
+      "passed": 174,
+      "raw_passed": 174,
+      "byte_identical": 174
+    },
+    "nested_stride_region": {
+      "total": 192,
+      "passed": 192,
+      "raw_passed": 192,
+      "byte_identical": 192
+    },
+    "reserved_list_region": {
+      "total": 156,
+      "passed": 156,
+      "raw_passed": 156,
+      "byte_identical": 156
+    },
+    "checked_affine_dot": {
+      "total": 224,
+      "passed": 224,
+      "raw_passed": 224,
+      "byte_identical": 224
+    },
+    "vector_byte_conversion": {
+      "total": 126,
+      "passed": 126,
+      "raw_passed": 126,
+      "byte_identical": 126
+    },
+    "checked_modular_byte_sum": {
+      "total": 318,
+      "passed": 318,
+      "raw_passed": 318,
+      "byte_identical": 318
+    },
+    "nonescaping_packed_file_view": {
+      "total": 132,
+      "passed": 132,
+      "raw_passed": 132,
+      "byte_identical": 132
+    },
+    "periodic_float_reduction": {
+      "total": 433,
+      "passed": 433,
+      "raw_passed": 433,
+      "byte_identical": 433
+    },
+    "affine_permutation_cycle": {
+      "total": 350,
+      "passed": 350,
+      "raw_passed": 350,
+      "byte_identical": 350
+    },
+    "affine_permutation_list_fill": {
+      "total": 234,
+      "passed": 234,
+      "raw_passed": 234,
+      "byte_identical": 234
+    },
+    "affine_permutation_histogram": {
+      "total": 259,
+      "passed": 259,
+      "raw_passed": 259,
+      "byte_identical": 259
+    },
+    "dynamic_index_global_comparison": {
+      "total": 120,
+      "passed": 120,
+      "raw_passed": 120,
+      "byte_identical": 120
+    },
+    "boolean_pair_compare": {
+      "total": 16,
+      "passed": 16,
+      "raw_passed": 16,
+      "byte_identical": 16
+    },
+    "undefined_callable_reject": {
+      "total": 1,
+      "passed": 1,
+      "raw_passed": 1,
+      "byte_identical": 1
+    },
+    "postfix_boundary_whitespace": {
+      "total": 140,
+      "passed": 140,
+      "raw_passed": 140,
+      "byte_identical": 140
+    },
+    "checked_postfix_tree_whitespace": {
+      "total": 185,
+      "passed": 185,
+      "raw_passed": 185,
+      "byte_identical": 185
+    },
+    "checked_division_tree_whitespace": {
+      "total": 490,
+      "passed": 490,
+      "raw_passed": 490,
+      "byte_identical": 490
+    },
+    "exact_division_slash_contexts": {
+      "total": 8,
+      "passed": 8,
+      "raw_passed": 8,
+      "byte_identical": 8
+    },
+    "packed_stream_file_safety": {
+      "total": 33,
+      "passed": 33,
+      "raw_passed": 33,
+      "byte_identical": 33
+    },
+    "checked_affine_prelude": {
+      "total": 233,
+      "passed": 233,
+      "raw_passed": 233,
+      "byte_identical": 233
+    },
+    "captured_binding_cells": {
+      "total": 320,
+      "passed": 320,
+      "raw_passed": 320,
+      "byte_identical": 320
+    },
+    "dominating_scalar_prefix": {
+      "total": 258,
+      "passed": 258,
+      "raw_passed": 258,
+      "byte_identical": 258
+    },
+    "packed_file_read_write_compare": {
+      "total": 118,
+      "passed": 118,
+      "raw_passed": 118,
+      "byte_identical": 118
+    },
+    "captured_collection_and_safety": {
+      "total": 95,
+      "passed": 95,
+      "raw_passed": 95,
+      "byte_identical": 95
+    },
+    "pure_scalar_single_use_inline": {
+      "total": 280,
+      "passed": 280,
+      "raw_passed": 278,
+      "byte_identical": 280
+    },
+    "dense_provider_resolution": {
+      "total": 23,
+      "passed": 23,
+      "raw_passed": 23,
+      "byte_identical": 23
+    },
+    "packed_byte_interval_union": {
+      "total": 100,
+      "passed": 100,
+      "raw_passed": 100,
+      "byte_identical": 100
+    },
+    "large_scope_header_context": {
+      "total": 38,
+      "passed": 38,
+      "raw_passed": 38,
+      "byte_identical": 38
+    },
+    "immutable_text_identity_equality": {
+      "total": 90,
+      "passed": 90,
+      "raw_passed": 90,
+      "byte_identical": 90
+    },
+    "indexed_symbol_scale": {
+      "total": 26,
+      "passed": 26,
+      "raw_passed": 26,
+      "byte_identical": 26
+    },
+    "nested_map_kind_transport": {
+      "total": 36,
+      "passed": 36,
+      "raw_passed": 36,
+      "byte_identical": 36
+    },
+    "text_byte_length_fusion": {
+      "total": 58,
+      "passed": 58,
+      "raw_passed": 58,
+      "byte_identical": 58
+    },
+    "indexed_map_native": {
+      "total": 23,
+      "passed": 23,
+      "raw_passed": 23,
+      "byte_identical": 23
+    },
+    "typed_contract_native": {
+      "total": 15,
+      "passed": 15,
+      "raw_passed": 15,
+      "byte_identical": 15
+    },
+    "lazy_zero_affine_store": {
+      "total": 148,
+      "passed": 148,
+      "raw_passed": 148,
+      "byte_identical": 148
+    }
+  },
+  "failures": [],
+  "security_stop": false,
+  "fixed_point": {
+    "rows": [
+      {
+        "generation": 1,
+        "compile": {
+          "exit": 0,
+          "stdout": "read\nlower\nparse\ncodegen\npe\nwrite\n7761920\n",
+          "stderr": "",
+          "seconds": 129.1575
+        },
+        "sha256": "3c51dfaf6a064cd5da1232d3ce23e62013f8dbabc5aadfaded8248e853371df7",
+        "pass_": true,
+        "bytes": 7761920
+      },
+      {
+        "generation": 2,
+        "compile": {
+          "exit": 0,
+          "stdout": "read\nlower\nparse\ncodegen\npe\nwrite\n7761920\n",
+          "stderr": "",
+          "seconds": 129.3122
+        },
+        "sha256": "3c51dfaf6a064cd5da1232d3ce23e62013f8dbabc5aadfaded8248e853371df7",
+        "pass_": true,
+        "bytes": 7761920
+      },
+      {
+        "generation": 3,
+        "compile": {
+          "exit": 0,
+          "stdout": "read\nlower\nparse\ncodegen\npe\nwrite\n7761920\n",
+          "stderr": "",
+          "seconds": 99.7416
+        },
+        "sha256": "3c51dfaf6a064cd5da1232d3ce23e62013f8dbabc5aadfaded8248e853371df7",
+        "pass_": true,
+        "bytes": 7761920
+      }
+    ],
+    "pass_": true
+  },
+  "salt": {
+    "rows": [
+      {
+        "seed": 0,
+        "compile": {
+          "exit": 0,
+          "stdout": "read\nlower\nparse\ncodegen\npe\nwrite\n283648\n",
+          "stderr": "",
+          "seconds": 4.7031
+        },
+        "sha256": "8d32fcca7ef7b6a8a8e902bce014e25d3bf103d4824aff3b530cfb1a8939dc98",
+        "pass_": true,
+        "runtime": {
+          "exit": 0,
+          "stdout": "SALT HTTP PORT\n63386\nSALT V2 PASS\n272\n<!doctype html><title>SALT</title><body><b>ok</b></body>\n",
+          "stderr": "",
+          "network_attempted": true,
+          "network_error": null,
+          "http_response": "HTTP/1.1 200 OK\nContent-Length: 56\nContent-Type: text/html; charset=utf-8\nConnection: close\n\n<!doctype html><title>SALT</title><body><b>ok</b></body>"
+        }
+      },
+      {
+        "seed": 11,
+        "compile": {
+          "exit": 0,
+          "stdout": "read\nlower\nparse\ncodegen\npe\nwrite\n283648\n",
+          "stderr": "",
+          "seconds": 10.4969
+        },
+        "sha256": "8d32fcca7ef7b6a8a8e902bce014e25d3bf103d4824aff3b530cfb1a8939dc98",
+        "pass_": true,
+        "runtime": {
+          "exit": 0,
+          "stdout": "SALT HTTP PORT\n63412\nSALT V2 PASS\n272\n<!doctype html><title>SALT</title><body><b>ok</b></body>\n",
+          "stderr": "",
+          "network_attempted": true,
+          "network_error": null,
+          "http_response": "HTTP/1.1 200 OK\nContent-Length: 56\nContent-Type: text/html; charset=utf-8\nConnection: close\n\n<!doctype html><title>SALT</title><body><b>ok</b></body>"
+        }
+      },
+      {
+        "seed": 23,
+        "compile": {
+          "exit": 0,
+          "stdout": "read\nlower\nparse\ncodegen\npe\nwrite\n283648\n",
+          "stderr": "",
+          "seconds": 9.4865
+        },
+        "sha256": "8d32fcca7ef7b6a8a8e902bce014e25d3bf103d4824aff3b530cfb1a8939dc98",
+        "pass_": true,
+        "runtime": {
+          "exit": 0,
+          "stdout": "SALT HTTP PORT\n63431\nSALT V2 PASS\n272\n<!doctype html><title>SALT</title><body><b>ok</b></body>\n",
+          "stderr": "",
+          "network_attempted": true,
+          "network_error": null,
+          "http_response": "HTTP/1.1 200 OK\nContent-Length: 56\nContent-Type: text/html; charset=utf-8\nConnection: close\n\n<!doctype html><title>SALT</title><body><b>ok</b></body>"
+        }
+      },
+      {
+        "seed": 37,
+        "compile": {
+          "exit": 0,
+          "stdout": "read\nlower\nparse\ncodegen\npe\nwrite\n283648\n",
+          "stderr": "",
+          "seconds": 10.9511
+        },
+        "sha256": "8d32fcca7ef7b6a8a8e902bce014e25d3bf103d4824aff3b530cfb1a8939dc98",
+        "pass_": true,
+        "runtime": {
+          "exit": 0,
+          "stdout": "SALT HTTP PORT\n63470\nSALT V2 PASS\n272\n<!doctype html><title>SALT</title><body><b>ok</b></body>\n",
+          "stderr": "",
+          "network_attempted": true,
+          "network_error": null,
+          "http_response": "HTTP/1.1 200 OK\nContent-Length: 56\nContent-Type: text/html; charset=utf-8\nConnection: close\n\n<!doctype html><title>SALT</title><body><b>ok</b></body>"
+        }
+      },
+      {
+        "seed": 41,
+        "compile": {
+          "exit": 0,
+          "stdout": "read\nlower\nparse\ncodegen\npe\nwrite\n283648\n",
+          "stderr": "",
+          "seconds": 9.6146
+        },
+        "sha256": "8d32fcca7ef7b6a8a8e902bce014e25d3bf103d4824aff3b530cfb1a8939dc98",
+        "pass_": true,
+        "runtime": {
+          "exit": 0,
+          "stdout": "SALT HTTP PORT\n63491\nSALT V2 PASS\n272\n<!doctype html><title>SALT</title><body><b>ok</b></body>\n",
+          "stderr": "",
+          "network_attempted": true,
+          "network_error": null,
+          "http_response": "HTTP/1.1 200 OK\nContent-Length: 56\nContent-Type: text/html; charset=utf-8\nConnection: close\n\n<!doctype html><title>SALT</title><body><b>ok</b></body>"
+        }
+      },
+      {
+        "seed": 51,
+        "compile": {
+          "exit": 0,
+          "stdout": "read\nlower\nparse\ncodegen\npe\nwrite\n283648\n",
+          "stderr": "",
+          "seconds": 5.4397
+        },
+        "sha256": "8d32fcca7ef7b6a8a8e902bce014e25d3bf103d4824aff3b530cfb1a8939dc98",
+        "pass_": true,
+        "runtime": {
+          "exit": 0,
+          "stdout": "SALT HTTP PORT\n63500\nSALT V2 PASS\n272\n<!doctype html><title>SALT</title><body><b>ok</b></body>\n",
+          "stderr": "",
+          "network_attempted": true,
+          "network_error": null,
+          "http_response": "HTTP/1.1 200 OK\nContent-Length: 56\nContent-Type: text/html; charset=utf-8\nConnection: close\n\n<!doctype html><title>SALT</title><body><b>ok</b></body>"
+        }
+      },
+      {
+        "seed": 52,
+        "compile": {
+          "exit": 0,
+          "stdout": "read\nlower\nparse\ncodegen\npe\nwrite\n283648\n",
+          "stderr": "",
+          "seconds": 6.2963
+        },
+        "sha256": "8d32fcca7ef7b6a8a8e902bce014e25d3bf103d4824aff3b530cfb1a8939dc98",
+        "pass_": true,
+        "runtime": {
+          "exit": 0,
+          "stdout": "SALT HTTP PORT\n63513\nSALT V2 PASS\n272\n<!doctype html><title>SALT</title><body><b>ok</b></body>\n",
+          "stderr": "",
+          "network_attempted": true,
+          "network_error": null,
+          "http_response": "HTTP/1.1 200 OK\nContent-Length: 56\nContent-Type: text/html; charset=utf-8\nConnection: close\n\n<!doctype html><title>SALT</title><body><b>ok</b></body>"
+        }
+      }
+    ],
+    "pass_": true
+  },
+  "workloads": {
+    "workloads": 14,
+    "checks": 42,
+    "passed": 42,
+    "pass_": true,
+    "rows": [
+      {
+        "name": "startup",
+        "compile": {
+          "exit": 0,
+          "stdout": "read\nlower\nparse\ncodegen\npe\nwrite\n13312\n",
+          "stderr": "",
+          "seconds": 0.0127
+        },
+        "checks": [
+          {
+            "seed": "7",
+            "expected": "8",
+            "run": {
+              "exit": 0,
+              "stdout": "8\n",
+              "stderr": "",
+              "seconds": 0.0225
+            },
+            "pass_": true
+          },
+          {
+            "seed": "19",
+            "expected": "20",
+            "run": {
+              "exit": 0,
+              "stdout": "20\n",
+              "stderr": "",
+              "seconds": 0.004
+            },
+            "pass_": true
+          },
+          {
+            "seed": "41",
+            "expected": "42",
+            "run": {
+              "exit": 0,
+              "stdout": "42\n",
+              "stderr": "",
+              "seconds": 0.0043
+            },
+            "pass_": true
+          }
+        ],
+        "pass_": true,
+        "sha256": "1bb67597699750f4f0cd1692e4ac1dd7afa817e36670020063ce033ef3ab9f92"
+      },
+      {
+        "name": "integer_rng",
+        "compile": {
+          "exit": 0,
+          "stdout": "read\nlower\nparse\ncodegen\npe\nwrite\n13824\n",
+          "stderr": "",
+          "seconds": 0.012
+        },
+        "checks": [
+          {
+            "seed": "7",
+            "expected": "127391928",
+            "run": {
+              "exit": 0,
+              "stdout": "127391928\n",
+              "stderr": "",
+              "seconds": 0.0597
+            },
+            "pass_": true
+          },
+          {
+            "seed": "19",
+            "expected": "478903497",
+            "run": {
+              "exit": 0,
+              "stdout": "478903497\n",
+              "stderr": "",
+              "seconds": 0.0344
+            },
+            "pass_": true
+          },
+          {
+            "seed": "41",
+            "expected": "126867415",
+            "run": {
+              "exit": 0,
+              "stdout": "126867415\n",
+              "stderr": "",
+              "seconds": 0.034
+            },
+            "pass_": true
+          }
+        ],
+        "pass_": true,
+        "sha256": "750968d06ac5919444579583c27cb3e76cd96ed65f14f217df4ea517352e7b24"
+      },
+      {
+        "name": "prime_sieve",
+        "compile": {
+          "exit": 0,
+          "stdout": "read\nlower\nparse\ncodegen\npe\nwrite\n20480\n",
+          "stderr": "",
+          "seconds": 0.0132
+        },
+        "checks": [
+          {
+            "seed": "7",
+            "expected": "78499",
+            "run": {
+              "exit": 0,
+              "stdout": "78499\n",
+              "stderr": "",
+              "seconds": 0.0438
+            },
+            "pass_": true
+          },
+          {
+            "seed": "19",
+            "expected": "78499",
+            "run": {
+              "exit": 0,
+              "stdout": "78499\n",
+              "stderr": "",
+              "seconds": 0.0238
+            },
+            "pass_": true
+          },
+          {
+            "seed": "41",
+            "expected": "78502",
+            "run": {
+              "exit": 0,
+              "stdout": "78502\n",
+              "stderr": "",
+              "seconds": 0.0234
+            },
+            "pass_": true
+          }
+        ],
+        "pass_": true,
+        "sha256": "6af81a70acc2a6dcbdb6371a1b35826fd818239f847d2a00bedbc91cc2082dc5"
+      },
+      {
+        "name": "histogram",
+        "compile": {
+          "exit": 0,
+          "stdout": "read\nlower\nparse\ncodegen\npe\nwrite\n23552\n",
+          "stderr": "",
+          "seconds": 0.0129
+        },
+        "checks": [
+          {
+            "seed": "7",
+            "expected": "256869420",
+            "run": {
+              "exit": 0,
+              "stdout": "256869420\n",
+              "stderr": "",
+              "seconds": 0.0409
+            },
+            "pass_": true
+          },
+          {
+            "seed": "19",
+            "expected": "257021969",
+            "run": {
+              "exit": 0,
+              "stdout": "257021969\n",
+              "stderr": "",
+              "seconds": 0.0227
+            },
+            "pass_": true
+          },
+          {
+            "seed": "41",
+            "expected": "256869490",
+            "run": {
+              "exit": 0,
+              "stdout": "256869490\n",
+              "stderr": "",
+              "seconds": 0.0235
+            },
+            "pass_": true
+          }
+        ],
+        "pass_": true,
+        "sha256": "eab7d28f60f50053783d39981df4851421c8e2d2866552decc2bfe28ed2624a2"
+      },
+      {
+        "name": "merge_sort",
+        "compile": {
+          "exit": 0,
+          "stdout": "read\nlower\nparse\ncodegen\npe\nwrite\n30208\n",
+          "stderr": "",
+          "seconds": 0.0158
+        },
+        "checks": [
+          {
+            "seed": "7",
+            "expected": "679376858",
+            "run": {
+              "exit": 0,
+              "stdout": "679376858\n",
+              "stderr": "",
+              "seconds": 0.0538
+            },
+            "pass_": true
+          },
+          {
+            "seed": "19",
+            "expected": "477625735",
+            "run": {
+              "exit": 0,
+              "stdout": "477625735\n",
+              "stderr": "",
+              "seconds": 0.0349
+            },
+            "pass_": true
+          },
+          {
+            "seed": "41",
+            "expected": "624715109",
+            "run": {
+              "exit": 0,
+              "stdout": "624715109\n",
+              "stderr": "",
+              "seconds": 0.0351
+            },
+            "pass_": true
+          }
+        ],
+        "pass_": true,
+        "sha256": "d3ae39ad373bf80c3be2ad641e2e28a8ef59fc5ef58c0ac713e8ee3185138a3c"
+      },
+      {
+        "name": "matrix",
+        "compile": {
+          "exit": 0,
+          "stdout": "read\nlower\nparse\ncodegen\npe\nwrite\n25088\n",
+          "stderr": "",
+          "seconds": 0.0207
+        },
+        "checks": [
+          {
+            "seed": "7",
+            "expected": "197581512",
+            "run": {
+              "exit": 0,
+              "stdout": "197581512\n",
+              "stderr": "",
+              "seconds": 0.0582
+            },
+            "pass_": true
+          },
+          {
+            "seed": "19",
+            "expected": "197565534",
+            "run": {
+              "exit": 0,
+              "stdout": "197565534\n",
+              "stderr": "",
+              "seconds": 0.0362
+            },
+            "pass_": true
+          },
+          {
+            "seed": "41",
+            "expected": "197574660",
+            "run": {
+              "exit": 0,
+              "stdout": "197574660\n",
+              "stderr": "",
+              "seconds": 0.0355
+            },
+            "pass_": true
+          }
+        ],
+        "pass_": true,
+        "sha256": "be48c5ef0ab432ff03ef5e9c0980741390f2a8670bb5a8c69ff472b6dccfd3ef"
+      },
+      {
+        "name": "rainwater",
+        "compile": {
+          "exit": 0,
+          "stdout": "read\nlower\nparse\ncodegen\npe\nwrite\n31744\n",
+          "stderr": "",
+          "seconds": 0.0137
+        },
+        "checks": [
+          {
+            "seed": "7",
+            "expected": "49398901",
+            "run": {
+              "exit": 0,
+              "stdout": "49398901\n",
+              "stderr": "",
+              "seconds": 0.0522
+            },
+            "pass_": true
+          },
+          {
+            "seed": "19",
+            "expected": "49630788",
+            "run": {
+              "exit": 0,
+              "stdout": "49630788\n",
+              "stderr": "",
+              "seconds": 0.0347
+            },
+            "pass_": true
+          },
+          {
+            "seed": "41",
+            "expected": "49400258",
+            "run": {
+              "exit": 0,
+              "stdout": "49400258\n",
+              "stderr": "",
+              "seconds": 0.0348
+            },
+            "pass_": true
+          }
+        ],
+        "pass_": true,
+        "sha256": "3cef18134938f82ad1c24ed3060d3c2768461405acdabd73c50e220d8a4f284c"
+      },
+      {
+        "name": "float_kernel",
+        "compile": {
+          "exit": 0,
+          "stdout": "read\nlower\nparse\ncodegen\npe\nwrite\n14848\n",
+          "stderr": "",
+          "seconds": 0.0131
+        },
+        "checks": [
+          {
+            "seed": "7",
+            "expected": "15235736066",
+            "run": {
+              "exit": 0,
+              "stdout": "15235736066\n",
+              "stderr": "",
+              "seconds": 0.0483
+            },
+            "pass_": true
+          },
+          {
+            "seed": "19",
+            "expected": "21091680338",
+            "run": {
+              "exit": 0,
+              "stdout": "21091680338\n",
+              "stderr": "",
+              "seconds": 0.0306
+            },
+            "pass_": true
+          },
+          {
+            "seed": "41",
+            "expected": "34819578170",
+            "run": {
+              "exit": 0,
+              "stdout": "34819578170\n",
+              "stderr": "",
+              "seconds": 0.0297
+            },
+            "pass_": true
+          }
+        ],
+        "pass_": true,
+        "sha256": "3e6eed47c4dffeebe720887145aaa1bc8fffbbc1c540dc0647d94e555fd5f5ab"
+      },
+      {
+        "name": "file_scan",
+        "compile": {
+          "exit": 0,
+          "stdout": "read\nlower\nparse\ncodegen\npe\nwrite\n22016\n",
+          "stderr": "",
+          "seconds": 0.0144
+        },
+        "checks": [
+          {
+            "seed": "7",
+            "expected": "534773767",
+            "run": {
+              "exit": 0,
+              "stdout": "534773767\n",
+              "stderr": "",
+              "seconds": 0.0702
+            },
+            "pass_": true
+          },
+          {
+            "seed": "19",
+            "expected": "534773779",
+            "run": {
+              "exit": 0,
+              "stdout": "534773779\n",
+              "stderr": "",
+              "seconds": 0.0488
+            },
+            "pass_": true
+          },
+          {
+            "seed": "41",
+            "expected": "534773801",
+            "run": {
+              "exit": 0,
+              "stdout": "534773801\n",
+              "stderr": "",
+              "seconds": 0.0494
+            },
+            "pass_": true
+          }
+        ],
+        "pass_": true,
+        "sha256": "8dfa8a30dcebaced3d8290a1395797ec8361d69fe1de23fc5a1a8e87c6868818"
+      },
+      {
+        "name": "graph_bfs",
+        "compile": {
+          "exit": 0,
+          "stdout": "read\nlower\nparse\ncodegen\npe\nwrite\n33792\n",
+          "stderr": "",
+          "seconds": 0.0149
+        },
+        "checks": [
+          {
+            "seed": "7",
+            "expected": "44988117",
+            "run": {
+              "exit": 0,
+              "stdout": "44988117\n",
+              "stderr": "",
+              "seconds": 0.0327
+            },
+            "pass_": true
+          },
+          {
+            "seed": "19",
+            "expected": "44960186",
+            "run": {
+              "exit": 0,
+              "stdout": "44960186\n",
+              "stderr": "",
+              "seconds": 0.0158
+            },
+            "pass_": true
+          },
+          {
+            "seed": "41",
+            "expected": "44990798",
+            "run": {
+              "exit": 0,
+              "stdout": "44990798\n",
+              "stderr": "",
+              "seconds": 0.0159
+            },
+            "pass_": true
+          }
+        ],
+        "pass_": true,
+        "sha256": "bd5a9b31e554121e8a17a2e50f287423c6011ac0001e3288edc50fd9e2aea0f1"
+      },
+      {
+        "name": "hash_count",
+        "compile": {
+          "exit": 0,
+          "stdout": "read\nlower\nparse\ncodegen\npe\nwrite\n31744\n",
+          "stderr": "",
+          "seconds": 0.0149
+        },
+        "checks": [
+          {
+            "seed": "7",
+            "expected": "985295748",
+            "run": {
+              "exit": 0,
+              "stdout": "985295748\n",
+              "stderr": "",
+              "seconds": 0.0314
+            },
+            "pass_": true
+          },
+          {
+            "seed": "19",
+            "expected": "979694616",
+            "run": {
+              "exit": 0,
+              "stdout": "979694616\n",
+              "stderr": "",
+              "seconds": 0.01
+            },
+            "pass_": true
+          },
+          {
+            "seed": "41",
+            "expected": "11425993",
+            "run": {
+              "exit": 0,
+              "stdout": "11425993\n",
+              "stderr": "",
+              "seconds": 0.0097
+            },
+            "pass_": true
+          }
+        ],
+        "pass_": true,
+        "sha256": "a917e78ad1da0d80376577ec2512ba656a5ae39aa9e07adf366e06b34da13e3c"
+      },
+      {
+        "name": "rle_encode",
+        "compile": {
+          "exit": 0,
+          "stdout": "read\nlower\nparse\ncodegen\npe\nwrite\n31744\n",
+          "stderr": "",
+          "seconds": 0.0173
+        },
+        "checks": [
+          {
+            "seed": "7",
+            "expected": "283139833",
+            "run": {
+              "exit": 0,
+              "stdout": "283139833\n",
+              "stderr": "",
+              "seconds": 0.0376
+            },
+            "pass_": true
+          },
+          {
+            "seed": "19",
+            "expected": "262050038",
+            "run": {
+              "exit": 0,
+              "stdout": "262050038\n",
+              "stderr": "",
+              "seconds": 0.0198
+            },
+            "pass_": true
+          },
+          {
+            "seed": "41",
+            "expected": "279821956",
+            "run": {
+              "exit": 0,
+              "stdout": "279821956\n",
+              "stderr": "",
+              "seconds": 0.0197
+            },
+            "pass_": true
+          }
+        ],
+        "pass_": true,
+        "sha256": "4b03d6c5ff8b8ead904baec637860938b66fd6635628e680bedc2665e6acb1cf"
+      },
+      {
+        "name": "text_tokenize",
+        "compile": {
+          "exit": 0,
+          "stdout": "read\nlower\nparse\ncodegen\npe\nwrite\n23040\n",
+          "stderr": "",
+          "seconds": 0.0155
+        },
+        "checks": [
+          {
+            "seed": "7",
+            "expected": "731692573",
+            "run": {
+              "exit": 0,
+              "stdout": "731692573\n",
+              "stderr": "",
+              "seconds": 0.0705
+            },
+            "pass_": true
+          },
+          {
+            "seed": "19",
+            "expected": "393939156",
+            "run": {
+              "exit": 0,
+              "stdout": "393939156\n",
+              "stderr": "",
+              "seconds": 0.0528
+            },
+            "pass_": true
+          },
+          {
+            "seed": "41",
+            "expected": "941391233",
+            "run": {
+              "exit": 0,
+              "stdout": "941391233\n",
+              "stderr": "",
+              "seconds": 0.0517
+            },
+            "pass_": true
+          }
+        ],
+        "pass_": true,
+        "sha256": "0e2cf7773e90265b5ac1a87bfd2862cf02f866859a59b16a7dd7ba4432fc6bf1"
+      },
+      {
+        "name": "graphics_triangles",
+        "compile": {
+          "exit": 0,
+          "stdout": "read\nlower\nparse\ncodegen\npe\nwrite\n26112\n",
+          "stderr": "",
+          "seconds": 0.0173
+        },
+        "checks": [
+          {
+            "seed": "7",
+            "expected": "79309710",
+            "run": {
+              "exit": 0,
+              "stdout": "79309710\n",
+              "stderr": "",
+              "seconds": 0.0384
+            },
+            "pass_": true
+          },
+          {
+            "seed": "19",
+            "expected": "217023541",
+            "run": {
+              "exit": 0,
+              "stdout": "217023541\n",
+              "stderr": "",
+              "seconds": 0.0209
+            },
+            "pass_": true
+          },
+          {
+            "seed": "41",
+            "expected": "126266836",
+            "run": {
+              "exit": 0,
+              "stdout": "126266836\n",
+              "stderr": "",
+              "seconds": 0.0213
+            },
+            "pass_": true
+          }
+        ],
+        "pass_": true,
+        "sha256": "29bf6714955bf7e16149756e304b8e3baf61951ab287ff7f596e7925efffc04d"
+      }
+    ]
+  }
 }

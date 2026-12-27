@@ -1,6 +1,0 @@
-##! Emit the first OS-independent V2 x86-64 kernel payload.
->'freestanding_x86_64.slg':FX
->'@std/fs':FS
->'@std/sys':SY
-a:=SY.av[];?ln[a]!=1{er'usage: freestanding_probe <output.bin>';}
-FS.fw[a[0],FX.id[]];

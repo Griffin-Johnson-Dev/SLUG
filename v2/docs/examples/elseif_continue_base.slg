@@ -1,0 +1,1 @@
+~aa {i:=0;wl ?i<1{if ?i==0{i=i 1 +;cl;}ei ?i==1{cl;}rv i;}rv i;}co[aa[]];

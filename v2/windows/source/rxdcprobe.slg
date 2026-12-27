@@ -1,3 +1,0 @@
->'relax.slg':RX
-RX.st[];b:=[233,1,0,0,0,144,195,144,195,42];
-RX.br[1,2];RX.fs[6,1];RX.fs[7,1];RX.ce[9];RX.fx[1,6,4];b=RX.fn[b];co[ln[b]];

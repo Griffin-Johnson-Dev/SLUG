@@ -1,3 +1,0 @@
->'module_link.slg':ML
->'@std/sys':SY
-a:=SY.av[];s:=ML.zu[a[0]];co[s];

@@ -1,0 +1,498 @@
+{
+  "name": "slug-devkit",
+  "displayName": "SLUG Lang DevKit",
+  "description": "SLUG V2 native development toolkit: compiler-backed diagnostics, run/build tasks, editor assistance, and optional native debugging.",
+  "version": "2.0.12",
+  "publisher": "griffinjohnson",
+  "license": "Apache-2.0",
+  "preview": false,
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Formatters",
+    "Linters",
+    "Debuggers",
+    "Testing"
+  ],
+  "keywords": [
+    "slug",
+    "language",
+    "native",
+    "debugger",
+    "diagnostics"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onLanguage:slug",
+    "onCommand:slug.checkFile",
+    "onCommand:slug.buildFile",
+    "onCommand:slug.runFile",
+    "onCommand:slug.debugNative",
+    "onCommand:slug.selectCompiler",
+    "onCommand:slug.showToolingInfo",
+    "onCommand:slug.showProjectInfo",
+    "onCommand:slug.restartLanguageServer",
+    "onCommand:slug.openGuide",
+    "onCommand:slug.findDiagnostic",
+    "onCommand:slug.newFile",
+    "onCommand:slug.buildProject",
+    "onCommand:slug.runProject",
+    "onCommand:slug.inspectLastBuild",
+    "onCommand:slug.testFile",
+    "onDebugResolve:slug",
+    "onDebugInitialConfigurations",
+    "onCommand:slug.openDiagnosticsGuide",
+    "onTaskType:slug",
+    "onCommand:slug.openLanguageReference"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "slug",
+        "aliases": [
+          "SLUG",
+          "slug"
+        ],
+        "extensions": [
+          ".slg",
+          ".slgc"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "slug",
+        "scopeName": "source.slug",
+        "path": "./syntaxes/slug.tmLanguage.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "slug.checkFile",
+        "title": "Check Active File",
+        "category": "SLUG",
+        "icon": "$(check)"
+      },
+      {
+        "command": "slug.buildFile",
+        "title": "Build Active File",
+        "category": "SLUG",
+        "icon": "$(tools)"
+      },
+      {
+        "command": "slug.runFile",
+        "title": "Run Active File",
+        "category": "SLUG",
+        "icon": "$(play)"
+      },
+      {
+        "command": "slug.debugNative",
+        "title": "Debug Native (Experimental)",
+        "category": "SLUG",
+        "icon": "$(debug-alt)"
+      },
+      {
+        "command": "slug.selectCompiler",
+        "title": "Select V2 Compiler",
+        "category": "SLUG",
+        "icon": "$(folder-opened)"
+      },
+      {
+        "command": "slug.showToolingInfo",
+        "title": "Show Tooling Info",
+        "category": "SLUG",
+        "icon": "$(info)"
+      },
+      {
+        "command": "slug.showProjectInfo",
+        "title": "Show Project Info",
+        "category": "SLUG",
+        "icon": "$(project)"
+      },
+      {
+        "command": "slug.restartLanguageServer",
+        "title": "Refresh Diagnostics / Restart Legacy Language Server",
+        "category": "SLUG",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "slug.openGuide",
+        "title": "Open V2 Language Guide",
+        "category": "SLUG",
+        "icon": "$(book)"
+      },
+      {
+        "command": "slug.findDiagnostic",
+        "title": "Search Diagnostic Codes",
+        "category": "SLUG",
+        "icon": "$(search)"
+      },
+      {
+        "command": "slug.newFile",
+        "title": "New SLUG File",
+        "category": "SLUG",
+        "icon": "$(new-file)"
+      },
+      {
+        "command": "slug.buildProject",
+        "title": "Build Project Entry",
+        "category": "SLUG"
+      },
+      {
+        "command": "slug.runProject",
+        "title": "Run Project Entry",
+        "category": "SLUG"
+      },
+      {
+        "command": "slug.inspectLastBuild",
+        "title": "Inspect Last Native Build",
+        "category": "SLUG"
+      },
+      {
+        "command": "slug.testFile",
+        "title": "Test Active File Output",
+        "category": "SLUG"
+      },
+      {
+        "command": "slug.openDiagnosticsGuide",
+        "title": "Open Diagnostics Guide",
+        "category": "SLUG"
+      },
+      {
+        "command": "slug.openLanguageReference",
+        "title": "Open Language Reference",
+        "category": "SLUG"
+      }
+    ],
+    "configuration": {
+      "title": "SLUG",
+      "properties": {
+        "slug.lspPath": {
+          "type": "string",
+          "default": "",
+          "description": "V1 legacy language server override only.",
+          "scope": "resource"
+        },
+        "slug.compilerPath": {
+          "type": "string",
+          "default": "",
+          "description": "Absolute path to an installed SLUG native compiler. Empty discovers slug / slug.exe on PATH. V2 is the default. No compiler is downloaded automatically.",
+          "scope": "resource"
+        },
+        "slug.trace.server": {
+          "type": "boolean",
+          "default": false,
+          "description": "Log LSP JSON-RPC messages to the SLUG output channel."
+        },
+        "slug.toolchain": {
+          "type": "string",
+          "enum": [
+            "v2",
+            "v1"
+          ],
+          "default": "v2",
+          "description": "Native V2 direct compiler by default. Choose V1 only for the existing legacy LSP workflow; reload VS Code.",
+          "scope": "window"
+        },
+        "slug.checkOnSave": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically compile saved files to a disposable output for compiler-backed diagnostics. Never execute the output.",
+          "scope": "resource"
+        },
+        "slug.compilerTimeoutSeconds": {
+          "type": "integer",
+          "default": 90,
+          "minimum": 1,
+          "maximum": 3600,
+          "description": "Maximum compiler process duration in seconds.",
+          "scope": "resource"
+        },
+        "slug.programArgs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Arguments passed directly to generated executables, one string per argument (no shell expansion).",
+          "scope": "resource"
+        },
+        "slug.miDebuggerPath": {
+          "type": "string",
+          "default": "",
+          "description": "Optional GDB executable path for experimental native machine-code debugging on Linux.",
+          "scope": "resource"
+        },
+        "slug.entryFile": {
+          "type": "string",
+          "default": "",
+          "description": "Optional project entry file path relative to its workspace folder. Used only by Build Project Entry / Run Project Entry.",
+          "scope": "resource"
+        },
+        "slug.nativeDebugStopAtEntry": {
+          "type": "boolean",
+          "default": false,
+          "description": "Pause at the native executable entry point when debugging. Off by default; source-level SLUG breakpoints require future compiler metadata.",
+          "scope": "resource"
+        }
+      }
+    },
+    "snippets": [
+      {
+        "language": "slug",
+        "path": "./snippets/slug.json"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "slug.runFile",
+          "when": "editorLangId == slug && isWorkspaceTrusted && !slug.legacyMode",
+          "group": "navigation@1"
+        },
+        {
+          "command": "slug.buildFile",
+          "when": "editorLangId == slug && isWorkspaceTrusted && !slug.legacyMode",
+          "group": "navigation@2"
+        },
+        {
+          "command": "slug.checkFile",
+          "when": "editorLangId == slug && isWorkspaceTrusted && !slug.legacyMode",
+          "group": "navigation@3"
+        },
+        {
+          "command": "slug.debugNative",
+          "when": "editorLangId == slug && isWorkspaceTrusted && !slug.legacyMode",
+          "group": "navigation@4"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "slug.runFile",
+          "when": "editorLangId == slug && isWorkspaceTrusted && !slug.legacyMode",
+          "group": "slug@1"
+        },
+        {
+          "command": "slug.buildFile",
+          "when": "editorLangId == slug && isWorkspaceTrusted && !slug.legacyMode",
+          "group": "slug@2"
+        },
+        {
+          "command": "slug.debugNative",
+          "when": "editorLangId == slug && isWorkspaceTrusted && !slug.legacyMode",
+          "group": "slug@3"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "slug.checkFile",
+          "when": "!slug.legacyMode"
+        },
+        {
+          "command": "slug.buildFile",
+          "when": "!slug.legacyMode"
+        },
+        {
+          "command": "slug.runFile",
+          "when": "!slug.legacyMode"
+        },
+        {
+          "command": "slug.debugNative",
+          "when": "!slug.legacyMode"
+        },
+        {
+          "command": "slug.selectCompiler",
+          "when": "!slug.legacyMode"
+        },
+        {
+          "command": "slug.openGuide",
+          "when": "!slug.legacyMode"
+        },
+        {
+          "command": "slug.findDiagnostic",
+          "when": "!slug.legacyMode"
+        },
+        {
+          "command": "slug.newFile",
+          "when": "!slug.legacyMode"
+        },
+        {
+          "command": "slug.buildProject",
+          "when": "!slug.legacyMode"
+        },
+        {
+          "command": "slug.runProject",
+          "when": "!slug.legacyMode"
+        },
+        {
+          "command": "slug.inspectLastBuild",
+          "when": "!slug.legacyMode"
+        },
+        {
+          "command": "slug.testFile",
+          "when": "!slug.legacyMode"
+        },
+        {
+          "command": "slug.openDiagnosticsGuide",
+          "when": "!slug.legacyMode"
+        },
+        {
+          "command": "slug.openLanguageReference",
+          "when": "!slug.legacyMode"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "slug.runFile",
+        "key": "ctrl+f5",
+        "mac": "cmd+f5",
+        "when": "editorTextFocus && editorLangId == slug && isWorkspaceTrusted && !inDebugMode && !slug.legacyMode"
+      },
+      {
+        "command": "slug.buildFile",
+        "key": "ctrl+shift+b",
+        "mac": "cmd+shift+b",
+        "when": "editorTextFocus && editorLangId == slug && isWorkspaceTrusted && !slug.legacyMode"
+      },
+      {
+        "command": "slug.debugNative",
+        "key": "f5",
+        "when": "editorTextFocus && editorLangId == slug && isWorkspaceTrusted && !inDebugMode && !slug.legacyMode"
+      }
+    ],
+    "debuggers": [
+      {
+        "type": "slug",
+        "label": "SLUG (Native)",
+        "languages": [
+          "slug"
+        ],
+        "configurationAttributes": {
+          "launch": {
+            "required": [],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Name of the launch configuration."
+              },
+              "request": {
+                "enum": [
+                  "launch"
+                ]
+              },
+              "type": {
+                "enum": [
+                  "slug"
+                ]
+              }
+            }
+          }
+        },
+        "initialConfigurations": [
+          {
+            "type": "slug",
+            "request": "launch",
+            "name": "SLUG: Current File"
+          }
+        ],
+        "configurationSnippets": [
+          {
+            "label": "SLUG: Current File",
+            "description": "Build the current saved SLUG file, then run or launch the optional native debugger.",
+            "body": {
+              "type": "slug",
+              "request": "launch",
+              "name": "SLUG: Current File"
+            }
+          }
+        ]
+      }
+    ],
+    "taskDefinitions": [
+      {
+        "type": "slug",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "run"
+            ],
+            "description": "SLUG task action."
+          },
+          "source": {
+            "type": "string",
+            "description": "Source path relative to the workspace."
+          },
+          "runToken": {
+            "type": "string",
+            "description": "Internal, unique identifier for a temporary run."
+          }
+        },
+        "when": "processExecutionSupported"
+      }
+    ],
+    "configurationDefaults": {
+      "[slug]": {
+        "editor.semanticHighlighting.enabled": true
+      }
+    },
+    "semanticTokenScopes": [
+      {
+        "language": "slug",
+        "scopes": {
+          "function": [
+            "entity.name.function.slug"
+          ],
+          "function.defaultLibrary": [
+            "support.function.builtin.slug"
+          ],
+          "function.declaration": [
+            "entity.name.function.slug"
+          ],
+          "keyword": [
+            "keyword.control.slug"
+          ],
+          "operator": [
+            "keyword.operator.slug"
+          ],
+          "type": [
+            "storage.type.contract.slug"
+          ]
+        }
+      }
+    ]
+  },
+  "scripts": {
+    "check": "node --check extension.js && node --check legacy.js && node --check src/core.js && node --check src/reference.js && node --check src/discovery.js && node --check src/lsp-client.js",
+    "test": "node tests/core.test.js && node tests/editor.test.js"
+  },
+  "extensionKind": [
+    "workspace"
+  ],
+  "icon": "icon.png",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Read-only editor support is available. Compiler execution, legacy language server and native debugging require a trusted workspace.",
+      "restrictedConfigurations": [
+        "slug.compilerPath",
+        "slug.lspPath",
+        "slug.toolchain",
+        "slug.miDebuggerPath",
+        "slug.programArgs",
+        "slug.entryFile"
+      ]
+    },
+    "virtualWorkspaces": {
+      "supported": false,
+      "description": "The native compiler requires saved local files in the extension host."
+    }
+  }
+}

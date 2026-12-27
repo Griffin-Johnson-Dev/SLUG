@@ -1,4 +1,0 @@
->'n2_parser.slg':PA
->'@std/fs':FS
->'@std/sys':SY
-a:=SY.av[];s:=FS.ft[a[0]];r:=PA.ex[s,0];co[ln[r]];

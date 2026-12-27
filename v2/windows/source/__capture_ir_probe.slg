@@ -1,6 +1,0 @@
->'n2_parser.slg':PA
->'scope_resolve.slg':SR
->'lambda_capture.slg':LC
->'@std/fs':FS
->'@std/sys':SY
-a:=SY.av[];p:=PA.px[FS.ft[a[0]]];p=SR.rs[p];p=LC.pm[p];co[ln[p[0]]];co[ln[p[1]]];co[p[1][0][0]];co[p[1][0][1]];co[p[1][1][0]];co[p[1][1][1]];co[p[1][1][2][0][0]];

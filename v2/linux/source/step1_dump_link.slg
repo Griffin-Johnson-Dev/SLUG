@@ -1,4 +1,0 @@
->'module_link.slg':ML
->'class_lower.slg':LO
->'@std/fs':FS
-s:=ML.zu['n2_module_compile.slg'];s=LO.lo[s];FS.fw['/mnt/data/slug_dynamic_candidate/step1_diag/linked_compiler.slg',s];co[ln[s]];

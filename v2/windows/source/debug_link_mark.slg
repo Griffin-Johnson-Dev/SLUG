@@ -1,3 +1,0 @@
->'module_link.slg':ML
->'@std/sys':SY
-co[1];a:=SY.av[];co[2];?ln[a]!=1{er'usage';}co[3];s:=ML.zu[a[0]];co[4];co[ln[s]];

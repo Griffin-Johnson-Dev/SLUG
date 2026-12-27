@@ -18,16 +18,18 @@
 ~gm m k {x:=mg[m,k];rv x;}
 ~sm m k v {mu[m,k,v];rv 0;}
 
-~nc {
-    c:=[:];n:=['a','b','c','d','e','f','g','h','i','j','k','l','m','n','o','p','q','r','s','t','u','v','w','x','y','z'];i@i:=0;z@i:=ln[n];
-    wl ?i<z {k:=n[i];sm[c,k,0];i=i 1 +;}
-    rv [c,n];
-}
-
+##! Do not allocate dictionary entries for 26 unused source-letter
+##! identities for every resolved function. Preserve the old tie order by
+##! inserting an actually used original a..z identity before extended ones.
+~nc {rv [[:],[]];}
+~cu s {if ?ty[s]!='s'{rv 0;}?ln[s]!=1{rv 0;}_alphabet_:='abcdefghijklmnopqrstuvwxyz';i@i:=0;wl ?i<26{?_alphabet_[i:i1+]==s{rv i1+;}i=i1+;}rv 0;}
 ~bc q s {
     c:=q[0];n:=q[1];
     if ?in[s,c] {sm[c,s,gm[c,s] 1 +];}
-    ee {sm[c,s,1];LI.ap[n,s];}
+    ee {
+        sm[c,s,1];k@i:=cu[s];i@i:=ln[n];LI.ap[n,s];
+        if ?k>0{wl ?i>0{j@i:=i1-;v@i:=cu[n[j]];if ?v>0{?v<=k{bl;}}n[i]=n[j];i=j;}n[i]=s;}
+    }
     rv q;
 }
 
@@ -42,14 +44,17 @@
 ##! Return [logical-name -> physical-slot mapping, used-slot-count].
 ##! Tie order preserves a..z first, then extended identifiers in deterministic first-use order.
 ~mk q {
-    c:=q[0];n:=q[1];m:=[:];p:=1;z@i:=1;
+    c:=q[0];n:=q[1];m:=[:];p@i:=1;z@i:=1;h@i:=ln[n];a:=[];i@i:=0;
+    ##! Count-map lookups exactly once per used source local, followed by
+    ##! stable numeric selection. Same highest-use order and first-use tie.
+    wl ?i<h{v@i:=gm[c,n[i]];LI.ap[a,v];i=i1+;}
     wl ?z>0 {
-        s:='';v:=0;i@i:=0;h:=ln[n];
-        wl ?i<h {k:=n[i];if ?gm[c,k]>v{s=k;v=gm[c,k];}i=i 1 +;}
+        v@i:=0;j@i:=0;i=0;
+        wl ?i<h{w@i:=a[i];if ?w>v{v=w;j=i;}i=i1+;}
         if ?v==0{z=0;}
-        ee {sm[m,s,p];p=p 1 +;sm[c,s,0];}
+        ee{sm[m,n[j],p];p=p1+;a[j]=0;}
     }
-    rv [m,p 1 -];
+    rv [m,p1-];
 }
 
 ~wo m o {vz[];va[[1,m],o];rv o;}
@@ -112,16 +117,16 @@
 
 ##! Mutate program IR to physical slots and return [program,root-slot-count].
 ~pk p {
-    p=SR.rs[p];co['R3_SR_OK'];p=LC.pm[p];co['R3_LC_OK'];?LC.zz[]==1{p=LL.pm[p];}q:=nc[];sc[q,p[1]];co['R3_SC_OK'];z:=mk[q];co['R3_MK_OK'];ws[z[0],p[1]];co['R3_WS_OK'];ka[z[1],p[1]];co['R3_KA_OK'];pf[p[0]];co['R3_PF_OK'];rv [p,z[1] 2 *];
+    p=SR.rs[p];p=LC.pm[p];?LC.zz[]==1{p=LL.pm[p];}q:=nc[];sc[q,p[1]];z:=mk[q];ws[z[0],p[1]];ka[z[1],p[1]];pf[p[0]];rv [p,z[1] 2 *];
 }
 
 ##! OPT77 one slot walker serves counting and rewriting.
-~va _ctx_ o {_mode_@i:=_ctx_[0];m:=_ctx_[1];_otag_@i:=o[0]; ?[_otag_==2]/[_otag_==5]/[_otag_==6]/[_otag_==8]/[_otag_==11]/[[_otag_>=13]+[_otag_<=16]]/[_otag_==21]/[_otag_==64]{ve[_ctx_,o,1];}ei ?[_otag_==3]/[_otag_==4]/[_otag_==9]/[_otag_==10]/[_otag_==12]/[[_otag_>=17]+[_otag_<=20]]/[_otag_==22]{vb[_ctx_,o[1]];}rv 0; }
+~va _ctx_ o {_mode_@i:=_ctx_[0];m:=_ctx_[1];_otag_@i:=o[0];if ?_otag_==28{vb[_ctx_,[o]];rv 0;}if ?_otag_==20{_pval_:=o[1];if ?ty[_pval_]=='s'{rv 0;}} ?[_otag_==2]/[_otag_==5]/[_otag_==6]/[_otag_==8]/[_otag_==11]/[[_otag_>=13]+[_otag_<=16]]/[_otag_==21]/[_otag_==23]/[_otag_==64]{ve[_ctx_,o,1];}ei ?[_otag_==3]/[_otag_==4]/[_otag_==9]/[_otag_==10]/[_otag_==12]/[[_otag_>=17]+[_otag_<=20]]/[_otag_==22]/[_otag_==24]{vb[_ctx_,o[1]];}rv 0; }
 ##! OPT100: every regular child edge is described once in opcode tables.
 ##! Both slot frequency collection and rewriting use the same ordered visitor.
 ~vz {
     ?_lpready_==1{rv 0;}
-    _lpetable_=[0,0,1,0,0,0,2,4,1,4,4,0,0,0,0,0,5,6,5,7,0,7,7,7,7,8,5,9,10,5,11,12,0,10,12,0,12,14,10,0,0,12,15,16,0,12,0,12,0,12,17,12,12,12,12,0,12,10,0,12,12,12,0,12,1,0,12,12,0,10,10,0,12,12,0,0,12,0,0,13,11,11,11,11,11,11,11,11,11,0,0,3,0,0,0,0];_lpstable_=[0,18,18,0,19,20,21,22,0,5,5,7,11,23,0,0,7,24,25,18,29,30,31,5,0,10,26,12,10,16,12,27,28,17,32,23,12,33,34,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,16,0,0,0,0,0,0,0,35,0,0,0,11,11,11,11,11,11,11,11,11,0,0,0,0,0,0,0];_lppattern_=[0,0,0,0,0,0,0,2,0,0,0,0,0,0,51,0,0,0,0,0,0,18,51,0,0,0,0,0,11,0,0,0,0,0,0,10,0,0,0,0,0,0,42,0,0,0,0,0,0,10,11,0,0,0,0,0,58,0,0,0,0,0,0,10,19,20,59,0,0,0,18,19,0,0,0,0,0,50,0,0,0,0,0,0,18,0,0,0,0,0,0,26,0,0,0,0,0,0,10,19,0,0,0,0,0,3,21,0,0,0,0,0,18,19,20,0,0,0,0,65,0,0,0,0,0,0,2,19,0,0,0,0,0,26,35,36,0,0,0,0,26,35,0,0,0,0,0,11,12,0,0,0,0,0,11,44,5,0,0,0,0,57,0,0,0,0,0,0,10,11,12,0,0,0,0,10,12,0,0,0,0,0,18,51,20,0,0,0,0,19,0,0,0,0,0,0,60,0,0,0,0,0,0,2,19,36,5,6,0,0,18,35,4,5,0,0,0,2,19,20,37,6,7,0,61,0,0,0,0,0,0,2,19,20,21,22,39,62,63,0,0,0,0,0,0,64,0,0,0,0,0,0,66,0,0,0,0,0,0,67,0,0,0,0,0,0,68,0,0,0,0,0,0,19,20,59,0,0,0,0,18,19,69,0,0,0,0,18,70,0,0,0,0,0,21,71,0,0,0,0,0,72,0,0,0,0,0,0,19,73,0,0,0,0,0,18,19,74,0,0,0,0,18,51,20,75,0,0,0,76,0,0,0,0,0,0,77,0,0,0,0,0,0,19,36,0,0,0,0,0,18,35,0,0,0,0,0,19,20,37,0,0,0,0,21,0,0,0,0,0,0,19,20,21,22,39,0,0];_lpktable_=[0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,37,38,0,0,0,0,0,36,0,39,40,0,11,12,0,10,12,0,12,27,10,0,0,12,42,16,0,12,0,12,0,12,17,12,12,12,12,0,12,10,0,12,12,12,0,12,43,0,12,12,0,10,10,0,12,12,0,0,41,0,0,13,11,11,11,11,11,11,11,11,11,0,0,3,0,0,0,0];_lpksable_=[0,44,44,0,19,20,0,0,0,0,0,0,11,23,0,0,0,0,47,44,49,50,51,0,0,45,46,12,10,16,12,27,48,17,52,23,12,53,26,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,41,0,0,0,11,11,11,11,11,11,11,11,11,0,0,0,0,0,0,0];_lpready_=1;rv 0;
+    _lpetable_=[0,0,1,0,0,0,2,4,1,4,4,0,0,0,0,0,5,6,5,7,0,7,7,7,7,8,5,9,10,5,11,12,0,10,12,0,12,14,10,0,0,12,15,16,0,12,0,12,0,12,17,12,12,12,12,0,12,10,0,12,12,12,0,12,1,0,12,12,0,10,10,0,12,12,0,0,12,0,0,13,11,11,11,11,11,11,11,11,11,0,0,3,0,0,0,0,11,0,12,12,0,12,10,16];_lpstable_=[0,18,18,0,19,20,21,22,0,5,5,7,11,23,0,0,7,24,25,18,29,30,31,5,0,10,26,12,10,16,12,27,28,17,32,23,12,33,34,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,16,0,0,0,0,0,0,0,35,0,0,0,11,11,11,11,11,11,11,11,11,0,0,0,0,0,0,0,11];_lppattern_=[0,0,0,0,0,0,0,2,0,0,0,0,0,0,51,0,0,0,0,0,0,18,51,0,0,0,0,0,11,0,0,0,0,0,0,10,0,0,0,0,0,0,42,0,0,0,0,0,0,10,11,0,0,0,0,0,58,0,0,0,0,0,0,10,19,20,59,0,0,0,18,19,0,0,0,0,0,50,0,0,0,0,0,0,18,0,0,0,0,0,0,26,0,0,0,0,0,0,10,19,0,0,0,0,0,3,21,0,0,0,0,0,18,19,20,0,0,0,0,65,0,0,0,0,0,0,2,19,0,0,0,0,0,26,35,36,0,0,0,0,26,35,0,0,0,0,0,11,12,0,0,0,0,0,11,44,5,0,0,0,0,57,0,0,0,0,0,0,10,11,12,0,0,0,0,10,12,0,0,0,0,0,18,51,20,0,0,0,0,19,0,0,0,0,0,0,60,0,0,0,0,0,0,2,19,36,5,6,0,0,18,35,4,5,0,0,0,2,19,20,37,6,7,0,61,0,0,0,0,0,0,2,19,20,21,22,39,62,63,0,0,0,0,0,0,64,0,0,0,0,0,0,66,0,0,0,0,0,0,67,0,0,0,0,0,0,68,0,0,0,0,0,0,19,20,59,0,0,0,0,18,19,69,0,0,0,0,18,70,0,0,0,0,0,21,71,0,0,0,0,0,72,0,0,0,0,0,0,19,73,0,0,0,0,0,18,19,74,0,0,0,0,18,51,20,75,0,0,0,76,0,0,0,0,0,0,77,0,0,0,0,0,0,19,36,78,0,0,0,0,18,35,0,0,0,0,0,19,20,37,0,0,0,0,21,0,0,0,0,0,0,19,20,21,22,39,0,0];_lpktable_=[0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,37,38,0,0,0,0,0,36,0,39,40,0,11,12,0,10,12,0,12,27,10,0,0,12,42,16,0,12,0,12,0,12,17,12,12,12,12,0,12,10,0,12,12,12,0,12,43,0,12,12,0,10,10,0,12,12,0,0,41,0,0,13,11,11,11,11,11,11,11,11,11,0,0,3,0,0,0,0,11,0,12,12,0,12,40,16];_lpksable_=[0,44,44,0,19,20,0,0,0,0,0,0,11,23,0,0,0,0,47,44,49,50,51,0,0,45,46,12,10,16,12,27,48,17,32,23,12,53,26,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,41,0,0,0,11,11,11,11,11,11,11,11,11,0,0,0,0,0,0,0,11];_lpready_=1;rv 0;
 }
 ~vb _ctx_ e {a:=_lpetable_;if ?_ctx_[0]==2{a=_lpktable_;}vf[_ctx_,e,a];?_ctx_[0]==2{vi[_ctx_[1],e];}rv 0;}
 ~vd _ctx_ a {t:=_lpstable_;?_ctx_[0]==2{t=_lpksable_;}vf[_ctx_,a,t];rv 0;}
@@ -150,12 +155,19 @@
         ei ?a==58{_list_:=t[1];_i_@i:=0;_len_@i:=ln[_list_];wl ?_i_<_len_{q:=_list_[_i_];if ?ln[q]>2{vb[_ctx_,q[0]];vb[_ctx_,q[1]];}ee{va[_ctx_,q[1]];}_i_=_i_ 1 +;}}
         ei ?a==59{?ln[t]>5{vb[_ctx_,t[5]];}}
         ei ?a==60{vd[_ctx_,t[1]];if ?t[3]!=nn{?t[2]!=nn{ve[_ctx_,t,2];}ve[_ctx_,t,5];vd[_ctx_,t[3]];}?t[4]!=nn{vd[_ctx_,t[4]];}}
-        ei ?a==61{_list_:=t[2];_i_@i:=0;_len_@i:=ln[_list_];wl ?_i_<_len_{q:=_list_[_i_];?q[0]==2{ve[_ctx_,q,1];}_i_=_i_ 1 +;}vb[_ctx_,t[4]];}
+        ei ?a==61{
+            ##! OPT117: initialize typed target sidecars at every nesting depth.
+            _list_:=t[2];_types_:=t[3];_i_@i:=0;_len_@i:=ln[_list_];
+            wl ?_i_<_len_{q:=_list_[_i_];if ?q[0]==2{
+                if ?_ctx_[0]==2{_ty_@i:=_types_[_i_];_lam_:=0;if ?ln[t[4]]==1{if ?[t[4][0][0]==91]/[t[4][0][0]==6]{_lam_=1;}}if ?ln[q]==2{_sl_@i:=q[1];aq[q,_n_ _sl_ +];aq[q,11];}}
+                ee{ve[_ctx_,q,1];}
+            }_i_=_i_ 1 +;}vb[_ctx_,t[4]];
+        }
         ei ?a==62{q:=t[7];ve[_ctx_,q,0];ve[_ctx_,q,1];}
         ei ?a==63{?_ctx_[0]==1{vb[_ctx_,t[1]];vh[_ctx_,t[2],1];vb[_ctx_,t[3]];}}
         ei ?a==64{?_ctx_[0]==1{vb[_ctx_,t[1]];}}
         ei ?a==65{?ln[t[1]]>0{vb[_ctx_,t[1]];}}
-        ei ?a==66{?ln[t]>4{?t[4]!=1{_i_@i:=0;_len_@i:=ln[t[1]];wl ?_i_<_len_{?t[2][_i_]==11{q:=t[1][_i_][1];?q[0]==2{LI.ap[q,_n_ q[1] +];}}_i_=_i_ 1 +;}}}}
+        ei ?a==66{if ?ln[t]>6{if ?t[6]==1{_map_:=t[1];_mi_:=0;wl ?_mi_<ln[_map_]{_ent_:=_map_[_mi_];vb[_ctx_,_ent_[0]];vb[_ctx_,_ent_[1]];_mi_=_mi_ 1 +;}}}?ln[t]>4{?t[4]!=1{_i_@i:=0;_len_@i:=ln[t[1]];wl ?_i_<_len_{?t[2][_i_]==11{q:=t[1][_i_][1];?q[0]==2{LI.ap[q,_n_ q[1] +];}}_i_=_i_ 1 +;}}}}
         ei ?a==67{?ln[t]==3{?t[2]==0{_side_@i:=0;q:=t[1];?q[0]==2{_side_=_n_ q[1] +;}LI.ap[t,_side_];}}}
         ei ?a==68{_base_:=t[1];_idx_:=t[2];_bs_@i:=0;_ks_@i:=0;
             if ?[_base_[0]==2]/[_base_[0]==64]{_bs_=_n_ _base_[1] +;}
@@ -163,17 +175,91 @@
             if ?ln[t]==3{LI.ap[t,0];}if ?ln[t]==4{aq[t,_bs_];aq[t,_ks_];}ei ?ln[t]==5{t[4]=_bs_;aq[t,_ks_];}}
         ei ?a==69{?ln[t]==5{?t[3]==13{_side_@i:=0;?ln[t[2]]==1{q:=t[2][0];if ?[q[0]==2]/[q[0]==64]{_side_=_n_ q[1] +;}}LI.ap[t,_side_];}}}
         ei ?a==70{?ln[t[1]]==1{q:=t[1][0];?q[0]==2{LI.ap[t,_n_ q[1] +];}}}
-        ei ?a==71{?ln[t]>5{_field5_@i:=t[5];?_field5_>0{q:=_n_ t[2] +;LI.ap[t,q];}}}
+        ei ?a==71{?ln[t]>5{?t[5]>0{q:=_n_ t[2] +;LI.ap[t,q];}}}
         ei ?a==72{q:=_n_ t[1] +;if ?ln[t]>2{t[2]=q;}ee{aq[t,q];}}
-        ei ?a==73{?ln[t]>3{_modefield_@i:=t[3];?_modefield_>0{_slotfield_@i:=t[1];q:=_n_ _slotfield_ +;LI.ap[t,q];}}}
+        ei ?a==73{?ln[t]>3{?t[3]>0{q:=_n_ t[1] +;LI.ap[t,q];}}}
         ei ?a==74{?ln[t]==3{?ln[t[2]]==1{q:=t[2][0];?q[0]==2{LI.ap[q,_n_ q[1] +];LI.ap[t,12];LI.ap[t,11];}}}}
         ei ?a==75{_side_@i:=0;?ln[t[3]]==1{q:=t[3][0];if ?[q[0]==2]/[q[0]==64]{_side_=_n_ q[1] +;}}LI.ap[t,_side_];}
         ei ?a==76{?ln[t]>5{?t[4]==11{?t[5]==11{q:=t[3];?q[0]==2{LI.ap[q,_n_ q[1] +];}}}}}
         ei ?a==77{vd[_ctx_,t[1]];?t[3]!=nn{vd[_ctx_,t[3]];}?t[4]!=nn{vd[_ctx_,t[4]];}}
+        ei ?a==78{aq[t,_n_ t[1] +];}
         i=i 1 +;
     }rv 0;
 }
 ~ve _ctx_ t i@i {
     m:=_ctx_[1];if ?_ctx_[0]==0{bc[m,t[i]];rv 0;}
     v@i:=0;v=gm[m,t[i]];t[i]=v;rv 0;
+}
+
+##! Review-only pure scalar single-use inlining. One typed integer argument,
+##! one return, no globals/calls/side effects, same checked arithmetic and
+##! argument evaluated exactly once. A single typed local may be substituted
+##! into the return. The ordinary reachability pass removes unused bodies.
+~it e d {
+    n@i:=ln[e];?n<1{rv 0;}?n>15{rv 0;}i@i:=0;p@i:=0;c@i:=0;
+    wl ?i<n{
+        t:=e[i];o@i:=t[0];if ?o==1{?ln[t]!=2{rv 0;}p=p1+;}
+        ei ?[o==2]/[o==64]{?ln[t]!=2{rv 0;}?t[1]!=d{rv 0;}c=c1+;p=p1+;}
+        ei ?[o==3]/[o==4]/[o==5]/[o==14]/[o==15]{?ln[t]!=3{rv 0;}?t[1]!=1{rv 0;}?t[2]!=1{rv 0;}?p<2{rv 0;}p=p1-;}
+        ee{rv 0;}i=i1+;
+    }
+    ?p!=1{rv 0;}?c!=1{rv 0;}rv 1;
+}
+##! Copy RPN token vectors; substitution keeps the original function IR
+##! intact so non-inlined call sites still receive the exact function.
+~iz t {if ?t[0]==99{rv [t[0],t[1],t[2],t[3],t[4]];}if ?ln[t]==2{rv [t[0],t[1]];}rv [t[0],t[1],t[2]];}
+~iu e d a {
+    b:=[];i@i:=0;n@i:=ln[e];z@i:=ln[a];
+    wl ?i<n{
+        t:=e[i];o@i:=t[0];
+        if ?[o==2]/[o==64]{if ?t[1]==d{j@i:=0;wl ?j<z{LI.ap[b,iz[a[j]]];j=j1+;}}}
+        ee{LI.ap[b,iz[t]];}
+        i=i1+;
+    }rv b;
+}
+~iv f {
+    ?ln[f[1]]!=1{rv [];}?f[3]!=1{rv [];}d:=f[1][0];b:=f[2];n@i:=ln[b];_guard_@i:=0;
+    ##! A single full-width signed parameter guard may be removed only at an
+    ##! independently proven integer call site. Dynamic sidecars never qualify.
+    if ?n>1{t:=b[0];if ?t[0]==36{if ?ln[t[1]]==1{u:=t[1][0];if ?u[0]==99{if ?ln[u]==5{a:=u[2];if ?[a[0]==1]+[a[1]==64]+[a[2]==0]+[u[4]==1]{if ?ln[u[1]]==1{z:=u[1][0];if ?[z[0]==64]+[z[1]==d]{b=b[1:n];n=ln[b];_guard_=1;}}}}}}}}
+    ?n<1{rv [];}?n>2{rv [];}
+    _ret_:=b[n1-];?_ret_[0]!=12{rv [];}?ln[_ret_[1]]!=1{rv [];}?_ret_[2]!=1{rv [];}
+    r:=_ret_[1][0];
+    if ?n==1{?it[r,d]==0{rv [];}?ln[r]<3{rv [];}rv [d,r,_guard_];}
+    t:=b[0];q:=nn;e:=nn;
+    if ?t[0]==34{?t[1]!=1{rv [];}?ln[t[2]]!=1{rv [];}?t[3][0]!=1{rv [];}?t[5]!=1{rv [];}?t[2][0][0]!=2{rv [];}q=t[2][0][1];e=t[4];}
+    ei ?t[0]==1{?t[3]!=1{rv [];}q=t[1];e=t[2];}
+    ee{rv [];}?it[e,d]==0{rv [];}?it[r,q]==0{rv [];}
+    v:=iu[r,q,e];?ln[v]>15{rv [];}?ln[v]<3{rv [];}rv [d,v,_guard_];
+}
+~iw t m {
+    ?t[0]!=6{rv [];}?ln[t[2]]!=1{rv [];}?ln[t[3]]!=1{rv [];}?ln[t[3][0]]!=1{rv [];}?t[3][0][0]!=1{rv [];}
+    ?in[t[1],m]==@b0{rv [];}a:=t[2][0];?ln[a]!=1{rv [];}q:=a[0];o@i:=q[0];
+    if ?[o!=1]+[o!=2]+[o!=64]{rv [];}?ln[q]!=2{rv [];}
+    f:=gm[m,t[1]];if ?ln[f]>2{if ?f[2]==1{if ?o==64{q=[99,[[64,q[1]]],[1,64,0,0],11,1];rv iu[f[1],f[0],[q]];}}}if ?o==64{q=[2,q[1]];}
+    rv iu[f[1],f[0],[q]];
+}
+~ix e m {
+    ?ln[e]!=1{rv 0;}t:=e[0];?t[0]!=6{rv 0;}
+    a:=iw[t,m];n@i:=ln[a];?n==0{rv 0;}
+    LI.pp[e];i@i:=0;wl ?i<n{LI.ap[e,a[i]];i=i1+;}rv 0;
+}
+~iy a m {
+    i@i:=0;n@i:=ln[a];wl ?i<n{
+        t:=a[i];o@i:=t[0];
+        if ?[o==1]/[o==2]/[o==19]{ix[t[2],m];}
+        ei ?o==34{ix[t[4],m];}
+        ei ?o==12{j@i:=0;wl ?j<ln[t[1]]{ix[t[1][j],m];j=j1+;}}
+        ei ?o==30{ix[t[1],m];}
+        ei ?o==4{iy[t[2],m];iy[t[3],m];}ei ?o==5{iy[t[2],m];}
+        ei ?o==20{ix[t[2],m];iy[t[3],m];}
+        ei ?o==21{ix[t[1],m];iy[t[2],m];}
+        ei ?o==22{ix[t[2],m];ix[t[3],m];iy[t[4],m];}
+        ei ?o==32{iy[t[1],m];?t[3]!=nn{iy[t[3],m];}?t[4]!=nn{iy[t[4],m];}}
+        i=i1+;
+    }rv 0;
+}
+~ja p {
+    g:=p[0];m:=[:];i@i:=0;n@i:=ln[g];wl ?i<n{f:=g[i];q:=iv[f];?ln[q]>0{sm[m,f[0],q];}i=i1+;}
+    ?ln[m]==0{rv 0;}iy[p[1],m];i=0;wl ?i<n{iy[g[i][2],m];i=i1+;}rv 0;
 }

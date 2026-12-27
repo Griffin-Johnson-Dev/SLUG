@@ -1,2 +1,0 @@
->'relax.slg':RX
-a:=[1];s:=[3];x:=RX.mp[a,s,6];co[x];

@@ -1,0 +1,125 @@
+{
+  "Console output": {
+    "prefix": [
+      "co",
+      "print"
+    ],
+    "body": [
+      "co[${1:42}];"
+    ],
+    "description": "Output a value; compact co42 is also valid."
+  },
+  "Console input": {
+    "prefix": [
+      "ci",
+      "input"
+    ],
+    "body": [
+      "${1:a}:=ci['${2:Prompt: }'];"
+    ],
+    "description": "Read console input."
+  },
+  "Local binding": {
+    "prefix": [
+      "let",
+      "decl"
+    ],
+    "body": [
+      "${1:a}:=${2:42};"
+    ],
+    "description": "Declare a single-letter binding."
+  },
+  "Explicit unary negative": {
+    "prefix": "neg",
+    "body": [
+      "${1:12}\\$-"
+    ],
+    "description": "Negate an integer explicitly."
+  },
+  "Postfix calculation": {
+    "prefix": "calc",
+    "body": [
+      "co[${1:20}\\$${2:22}${3|+,-,*,/,//,%|}];"
+    ],
+    "description": "Use the integer delimiter for adjacent operands."
+  },
+  "Function": {
+    "prefix": [
+      "fn",
+      "function"
+    ],
+    "body": [
+      "~${1:ab} ${2:a}{",
+      "\trv ${3:a};",
+      "}"
+    ],
+    "description": "Two-letter function declaration."
+  },
+  "If condition": {
+    "prefix": "if",
+    "body": [
+      "if ?${1:a==1}{",
+      "\t$0",
+      "}"
+    ],
+    "description": "Conditional block."
+  },
+  "While loop": {
+    "prefix": [
+      "wl",
+      "while"
+    ],
+    "body": [
+      "${1:i}:=0;",
+      "wl ?${1}<${2:10}{",
+      "\t$0",
+      "\t${1}=${1}1+;",
+      "}"
+    ],
+    "description": "Explicit count-controlled loop."
+  },
+  "For each": {
+    "prefix": [
+      "fl",
+      "foreach"
+    ],
+    "body": [
+      "fl ${1:i} ${2:[1,2,3]}{",
+      "\tco[$1];",
+      "}"
+    ],
+    "description": "Iterate through a list."
+  },
+  "Try/catch": {
+    "prefix": [
+      "tr",
+      "try"
+    ],
+    "body": [
+      "tr{",
+      "\t$1",
+      "}ca ${2:e}{",
+      "\tco[$2];",
+      "}"
+    ],
+    "description": "Catch structured errors."
+  },
+  "Import module": {
+    "prefix": [
+      "import",
+      "module"
+    ],
+    "body": [
+      ">'${1:module.slg}':${2:MM}"
+    ],
+    "description": "Import under a module alias."
+  },
+  "Empty map": {
+    "prefix": "map",
+    "body": [
+      "${1:m}:=[:];",
+      "mu[$1,'${2:key}',${3:42}];"
+    ],
+    "description": "Initialize and populate a map."
+  }
+}

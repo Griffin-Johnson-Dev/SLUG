@@ -1,9 +1,0 @@
-##! SLUG V2 N5/U1 source-level UEFI x64 compiler.
->'n2_parser.slg':PA
->'n2_codegen_x86_64.slg':CG
->'pe64.slg':PE
->'@std/fs':FS
->'@std/sys':SY
-
-a:=SY.av[];?ln[a]!=2{er'usage: n5_uefi_compile <input.slg> <output.efi>';}
-s:=FS.ft[a[0]];r:=PA.pa[s];c:=CG.cu[r];e:=PE.ue[c];FS.fw[a[1],e];co[ln[e]];

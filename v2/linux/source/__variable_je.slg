@@ -1,2 +1,0 @@
->'n2_parser.slg':PA
-e:=[[1,42]];co[ln[e]];PA.je[e,[]];co['OK'];

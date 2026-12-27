@@ -1,0 +1,87 @@
+[
+  {
+    "path": "bootstrap_null.slg",
+    "bytes": 101,
+    "sha256": "612838c23974921a176a1ea971aaafeaf85b1a405fa87e518a9b3352a6b3ec98"
+  },
+  {
+    "path": "bytebuf.slg",
+    "bytes": 1534,
+    "sha256": "eef7e72290643ccd586ec9c50a1b37530102f70552aa3d214c8ccf2b01ad5cbf"
+  },
+  {
+    "path": "class_lower.slg",
+    "bytes": 35394,
+    "sha256": "402728d3c2b0596494273ced1d64dbd4d9733463c510402c9f879903913e69c5"
+  },
+  {
+    "path": "ir.slg",
+    "bytes": 10125,
+    "sha256": "56c9cd822d9d0d2e1a8daabcd454b112fcca6b372ed0706e7c9cd1e64f438490"
+  },
+  {
+    "path": "lambda_capture.slg",
+    "bytes": 4607,
+    "sha256": "ffd8ab0514a92c1ef57ee6299fa175c69b875b1dfbf1a5d486062c1f0e723970"
+  },
+  {
+    "path": "lambda_lift.slg",
+    "bytes": 14621,
+    "sha256": "7396eb25fcfec1f5e0bdab1b44a88524cf658906b9a5ae710b3ef1d276f2153e"
+  },
+  {
+    "path": "local_pack.slg",
+    "bytes": 14614,
+    "sha256": "d7e515029a7e3363cd9d18cfe753a6ddef2e9f63c533372fa69778e9dd373da1"
+  },
+  {
+    "path": "module_link.slg",
+    "bytes": 47492,
+    "sha256": "1b9c7eee34c2a8fcfef6fcb151fa5f2dbcfa0d8b3dc704af62fe6870b09f3ecb"
+  },
+  {
+    "path": "n2_codegen_windows_x86_64.slg",
+    "bytes": 41153,
+    "sha256": "1f84513efd0b1d00cba392d99305a987a26ce26d34cde02ed7a752518bd5890e"
+  },
+  {
+    "path": "n2_codegen_x86_64.slg",
+    "bytes": 153898,
+    "sha256": "dcd1fc1bfd21c98b7d3b841ac38b5b888d4f2769de746e24d95354ef8576fa07"
+  },
+  {
+    "path": "n2_parser.slg",
+    "bytes": 141156,
+    "sha256": "b0a3966ed3cfc6a4c80136f7d9ad722d70e5198569fcbbc8ac0e5142f4f66fcd"
+  },
+  {
+    "path": "n2_windows_module_compile.slg",
+    "bytes": 652,
+    "sha256": "914cb5de17bdc6f2179d7dd4254f827c0d8193121b94157622ef90eb4b358b6f"
+  },
+  {
+    "path": "pe64_windows.slg",
+    "bytes": 17118,
+    "sha256": "d4def40ee79c963529bfe552fa4ea38f738502f1c20c3d556052fc570874b64a"
+  },
+  {
+    "path": "relax_win.slg",
+    "bytes": 4146,
+    "sha256": "9f8d2d04fd54b8be67c3320609a3dcf0dc44c457845bbeb4a00cf397b27ac17c"
+  },
+  {
+    "path": "scope_resolve.slg",
+    "bytes": 88507,
+    "sha256": "d72952752ffa25d0d57421439090dcf9e12dab9b8e046e1d59ad984054637cd2"
+  },
+  {
+    "path": "windows_x86_64.slg",
+    "bytes": 2157,
+    "sha256": "628043956041c5f0c611ae181cf394a12bc8bf60c74a4b315cb7665334b9814a"
+  },
+  {
+    "path": "x86_64.slg",
+    "bytes": 196859,
+    "sha256": "1865bf74549779aa35f88b20f91bdbe61ce24e0d4f854ac374e7d023b4efc052"
+  }
+]

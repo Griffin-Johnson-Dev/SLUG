@@ -1,14 +1,24 @@
->'bootstrap_null.slg':BN
 ##! SLUG V2 N2A compact frontend.
 ##! This is deliberately deterministic and bounded: no candidate forest is retained.
 ##! N2A accepts a strict V1-compatible systems subset and requires semicolons after
 ##! simple statements. Structured blocks retain normal V1 spellings.
 >'ir.slg':IR
+>'module_link.slg':ML
++:_DMP_:='';
++:_DMN_:=0;
+##! Preserve the actual parser input and cursor on explicit user IR nodes.
+##! Resolver removes this diagnostic-only metadata before backend code generation.
+~jq s@s i@i a {if ?ln[_DMP_]>0{?se[s,_DMP_]{LI.ap[a,['SLUGSRC',0,i]];}}rv a;}
+~jt @s i@i m@s {er jd[_DMP_,i,m];rv m;}
+~jp s@s i@i v {a:=IR.aa[2,v];rv jq[s,i,a];}
+~jr {_DMP_='';ML.ds[];rv 0;}
+
 >'@std/list':LI
 
 ##! C37 cross-bootstrap shim: V1 lowers this as ordinary text indexing.
 ##! Bundle bridges preserve tb[...] call sites so native V2 lowers them as opcode 21/37.
 +:_ascii_:=0;
+~zu k@i {_ascii_=k;rv 0;}
 ~tb s@s i@i {?_ascii_==1{rv bc[s,i];}x:=s[i:i 1 +];rv bc[x,0];}
 ##! C39 cross-bootstrap text append shim. V1 uses overloaded text +; native bundles
 ##! rewrite only this helper body to the explicit sx[text,text] intrinsic.
@@ -27,6 +37,9 @@
 }
 
 ~vr c {
+    ##! tb and bc produce ordinary integer byte values. Preserve the older
+    ##! generic comparison path for noninteger callers.
+    if ?ty[c]=='i'{if ?c>=97{?c<=122{rv c96-;}}rv 0;}
     a:='abcdefghijklmnopqrstuvwxyz';i@i:=0;n@i:=ln[a];
     wl ?i<n { ?tb[a,i]==c{rv i 1 +;}i=i 1 +; }
     rv 0;
@@ -65,7 +78,7 @@
                         }
                         i=i 1 +;
                     }
-                    ?d!=0{er'C59 unterminated block comment';}
+                    ?d!=0{er jd[s,i,'SLUG P231: Unterminated block comment.'];}
                 }
                 ee {rv i;}
             }
@@ -82,8 +95,8 @@
         ?dg[tb[s,i]]==0{bl;}
         q:=s[i:i 1 +];t=ta[t,q];i=i 1 +;
     }
-    ?ln[t]==0{er'N2 expected decimal integer';}
-    v:=@i|t|;?i<n{?tb[s,i]=='$'{i=i 1 +;}}rv [v,i];
+    ?ln[t]==0{er jd[s,i,'SLUG P329: Expected decimal integer.'];}
+    v:=@i|t|;j:=sw[s,i];?j<n{?tb[s,j]=='$'{_mark_:=0;if ?j 1 +<n{_mc_:=tb[s,j 1 +];if ?[_mc_>=65]+[_mc_<=90]{_mf_:=fn[s,j];if ?_mf_!=nn{_mark_=1;}}}?_mark_==0{i=j 1 +;}}}rv [v,i];
 }
 
 ##! C60-F audited source f64 literal: .5, 5., 5.25. A decimal point is mandatory;
@@ -100,7 +113,7 @@
 
 ~qs s@s i@i {
     n@i:=ln[s];o:='';q:='';_interp_:=0;
-    ?i>=n{er'N2 expected string';}?tb[s,i]!='\''{er'N2 expected single-quoted string';}
+    ?i>=n{er jd[s,i,'SLUG P331: Expected string.'];}?tb[s,i]!='\''{er jd[s,i,'SLUG P330: Expected single-quoted string.'];}
     i=i 1 +;
     wl ?i<n {
         c:=tb[s,i];
@@ -119,17 +132,17 @@
                 }
                 q=s[i:i 1 +];o=ta[o,q];i=i 1 +;}
         ee {
-            i=i 1 +;?i>=n{er'N2 unterminated escape';}c=tb[s,i];
+            i=i 1 +;?i>=n{er jd[s,i,'SLUG P338: Unterminated escape.'];}c=tb[s,i];
             if ?c=='n'{q='
 ';}
             ei ?c=='r'{q='\r';}
             ei ?c=='t'{q='\t';}
             ei ?c=='0'{q='\0';}
-            ee {?c!='\\'{?c!='\''{?c!='"'{?c!='{'{?c!='}'{er'N2 unknown string escape';}}}}}q=s[i:i 1 +];}
+            ee {?c!='\\'{?c!='\''{?c!='"'{?c!='{'{?c!='}'{er jd[s,i,'SLUG P337: Unknown string escape.'];}}}}}q=s[i:i 1 +];}
             o=ta[o,q];i=i 1 +;
         }
     }
-    er'N2 unterminated string';
+    er jd[s,i,'SLUG P339: Unterminated string.'];
 }
 
 ##! Candidate: numeric / variable / fractional RPN interpolation prefix.
@@ -150,12 +163,12 @@
    rv [a,i 1 +];
   }
   if ?c=='\\'{
-   i=i 1 +;?i>=n{er'N2 unterminated escape';}c=tb[s,i];
+   i=i 1 +;?i>=n{er jd[s,i,'SLUG P338: Unterminated escape.'];}c=tb[s,i];
    if ?c=='n'{o=ta[o,'\n'];}
    ei ?c=='r'{o=ta[o,'\r'];}
    ei ?c=='t'{o=ta[o,'\t'];}
    ei ?c=='0'{o=ta[o,'\0'];}
-   ee{?c!='\\'{?c!='\''{?c!='"'{?c!='{'{?c!='}'{er'N2 unknown string escape';}}}}}o=ta[o,s[i:i 1 +]];}
+   ee{?c!='\\'{?c!='\''{?c!='"'{?c!='{'{?c!='}'{er jd[s,i,'SLUG P337: Unknown string escape.'];}}}}}o=ta[o,s[i:i 1 +]];}
    i=i 1 +;cl;
   }
   if ?c=='{'{
@@ -172,7 +185,7 @@
      j=j 1 +;
     }
     if ?_ok_==1{if ?j<n{if ?tb[s,j]=='}'{
-     _expr_:=s[i 1 +:j];_start_:=sw[_expr_,0];_trydn_:=dn[_expr_,_start_];_rpn_:=BN.nv[];
+     _expr_:=s[i 1 +:j];_start_:=sw[_expr_,0];_trydn_:=dn[_expr_,_start_];_rpn_:=nn;
      if ?_trydn_!=nn{if ?sw[_expr_,_trydn_[1]]==ln[_expr_]{_rpn_=_trydn_;}ee{_rpn_=pe[ta[_expr_,'|'],0];}}
      ee{_rpn_=pe[ta[_expr_,'|'],0];}
      if ?_has_==0{LI.ap[a,IR.aa[20,o]];_has_=1;}
@@ -184,7 +197,7 @@
   }
   o=ta[o,s[i:i 1 +]];i=i 1 +;
  }
- er'N2 unterminated string';
+ er jd[s,i,'SLUG P339: Unterminated string.'];
 }
 
 ##! C58 public signed decimal text literal -> int64 conversion used by @i'...'.
@@ -220,19 +233,19 @@
 }
 
 ~vo s@s i@i {
-    i=sw[s,i];n@i:=ln[s];?i>=n{er'N2 expected variable';}
+    i=sw[s,i];n@i:=ln[s];?i>=n{er jd[s,i,'SLUG P332: Expected variable.'];}
     c:=tb[s,i];v:=vr[c];?v>0{rv [c,i 1 +];}
-    ?c!='_'{er'C7 expected local identifier';}
-    j:=i 1 +;?j>=n{er'C7 incomplete extended identifier';}b:=j;
+    ?c!='_'{er jd[s,i,'SLUG P272: Expected local identifier.'];}
+    j:=i 1 +;?j>=n{er jd[s,i,'SLUG P274: Incomplete extended identifier.'];}b:=j;
     wl ?j<n {
         if ?tb[s,j]=='_' {
-            ?j==b{er'C7 empty extended identifier';}
+            ?j==b{er jd[s,i,'SLUG P271: Empty extended identifier.'];}
             rv [s[i:j 1 +],j 1 +];
         }
-        ?an[tb[s,j]]==0{er'C7 extended identifier body must be ASCII alphanumeric';}
+        ?an[tb[s,j]]==0{er jd[s,i,'SLUG P273: Extended identifier body must be ASCII alphanumeric.'];}
         j=j 1 +;
     }
-    er'C7 unterminated extended identifier';
+    er jd[s,i,'SLUG P275: Unterminated extended identifier.'];
 }
 
 ##! N3 systems expressions. These are development-surface intrinsics, not frozen V2 syntax.
@@ -240,14 +253,14 @@
 ~mr s@s i@i {
     n@i:=ln[s];?i 2 +>=n{rv nn;}?tb[s,i]!='r'{rv nn;}w:=wd[tb[s,i 1 +]];?w==0{rv nn;}
     j:=sw[s,i 2 +];?j>=n{rv nn;}?tb[s,j]!='['{rv nn;}j=sw[s,j 1 +];a:=od[s,j];j=sw[s,a[1]];
-    vz[s,j,n,93,'N3 memory read missing close bracket'];
+    vz[s,j,n,93,'SLUG P341: Memory read missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];
     rv [IR.ab[7,w,a[0]],j 1 +];
 }
 
 ##! la[a] obtains the raw address of a local qword slot.
 ~al s@s i@i {
     n@i:=ln[s];j@i:=0;j=vy[s,i,n,108,97];?j>=n{rv nn;}j=sw[s,j 1 +];q:=vo[s,j];j=sw[s,q[1]];
-    vz[s,j,n,93,'N3 local address missing close bracket'];
+    vz[s,j,n,93,'SLUG P340: Local address missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];
     rv [IR.aa[8,q[0]],j 1 +];
 }
 
@@ -255,28 +268,28 @@
 ~wc s@s i@i {
     n@i:=ln[s];?i 2 +>=n{rv nn;}k:=tb[s,i];?k!='u'{?k!='i'{rv nn;}}w:=wd[tb[s,i 1 +]];?w==0{rv nn;}
     j:=sw[s,i 2 +];?j>=n{rv nn;}?tb[s,j]!='['{rv nn;}j=sw[s,j 1 +];a:=od[s,j];j=sw[s,a[1]];
-    vz[s,j,n,93,'N3 width cast missing close bracket'];
+    vz[s,j,n,93,'SLUG P345: Width cast missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];
     ?k=='u'{rv [IR.ab[9,w,a[0]],j 1 +];}rv [IR.ab[10,w,a[0]],j 1 +];
 }
 
 ##! N5 ws['text'] embeds ASCII widened to NUL-terminated UTF-16LE for firmware calls.
 ~wa s@s i@i {
     n@i:=ln[s];j@i:=0;j=vy[s,i,n,119,115];?j>=n{rv nn;}j=sw[s,j 1 +];q:=qs[s,j];j=sw[s,q[1]];
-    vz[s,j,n,93,'N5 wide static text missing close bracket'];
+    vz[s,j,n,93,'SLUG P348: Wide static text missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];
     rv [IR.aa[12,q[0]],j 1 +];
 }
 
 ##! N5 target entry arguments e0[] and e1[]. UEFI maps them to ImageHandle/SystemTable.
 ~en s@s i@i {
     n@i:=ln[s];?i 3 +>=n{rv nn;}?tb[s,i]!='e'{rv nn;}k:=tb[s,i 1 +];?k!='0'{?k!='1'{rv nn;}}
-    j:=sw[s,i 2 +];?j>=n{rv nn;}?tb[s,j]!='['{rv nn;}j=sw[s,j 1 +];vz[s,j,n,93,'N5 entry arg missing close bracket'];
+    j:=sw[s,i 2 +];?j>=n{rv nn;}?tb[s,j]!='['{rv nn;}j=sw[s,j 1 +];vz[s,j,n,93,'SLUG P347: Entry arg missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];
     ?k=='0'{rv [IR.aa[13,0],j 1 +];}rv [IR.aa[13,1],j 1 +];
 }
 
 ##! R1 bounded native arena allocation: hp[size]. Size is a simple integer/local operand.
 ~hp s@s i@i {
     n@i:=ln[s];j@i:=0;j=vy[s,i,n,104,112];?j>=n{rv nn;}j=sw[s,j 1 +];a:=od[s,j];j=sw[s,a[1]];
-    vz[s,j,n,93,'R1 heap allocation missing close bracket'];
+    vz[s,j,n,93,'SLUG P355: Heap allocation missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];
     rv [IR.aa[16,a[0]],j 1 +];
 }
 
@@ -300,14 +313,14 @@
 ~mj s@s i@i {
     q:=ab[s,i];?q!=nn{rv q;}
     n@i:=ln[s];?i>=n{rv nn;}?tb[s,i]!='['{rv nn;}j:=sw[s,i 1 +];?j>=n{rv nn;}
-    if ?tb[s,j]==':'{j=sw[s,j 1 +];vz[s,j,n,93,'C63 empty map missing close bracket'];rv [IR.aa[25,[]],j 1 +];}
+    if ?tb[s,j]==':'{j=sw[s,j 1 +];vz[s,j,n,93,'SLUG P253: Empty map missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];rv [IR.aa[25,[]],j 1 +];}
     ?tb[s,j]==']'{rv nn;}a:=[];
     wl ?1 {
         k:=aa[s,j];j=sw[s,k[1]];?j>=n{rv nn;}?tb[s,j]!=':'{rv nn;}
         j=sw[s,j 1 +];v:=ae[s,j];x:=k[0];y:=v[0];LI.ap[a,[x,y,1]];
-        j=sw[s,v[1]];?j>=n{er'C63 map literal missing close bracket';}
+        j=sw[s,v[1]];?j>=n{er jd[s,i,'SLUG P264: Map literal missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];}
         ?tb[s,j]==']'{rv [IR.aa[25,a],j 1 +];}
-        ?tb[s,j]!=','{er'C63 map literal expected comma or close bracket';}j=sw[s,j 1 +];?j>=n{er'C63 map literal missing next key';}
+        ?tb[s,j]!=','{er jd[s,i,'SLUG P263: Map literal expected comma or close bracket.'];}j=sw[s,j 1 +];?j>=n{er jd[s,i,'SLUG P265: Map literal missing next key.'];}
     }
 }
 ##! PRIVATE source-level postfix indexing for direct map/list literals.
@@ -319,8 +332,8 @@
         _at_=sw[s,_at_];
         if ?_at_<n{if ?tb[s,_at_]=='['{
             _part_:=ae[s,_at_ 1 +];_close_:=sw[s,_part_[1]];
-            ?_close_>=n{er'C63 literal-index missing close bracket';}
-            ?tb[s,_close_]!=']'{er'C63 literal-index missing close bracket';}
+            ?_close_>=n{er'SLUG P262: Literal-index missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].';}
+            ?tb[s,_close_]!=']'{er'SLUG P262: Literal-index missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].';}
             _pidx_:=_part_[0];_pstr_:=0;
             if ?ln[_pidx_]==1{_pone_:=_pidx_[0];? _pone_[0]==20{_pstr_=1;}}
             if ?_pstr_==1{t=IR.ab[38,[t],_pidx_];}ee{t=IR.ab[28,[t],_pidx_];}
@@ -334,14 +347,14 @@
 ##! R7 V1-style string-key map lookup m['key'].
 ~mx s@s i@i {
     n@i:=ln[s];?i>=n{rv nn;}?vi[tb[s,i]]==0{rv nn;}q:=vo[s,i];j:=sw[s,q[1]];?j>=n{rv nn;}?tb[s,j]!='['{rv nn;}
-    j=sw[s,j 1 +];?j>=n{rv nn;}?tb[s,j]!='\''{rv nn;}k:=qs[s,j];j=sw[s,k[1]];vz[s,j,n,93,'R7 map lookup missing close bracket'];
+    j=sw[s,j 1 +];?j>=n{rv nn;}?tb[s,j]!='\''{rv nn;}k:=qs[s,j];j=sw[s,k[1]];vz[s,j,n,93,'SLUG P363: Map lookup missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];
     ##! C63 V43: the initial string-keyed map access may be followed by
     ##! additional list/map indices; consume the complete chain as one RPN atom.
-    t:=IR.ab[26,IR.aa[2,q[0]],k[0]];j=j 1 +;h:=1;
+    t:=IR.ab[26,jp[s,i,q[0]],k[0]];j=j 1 +;h:=1;
     wl ?h>0 {
         j=sw[s,j];if ?j<n{if ?tb[s,j]=='[' {
             z:=ae[s,j 1 +];k=sw[s,z[1]];
-            vz[s,k,n,93,'C63 chained map index missing close bracket'];
+            vz[s,k,n,93,'SLUG P252: Chained map index missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];
             if ?ln[z[0]]==1{_zi_:=z[0][0];if ?_zi_[0]==20{t=IR.ab[38,[t],z[0]];}ei ?_zi_[0]==2{if ?t[0]==28{t=IR.ab[38,[t],z[0]];}ee{t=IR.ab[28,[t],z[0]];}}ee{t=IR.ab[28,[t],z[0]];}}ee{t=IR.ab[28,[t],z[0]];}j=k 1 +;cl;
         }}h=0;
     }
@@ -357,9 +370,9 @@
         q:=ae[s,j];e:=q[0];LI.ap[x,e];
         if ?ln[e]==1 {t:=e[0];if ?t[0]==1{LI.ap[a,t];}ee{g=1;}}
         ee {g=1;}
-        j=sw[s,q[1]];?j>=n{er'C22 list literal missing close bracket';}
+        j=sw[s,q[1]];?j>=n{er jd[s,i,'SLUG P132: List literal missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];}
         if ?tb[s,j]==']'{if ?g==0{if ?ln[x]<=16{rv [IR.aa[17,a],j 1 +];}}rv [IR.aa[30,x],j 1 +];}
-        ?tb[s,j]!=','{er'C22 list literal expected comma or close bracket';}j=sw[s,j 1 +];
+        ?tb[s,j]!=','{er jd[s,i,'SLUG P131: List literal expected comma or close bracket.'];}j=sw[s,j 1 +];
     }
 }
 ##! PRIVATE frozen-container literal: V1 `@[...]` and `@[:]`.
@@ -368,7 +381,7 @@
     n@i:=ln[s];?i>=n{rv nn;}?tb[s,i]!='@'{rv nn;}
     j:=sw[s,i 1 +];?j>=n{rv nn;}?tb[s,j]!='['{rv nn;}
     q:=mj[s,j];?q==nn{q=lj[s,j];}
-    ?q==nn{er'Frozen container literal requires list/map';}
+    ?q==nn{er jd[s,i,'SLUG P288: Frozen container literal requires list/map.'];}
     t:=q[0];LI.ap[t,1];rv gj[s,t,q[1]];
 }
 ##! V1-compatible ln[list] surface for the compact list subset.
@@ -379,17 +392,17 @@
         if ?ln[_le_]==1{_lt_:=_le_[0];if ?_lt_[0]==1{rv [IR.aa[18,_lt_],_lj_];}ei ?_lt_[0]==2{rv [IR.aa[18,_lt_],_lj_];}}
         rv [IR.aa[31,_le_],_lj_];
     }
-    j=sw[s,j 1 +];q:=ae[s,j];e:=q[0];j=sw[s,q[1]];vz[s,j,n,93,'C26 ln missing close bracket'];
+    j=sw[s,j 1 +];q:=ae[s,j];e:=q[0];j=sw[s,q[1]];vz[s,j,n,93,'SLUG P136: Ln missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];
     if ?ln[e]==1 {t:=e[0];if ?t[0]==1{rv [IR.aa[18,t],j 1 +];}ei ?t[0]==2{rv [IR.aa[18,t],j 1 +];}}
     rv [IR.aa[31,e],j 1 +];
 }
 ##! V1-compatible simple local indexing a[i] in expression position.
 ~lx s@s i@i {
     n@i:=ln[s];?i>=n{rv nn;}?vi[tb[s,i]]==0{rv nn;}q:=vo[s,i];j:=sw[s,q[1]];?j>=n{rv nn;}?tb[s,j]!='['{rv nn;}
-    b:=j 1 +;j=sw[s,b];a:=od[s,j];k:=sw[s,a[1]];t:=BN.nv[];_ib_:=[];z:=BN.nv[];
-    if ?k<n {if ?tb[s,k]==']' {t=IR.ab[19,IR.aa[2,q[0]],a[0]];j=k 1 +;}}
-    ?t==nn{z=ae[s,b];j=sw[s,z[1]];vz[s,j,n,93,'C19 index expression missing close bracket'];u:=IR.aa[2,q[0]];_ib_=[u];t=IR.ab[28,_ib_,z[0]];j=j 1 +;}
-    h:=1;wl ?h>0 {j=sw[s,j];if ?j<n{if ?tb[s,j]=='[' {z=ae[s,j 1 +];k=sw[s,z[1]];vz[s,k,n,93,'C19 chained index missing close bracket'];_ib_=[t];t=IR.ab[28,_ib_,z[0]];j=k 1 +;cl;}}h=0;}
+    b:=j 1 +;j=sw[s,b];z:=ae[s,j];k:=sw[s,z[1]];t:=nn;_ib_:=[];vz[s,k,n,93,'SLUG P129: Index expression missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];
+    if ?ln[z[0]]==1{a:=z[0][0];if ?[a[0]==1]/[a[0]==2]{t=IR.ab[19,jp[s,i,q[0]],a];}}
+    if ?t==nn{u:=jp[s,i,q[0]];_ib_=[u];t=IR.ab[28,_ib_,z[0]];}j=k 1 +;
+    h:=1;wl ?h>0 {j=sw[s,j];if ?j<n{if ?tb[s,j]=='[' {z=ae[s,j 1 +];k=sw[s,z[1]];vz[s,k,n,93,'SLUG P128: Chained index missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];_ib_=[t];t=IR.ab[28,_ib_,z[0]];j=k 1 +;cl;}}h=0;}
     rv [t,j];
 }
 
@@ -401,12 +414,15 @@
         c:=tb[s,i];
         if ?c==']' {rv [o,i];}
         if ?m==0 {?c==':'{rv [o,i];}}
+        if ?ln[o]==0{_dn_:=dn[s,i];if ?_dn_!=nn{o=_dn_[0];i=sw[s,_dn_[1]];cl;}}
         ##! Signed decimal bound at the beginning of the RPN bound. An ordinary
         ##! subsequent minus sign remains the binary subtraction operator.
-        if ?ln[o]==0{if ?c=='-' {if ?i 1 +<n{if ?dg[tb[s,i 1 +]]==1{
-            _neg_:=nu[s,i 1 +];LI.ap[o,IR.ab[44,_neg_[0],1]];i=sw[s,_neg_[1]];cl;
+        if ?ln[o]==0{if ?c=='-' {_ni_:=sw[s,i 1 +];if ?_ni_<n{if ?dg[tb[s,_ni_]]==1{
+            _ndigits_:='';wl ?_ni_<n{?dg[tb[s,_ni_]]==0{bl;}_ndigits_=ta[_ndigits_,s[_ni_:_ni_ 1 +]];_ni_=sw[s,_ni_ 1 +];}
+            if ?_ni_<n{?tb[s,_ni_]=='$'{?_ni_ 1 +<n{_npv_:=fn[s,_ni_];?_npv_==nn{_ni_=_ni_ 1 +;}}}}
+            LI.ap[o,uk[_ndigits_]];i=sw[s,_ni_];cl;
         }}}}
-        _np_@i:=0;_np_=vj[s,i,o,0];?_np_>=0{i=_np_;cl;}q:=BN.nv[];
+        _np_@i:=0;_np_=vj[s,i,o,0];?_np_>=0{i=_np_;cl;}q:=nn;
         _np_=vk[s,i,o];?_np_>=0{i=_np_;cl;}
         q=yp[s,i];?q!=nn{LI.ap[o,q[0]];i=sw[s,q[1]];cl;}
         _np_=vq[s,i,o];?_np_>=0{i=_np_;cl;}
@@ -414,34 +430,34 @@
         q=yp[s,i];?q!=nn{LI.ap[o,q[0]];i=sw[s,q[1]];cl;}
         q=nz[s,i];?q!=nn{LI.ap[o,q[0]];i=sw[s,q[1]];cl;}
         q=fp[s,i];if ?q!=nn{LI.ap[o,q[0]];i=q[1];}
-        ei ?dg[c]==1 {q=nu[s,i];LI.ap[o,IR.aa[1,q[0]]];i=q[1];}
-        ei ?vi[c]>0 {q:=vo[s,i];LI.ap[o,IR.aa[2,q[0]]];i=q[1];}
+        ei ?dg[c]==1 {q=uq[s,i];LI.ap[o,q[0]];i=q[1];}
+        ei ?vi[c]>0 {q:=vo[s,i];LI.ap[o,jp[s,i,q[0]]];i=q[1];}
         ei ?vv[c,o]==1{i=i 1 +;}
-        ei ?c=='/' {?i 1 +>=n{er'C18 true division slice bound is incomplete';}?tb[s,i 1 +]!='/'{er'C18 true division slice bound is incomplete';}LI.ap[o,IR.ah[14]];i=i 2 +;}
-        ee {er'C18 unsupported slice-bound token';}
+        ei ?c=='/' {_slash_:=sw[s,i1+];?_slash_>=n{er jd[s,i,'SLUG P126: True division slice bound is incomplete.'];}?tb[s,_slash_]!='/'{er jd[s,i,'SLUG P126: True division slice bound is incomplete.'];}LI.ap[o,IR.ah[14]];i=_slash_1+;}
+        ee {er jd[s,i,'SLUG P127: Unsupported slice-bound token.'];}
         i=sw[s,i];
     }
-    er'C18 slice missing close bracket';
+    er jd[s,i,'SLUG P123: Slice missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];
 }
 
 ##! C18 V1-compatible local string slice a[start:stop]. This milestone is byte-oriented
 ##! UTF-8 and supports explicit nonnegative start/stop expressions.
 ~zs s@s i@i {
     n@i:=ln[s];?i>=n{rv nn;}?vi[tb[s,i]]==0{rv nn;}q:=vo[s,i];j:=sw[s,q[1]];?j>=n{rv nn;}?tb[s,j]!='['{rv nn;}
-    j=sw[s,j 1 +];a:=ze[s,j,0];j=sw[s,a[1]];?j>=n{er'C18 slice missing delimiter';}
+    if ?zc[s,j]==0{rv nn;}j=sw[s,j 1 +];a:=ze[s,j,0];j=sw[s,a[1]];?j>=n{er jd[s,i,'SLUG P124: Slice missing delimiter.'];}
     ?tb[s,j]!=':'{rv nn;}j=sw[s,j 1 +];b:=ze[s,j,0];j=sw[s,b[1]];
-    ?j>=n{er'C18 slice missing close bracket';}
+    ?j>=n{er jd[s,i,'SLUG P123: Slice missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];}
     _start_:=a[0];_stop_:=b[0];_flags_:=0;
     ?ln[_start_]==0{_flags_=_flags_ 1 +;_start_=[IR.aa[1,0]];}
-    ?ln[_stop_]==0{_flags_=_flags_ 2 +;_stop_=[IR.aa[31,[IR.aa[2,q[0]]]]];}
+    ?ln[_stop_]==0{_flags_=_flags_ 2 +;_stop_=[IR.aa[31,[jp[s,i,q[0]]]]];}
     if ?tb[s,j]==':'{
         j=sw[s,j 1 +];_step_:=ze[s,j,1];j=sw[s,_step_[1]];
-        vz[s,j,n,93,'C18 stepped slice missing close bracket'];
+        vz[s,j,n,93,'SLUG P125: Stepped slice missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];
         _sv_:=_step_[0];?ln[_sv_]==0{_sv_=[IR.aa[1,1]];}
-        rv [[27,IR.aa[2,q[0]],_start_,_stop_,0,_sv_,_flags_],j 1 +];
+        rv [[27,jp[s,i,q[0]],_start_,_stop_,0,_sv_,_flags_],j 1 +];
     }
-    ?tb[s,j]!=']'{er'C18 slice missing close bracket';}
-    rv [IR.ac[27,IR.aa[2,q[0]],_start_,_stop_],j 1 +];
+    ?tb[s,j]!=']'{er jd[s,i,'SLUG P123: Slice missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];}
+    rv [IR.ac[27,jp[s,i,q[0]],_start_,_stop_],j 1 +];
 }
 
 ##! R4 immutable source string literal expression. Full Unicode runtime semantics are later milestones.
@@ -451,24 +467,24 @@
 ##! R6 explicit structural equality se[str,str] and qe[list,list].
 ~eq s@s i@i {
     n@i:=ln[s];?i 2 +>=n{rv nn;}m:=s[i:i 2 +];?m!='se'{?m!='qe'{rv nn;}}j:=sw[s,i 2 +];?j>=n{rv nn;}?tb[s,j]!='['{rv nn;}
-    j=sw[s,j 1 +];a:=od[s,j];j=sw[s,a[1]];vz[s,j,n,44,'R6 equality missing comma'];
-    j=sw[s,j 1 +];b:=od[s,j];j=sw[s,b[1]];vz[s,j,n,93,'R6 equality missing close bracket'];
+    j=sw[s,j 1 +];a:=od[s,j];j=sw[s,a[1]];vz[s,j,n,44,'SLUG P362: Equality missing comma.'];
+    j=sw[s,j 1 +];b:=od[s,j];j=sw[s,b[1]];vz[s,j,n,93,'SLUG P361: Equality missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];
     ?m=='se'{rv [IR.ab[23,a[0],b[0]],j 1 +];}rv [IR.ab[24,a[0],b[0]],j 1 +];
 }
 
 ##! R5 explicit immutable string concat sx[left,right]. Inputs are simple string locals.
 ~sy s@s i@i {
     n@i:=ln[s];j@i:=0;j=vy[s,i,n,115,120];?j>=n{rv nn;}
-    j=sw[s,j 1 +];a:=od[s,j];j=sw[s,a[1]];vz[s,j,n,44,'R5 concat missing comma'];
-    j=sw[s,j 1 +];b:=od[s,j];j=sw[s,b[1]];vz[s,j,n,93,'R5 concat missing close bracket'];
+    j=sw[s,j 1 +];a:=nn;if ?tb[s,j]=='\''{_aq_:=qs[s,j];a=[IR.aa[20,_aq_[0]],_aq_[1]];}ee{a=od[s,j];?a[0][0]==1{er jd[s,i,'SLUG P360: Concat operands must be text.'];}}j=sw[s,a[1]];vz[s,j,n,44,'SLUG P359: Concat missing comma.'];
+    j=sw[s,j 1 +];b:=nn;if ?tb[s,j]=='\''{_bq_:=qs[s,j];b=[IR.aa[20,_bq_[0]],_bq_[1]];}ee{b=od[s,j];?b[0][0]==1{er jd[s,i,'SLUG P360: Concat operands must be text.'];}}j=sw[s,b[1]];vz[s,j,n,93,'SLUG P358: Concat missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];
     rv [IR.ab[22,a[0],b[0]],j 1 +];
 }
 
 ##! R4 explicit UTF-8 byte access tb[string,index] for bootstrap/parser work.
 ~bx s@s i@i {
     n@i:=ln[s];j@i:=0;j=vy[s,i,n,98,99];?j>=n{rv nn;}
-    j=sw[s,j 1 +];a:=od[s,j];j=sw[s,a[1]];vz[s,j,n,44,'R4 byte access missing comma'];
-    j=sw[s,j 1 +];q:=ae[s,j];j=sw[s,q[1]];vz[s,j,n,93,'R4 byte access missing close bracket'];
+    j=sw[s,j 1 +];a:=od[s,j];j=sw[s,a[1]];vz[s,j,n,44,'SLUG P357: Byte access missing comma.'];
+    j=sw[s,j 1 +];q:=ae[s,j];j=sw[s,q[1]];vz[s,j,n,93,'SLUG P356: Byte access missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];
     e:=q[0];if ?ln[e]==1{t:=e[0];if ?t[0]==1{rv [IR.ab[21,a[0],t],j 1 +];}ei ?t[0]==2{rv [IR.ab[21,a[0],t],j 1 +];}}
     rv [IR.ab[37,a[0],e],j 1 +];
 }
@@ -476,7 +492,7 @@
 ##! N4 bs['text'] returns the address of embedded NUL-terminated UTF-8 static bytes.
 ~bs s@s i@i {
     n@i:=ln[s];j@i:=0;j=vy[s,i,n,98,115];?j>=n{rv nn;}j=sw[s,j 1 +];q:=qs[s,j];j=sw[s,q[1]];
-    vz[s,j,n,93,'N4 static bytes missing close bracket'];
+    vz[s,j,n,93,'SLUG P346: Static bytes missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];
     rv [IR.aa[11,q[0]],j 1 +];
 }
 
@@ -496,26 +512,15 @@
     a:=ae[s,j 1 +];j=sw[s,a[1]];_m_:=0;
     q:=[IR.aa[1,0]];
     if ?j<n{if ?tb[s,j]==','{b:=ae[s,j 1 +];q=b[0];j=sw[s,b[1]];_m_=1;}}
-    ?m==70{?_m_==0{er'C63 LI.rm requires a search value';}}
-    vz[s,j,n,93,'C63 list function missing close bracket'];
+    ?m==70{?_m_==0{er jd[s,i,'SLUG P251: LI.rm requires a search value.'];}}
+    vz[s,j,n,93,'SLUG P261: List function missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];
     _def_:=0;?m==69{?_m_==0{_def_=1;}}
     rv [[m,a[0],q,_def_],j 1 +];
 }
 
 ##! Value-producing V1 Boolean comparison, supporting simple resolved operands.
 ~bv s@s i@i {
- n@i:=ln[s];?i>=n{rv nn;}?tb[s,i]!='?'{rv nn;}
- a:=od[s,i 1 +];j:=sw[s,a[1]];?j>=n{er'C79 missing comparison operator';}
- _op_:=0;
- if ?j 2 +<n{if ?s[j:j 3 +]=='==='{_op_=10;j=j 3 +;}ei ?s[j:j 3 +]=='!=='{_op_=11;j=j 3 +;}}
- if ?_op_==0{if ?j 1 +<n{if ?s[j:j 2 +]=='=='{_op_=1;j=j 2 +;}ei ?s[j:j 2 +]=='!='{_op_=2;j=j 2 +;}ei ?s[j:j 2 +]=='<='{_op_=4;j=j 2 +;}ei ?s[j:j 2 +]=='>='{_op_=6;j=j 2 +;}}}
- if ?_op_==0{if ?tb[s,j]=='<'{_op_=3;j=j 1 +;}ei ?tb[s,j]=='>'{_op_=5;j=j 1 +;}}
- if ?_op_==0{
-  if ?tb[s,j]=='+'{b:=od[s,j 1 +];_zero_:=IR.aa[1,0];rv [IR.aa[79,[7,IR.cn[2,a[0],_zero_],IR.cn[2,b[0],_zero_]]],b[1]];}
-  ei ?tb[s,j]=='/'{b:=od[s,j 1 +];_zero_:=IR.aa[1,0];rv [IR.aa[79,[8,IR.cn[2,a[0],_zero_],IR.cn[2,b[0],_zero_]]],b[1]];}
-  er'C79 unsupported comparison operator';
- }
- b:=od[s,j];rv [IR.aa[79,IR.cn[_op_,a[0],b[0]]],b[1]];
+ n@i:=ln[s];?i>=n{rv nn;}?tb[s,i]!='?'{rv nn;}q:=cp[s,i 1 +];rv [IR.aa[79,q[0]],q[1]];
 }
 
 ##! C4 RPN call-argument expression. Stops before the outer comma/close bracket.
@@ -535,8 +540,8 @@
 ##! deterministic endpoint even inside dense return lists and assignments.
 ~ts s@s i@i {
     n@i:=ln[s];?i 2 +>=n{rv nn;}?s[i:i 2 +]!='@s'{rv nn;}j:=sw[s,i 2 +];
-    if ?j<n{if ?tb[s,j]=='|'{q:=pe[s,j 1 +];k:=sw[s,q[1]];vz[s,k,n,124,'C60 @s missing close |'];rv [IR.ai[41,q[0]],k 1 +];}}
-    a:=od[s,j];rv [IR.ai[41,[a[0]]],a[1]];
+    if ?j<n{if ?tb[s,j]=='|'{q:=pe[s,j 1 +];k:=sw[s,q[1]];vz[s,k,n,124,'SLUG P233: @s missing close |.'];rv [IR.ai[41,q[0]],k 1 +];}}
+    a:=rx[s,j];rv [IR.ai[41,a[0]],a[1]];
 }
 
 ##! C58 public static @i text-literal cast plus the compiler's existing
@@ -544,50 +549,57 @@
 ##! signed-decimal/int64 contract and lower directly to an integer token.
 ~tc s@s i@i {
     n@i:=ln[s];?i 2 +>=n{rv nn;}?s[i:i 2 +]!='@i'{rv nn;}j:=sw[s,i 2 +];
-    ?j>=n{er'C58 integer cast missing operand';}
+    ##! @i8/@i16/@i32/@i64 are checked casts, not wrapping machine-width operations.
+    _he_:=hc[s,i];if ?_he_<n{?dg[tb[s,_he_]]==1{_he_=i 2 +;}}if ?_he_>i 2 +{
+     _w_:=@i|s[i 2 +:_he_]|;j=sw[s,_he_];?j>=n{er jd[s,i,'SLUG P241: Integer cast missing value.'];}
+     if ?tb[s,j]=='|'{_q_:=pe[s,j 1 +];_k_:=sw[s,_q_[1]];vz[s,_k_,n,124,'SLUG P240: Integer cast missing close |.'];rv [[59,_q_[0],0,_w_],_k_ 1 +];}
+     _q_:=rx[s,j];rv [[59,_q_[0],0,_w_],_q_[1]];
+    }
+
+    ?j>=n{er jd[s,i,'SLUG P213: Integer cast missing operand.'];}
     if ?tb[s,j]=='\'' {q:=qs[s,j];r:=pi[q[0]];?r[0]==3{rv [IR.aa[49,[IR.aa[20,q[0]]]],q[1]];}?r[0]==0{rv [IR.aa[1,r[1]],q[1]];}rv [IR.ab[44,r[1],r[0]],q[1]];}
-    if ?tb[s,j]=='|' {q:=pe[s,j 1 +];k:=sw[s,q[1]];vz[s,k,n,124,'C60 integer cast missing close |'];rv [IR.ai[59,q[0]],k 1 +];}
+    if ?tb[s,j]=='|' {q:=pe[s,j 1 +];k:=sw[s,q[1]];vz[s,k,n,124,'SLUG P240: Integer cast missing close |.'];rv [IR.ai[59,q[0]],k 1 +];}
     _rpn_:=dn[s,j];?_rpn_!=nn{rv [IR.aa[49,_rpn_[0]],_rpn_[1]];}
-    a:=od[s,j];rv [IR.aa[49,[a[0]]],a[1]];
+    a:=rx[s,j];rv [IR.ai[59,a[0]],a[1]];
 }
 
 
 ##! C58-WIP10 public float cast foundation: signed integer atom/local -> f64 bits.
 ##! Text/float source conversion is added after this representation fixed point.
 ~fv s@s i@i {
-    n@i:=ln[s];?i 2 +>=n{rv nn;}?s[i:i 2 +]!='@f'{rv nn;}j:=sw[s,i 2 +];
-    ?j>=n{er'C58 float cast missing operand';}
+    n@i:=ln[s];?i 2 +>=n{rv nn;}?s[i:i 2 +]!='@f'{rv nn;}j:=hc[s,i];if ?j<n{?dg[tb[s,j]]==1{j=i 2 +;}}j=sw[s,j];
+    ?j>=n{er jd[s,i,'SLUG P212: Float cast missing operand.'];}
     if ?tb[s,j]=='\'' {q:=qs[s,j];rv [IR.aa[51,[IR.aa[20,q[0]]]],q[1]];}
-    if ?tb[s,j]=='|' {q:=pe[s,j 1 +];k:=sw[s,q[1]];vz[s,k,n,124,'C60 float cast missing close |'];rv [IR.ai[60,q[0]],k 1 +];}
-    a:=od[s,j];rv [IR.aa[51,[a[0]]],a[1]];
+    if ?tb[s,j]=='|' {q:=pe[s,j 1 +];k:=sw[s,q[1]];vz[s,k,n,124,'SLUG P238: Float cast missing close |.'];rv [IR.ai[60,q[0]],k 1 +];}
+    a:=rx[s,j];rv [IR.ai[60,a[0]],a[1]];
 }
 
 ##! C60-D Boolean cast. Hard-pipe form consumes one full RPN expression; ordinary form keeps one-atom boundary.
 ~kz s@s i@i {
-    n@i:=ln[s];?i 2 +>=n{rv nn;}?s[i:i 2 +]!='@b'{rv nn;}j:=sw[s,i 2 +];?j>=n{er'C60 Boolean cast missing operand';}
-    if ?tb[s,j]=='|' {q:=pe[s,j 1 +];k:=sw[s,q[1]];vz[s,k,n,124,'C60 Boolean cast missing close |'];rv [IR.ai[61,q[0]],k 1 +];}
-    a:=od[s,j];rv [IR.ai[61,[a[0]]],a[1]];
+    n@i:=ln[s];?i 2 +>=n{rv nn;}?s[i:i 2 +]!='@b'{rv nn;}j:=sw[s,i 2 +];?j>=n{er jd[s,i,'SLUG P235: Boolean cast missing operand.'];}
+    if ?tb[s,j]=='|' {q:=pe[s,j 1 +];k:=sw[s,q[1]];vz[s,k,n,124,'SLUG P234: Boolean cast missing close |.'];rv [IR.ai[61,q[0]],k 1 +];}
+    a:=rx[s,j];rv [IR.ai[61,a[0]],a[1]];
 }
 
 ##! C59 one shortest dynamic-cast value atom. Keep the boundary deterministic.
 ~dv s@s i@i {
-    i=sw[s,i];n@i:=ln[s];?i>=n{er'C59 dynamic cast missing value';}
+    i=sw[s,i];n@i:=ln[s];?i>=n{er jd[s,i,'SLUG P220: Dynamic cast missing value.'];}
     q:=tx[s,i];?q!=nn{rv [[q[0]],q[1]];}
-    q=tc[s,i];?q!=nn{rv [[q[0]],q[1]];}
+    q=tc[s,i];?q!=nn{rv [[q[0]],q[1]];}q=ur[s,i];?q!=nn{rv [[q[0]],q[1]];}
     q=fv[s,i];?q!=nn{rv [[q[0]],q[1]];}
     q=kz[s,i];?q!=nn{rv [[q[0]],q[1]];}
     q=nz[s,i];?q!=nn{rv [[q[0]],q[1]];}
     c:=tb[s,i];q=fp[s,i];if ?q!=nn{rv [[q[0]],q[1]];}
-    ei ?dg[c]==1{q=nu[s,i];rv [[IR.aa[1,q[0]]],q[1]];}
-    ei ?vi[c]>0{q=vo[s,i];rv [[IR.aa[2,q[0]]],q[1]];}
-    er'C59 unsupported dynamic-cast value atom';
+    ei ?dg[c]==1{q=uq[s,i];rv [[q[0]],q[1]];}
+    ei ?vi[c]>0{q=vo[s,i];rv [[jp[s,i,q[0]]],q[1]];}
+    er jd[s,i,'SLUG P229: Unsupported dynamic-cast value atom.'];
 }
 
 ##! C59 V1 dynamic cast spellings: @ty[expr]value and @|ty[expr]|value.
 ~dk s@s i@i {
     n@i:=ln[s];?i>=n{rv nn;}?tb[s,i]!='@'{rv nn;}j:=i 1 +;?j>=n{rv nn;}
     if ?tb[s,j]=='|' {
-        j=sw[s,j 1 +];d:=tq[s,j];?d==nn{rv nn;}k:=sw[s,d[1]];vz[s,k,n,124,'C59 dynamic cast missing close |'];
+        j=sw[s,j 1 +];d:=tq[s,j];?d==nn{rv nn;}k:=sw[s,d[1]];vz[s,k,n,124,'SLUG P219: Dynamic cast missing close |.'];
         v:=dv[s,k 1 +];rv [IR.aj[57,[d[0]],v[0]],v[1]];
     }
     d:=tq[s,j];?d==nn{rv nn;}v:=dv[s,d[1]];rv [IR.aj[57,[d[0]],v[0]],v[1]];
@@ -597,7 +609,7 @@
 ##! frozen V1 descriptor strings; truly dynamic values remain a later C58 slice.
 ~tq s@s i@i {
     n@i:=ln[s];j@i:=0;j=vy[s,i,n,116,121];?j>=n{rv nn;}j=sw[s,j 1 +];a:=ae[s,j];j=sw[s,a[1]];
-    vz[s,j,n,93,'C58 ty missing close bracket'];
+    vz[s,j,n,93,'SLUG P214: Ty missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];
     rv [IR.aa[45,a[0]],j 1 +];
 }
 
@@ -606,18 +618,18 @@
 ##! C58 conversion feasibility. This WIP slice accepts a static descriptor literal;
 ##! resolver/runtime currently implement the exact signed-i64 target first.
 ~cq s@s i@i {
-    n@i:=ln[s];j@i:=0;j=vy[s,i,n,99,118];?j>=n{rv nn;}j=sw[s,j 1 +];?j>=n{er'C58 cv missing type';}
-    ?tb[s,j]!='\''{er'C58 dynamic cv type is not native-lowered yet';}q:=qs[s,j];j=sw[s,q[1]];
-    vz[s,j,n,44,'C58 cv missing comma'];j=sw[s,j 1 +];a:=ae[s,j];j=sw[s,a[1]];
-    vz[s,j,n,93,'C58 cv missing close bracket'];
+    n@i:=ln[s];j@i:=0;j=vy[s,i,n,99,118];?j>=n{rv nn;}j=sw[s,j 1 +];?j>=n{er jd[s,i,'SLUG P210: Cv missing type.'];}
+    ?tb[s,j]!='\''{er jd[s,i,'SLUG P211: Dynamic cv type is not native-lowered yet. This is a current compiler or target limitation, not necessarily invalid SLUG.'];}q:=qs[s,j];j=sw[s,q[1]];
+    vz[s,j,n,44,'SLUG P209: Cv missing comma.'];j=sw[s,j 1 +];a:=ae[s,j];j=sw[s,a[1]];
+    vz[s,j,n,93,'SLUG P208: Cv missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];
     rv [IR.ab[48,q[0],a[0]],j 1 +];
 }
 
 ##! C58 hosted console input ci[] / ci[prompt]. Prompt is zero or one full expression.
 ~ux s@s i@i {
-    n@i:=ln[s];j@i:=0;j=vy[s,i,n,99,105];?j>=n{rv nn;}j=sw[s,j 1 +];?j>=n{er'C58 ci missing close bracket';}
+    n@i:=ln[s];j@i:=0;j=vy[s,i,n,99,105];if ?j>=n{?i 2 +>=n{rv nn;}?s[i:i 2 +]!='ci'{rv nn;}j=sw[s,i 2 +];?j>=n{rv nn;}?tb[s,j]!='\''{rv nn;}t:=qs[s,j];rv [IR.aa[50,[IR.aa[20,t[0]]]],t[1]];}j=sw[s,j 1 +];?j>=n{er jd[s,i,'SLUG P207: Console input ci expected a closing ]. Use ci[] or a single text prompt such as ci[\'Name: \'].'];}
     if ?tb[s,j]==']'{rv [IR.aa[50,[]],j 1 +];}
-    a:=ae[s,j];j=sw[s,a[1]];?j>=n{er'C58 ci missing close bracket';}?tb[s,j]!=']'{er'C58 ci accepts zero or one prompt';}
+    a:=ae[s,j];j=sw[s,a[1]];?j>=n{er jd[s,i,'SLUG P207: Console input ci expected a closing ]. Use ci[] or a single text prompt such as ci[\'Name: \'].'];}?tb[s,j]!=']'{er jd[s,i,'SLUG P206: Console input ci accepts zero or one text prompt. Remove extra arguments; ci[] reads without a prompt.'];}
     rv [IR.aa[50,a[0]],j 1 +];
 }
 
@@ -628,8 +640,8 @@
     ?j>=n{rv nn;}
     if ?tb[s,j]=='['{
         j=sw[s,j 1 +];a:=ae[s,j];j=sw[s,a[1]];
-        vz[s,j,n,44,'C35 in missing comma'];
-        j=sw[s,j 1 +];b:=ae[s,j];j=sw[s,b[1]];vz[s,j,n,93,'C35 in missing close bracket'];
+        vz[s,j,n,44,'SLUG P141: In missing comma.'];
+        j=sw[s,j 1 +];b:=ae[s,j];j=sw[s,b[1]];vz[s,j,n,93,'SLUG P140: In missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];
         rv [IR.ab[33,a[0],b[0]],j 1 +];
     }
     ##! C59 V1 dense membership spelling: in<atom><atom>. Keep this first
@@ -637,12 +649,26 @@
     a:=rx[s,j];j=sw[s,a[1]];b:=lt[s,j];if ?b!=nn{rv [IR.ab[33,a[0],[b[0]]],b[1]];}
     b=rx[s,j];rv [IR.ab[33,a[0],b[0]],b[1]];
 }
+~iv s@s i@i {
+    n@i:=ln[s];?i 2 +>=n{rv nn;}?s[i:i 2 +]!='iv'{rv nn;}j:=sw[s,i 2 +];
+    ?j>=n{rv nn;}
+    if ?tb[s,j]=='['{
+        j=sw[s,j 1 +];a:=ae[s,j];j=sw[s,a[1]];
+        vz[s,j,n,44,'SLUG P141: In missing comma.'];
+        j=sw[s,j 1 +];b:=ae[s,j];j=sw[s,b[1]];vz[s,j,n,93,'SLUG P140: In missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];
+        t:=IR.ab[33,a[0],b[0]];LI.ap[t,1];rv [t,j 1 +];
+    }
+    ##! C59 V1 dense membership spelling: in<atom><atom>. Keep this first
+    ##! native compatibility slice deterministic; the second atom may be a list literal.
+    a:=rx[s,j];j=sw[s,a[1]];b:=lt[s,j];if ?b!=nn{t:=IR.ab[33,a[0],[b[0]]];LI.ap[t,1];rv [t,b[1]];}
+    b=rx[s,j];t:=IR.ab[33,a[0],b[0]];LI.ap[t,1];rv [t,b[1]];
+}
 
 ##! C38 explicit dynamic map lookup mg[map-expression,key-expression].
 ~md s@s i@i {
     n@i:=ln[s];j@i:=0;j=vy[s,i,n,109,103];?j>=n{rv nn;}j=sw[s,j 1 +];a:=ae[s,j];j=sw[s,a[1]];
-    vz[s,j,n,44,'C38 mg missing comma'];
-    j=sw[s,j 1 +];b:=ae[s,j];j=sw[s,b[1]];vz[s,j,n,93,'C38 mg missing close bracket'];
+    vz[s,j,n,44,'SLUG P152: Mg missing comma.'];
+    j=sw[s,j 1 +];b:=ae[s,j];j=sw[s,b[1]];vz[s,j,n,93,'SLUG P151: Mg missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];
     rv [IR.ab[38,a[0],b[0]],j 1 +];
 }
 
@@ -650,21 +676,25 @@
 ##! bytes as mutable byte lists, so by[text] returns a fresh list of UTF-8 byte integers.
 ~yb s@s i@i {
     n@i:=ln[s];j@i:=0;j=vy[s,i,n,98,121];?j>=n{rv nn;}j=sw[s,j 1 +];a:=ae[s,j];j=sw[s,a[1]];
-    vz[s,j,n,93,'C35 by missing close bracket'];
-    rv [IR.aa[34,a[0]],j 1 +];
+    vz[s,j,n,93,'SLUG P139: By missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];
+    rv gj[s,IR.aa[34,a[0]],j 1 +];
 }
 
 ##! Native Linux getrandom-backed entropy bytes; expression IR opcode 66.
 ~rn s@s i@i {
     n@i:=ln[s];?i 5 +>=n{rv nn;}?s[i:i 5 +]!='RA.en'{rv nn;}j:=sw[s,i 5 +];?j>=n{rv nn;}?tb[s,j]!='['{rv nn;}
-    j=sw[s,j 1 +];a:=ae[s,j];j=sw[s,a[1]];vz[s,j,n,93,'C66 entropy argument missing close bracket'];rv [IR.aa[66,a[0]],j 1 +];
+    j=sw[s,j 1 +];a:=ae[s,j];j=sw[s,a[1]];vz[s,j,n,93,'SLUG P269: Entropy argument missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];rv [IR.aa[66,a[0]],j 1 +];
 }
 
 ##! Frozen root `sl` stable in-place list sort, argument expression is RPN.
-~sn s@s i@i {
+~sj s@s i@i {
     n@i:=ln[s];j@i:=0;j=vy[s,i,n,115,108];?j>=n{rv nn;}
-    j=sw[s,j 1 +];a:=ae[s,j];j=sw[s,a[1]];vz[s,j,n,93,'C67 sort missing close bracket'];j=sw[s,j 1 +];?j<n{?tb[s,j]==';'{j=j 1 +;}}
-    rv [IR.aa[36,[IR.aa[67,a[0]]]],j];
+    j=sw[s,j 1 +];a:=ae[s,j];j=sw[s,a[1]];vz[s,j,n,93,'SLUG P270: Sort missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];
+    rv [IR.aa[67,a[0]],j 1 +];
+}
+~sn s@s i@i {
+    a:=sj[s,i];?a==nn{rv nn;}j:=sw[s,a[1]];n@i:=ln[s];?j<n{?tb[s,j]==';'{j=j 1 +;}}
+    rv [IR.aa[36,[a[0]]],j];
 }
 
 ##! C36 hosted bootstrap primitives used by the deterministic self-host driver bundle.
@@ -683,47 +713,48 @@
         if ?_netname_=='rc'{_netop_=86;_netargc_=2;}
         if ?_netname_=='sc'{_netop_=87;_netargc_=1;}
         if ?_netname_=='gp'{_netop_=88;_netargc_=1;}
-        ?_netop_==0{rv nn;}?tb[s,j]!='['{er'C80 network call missing [';}j=sw[s,j 1 +];
+        ?_netop_==0{rv nn;}?tb[s,j]!='['{er jd[s,i,'SLUG P284: Network call missing [.'];}j=sw[s,j 1 +];
         _netargs_:=[];_neti_:=0;
         wl ?_neti_<_netargc_ {
-            _neta_:=ae[s,j];LI.ap[_netargs_,_neta_[0]];j=sw[s,_neta_[1]];?_neti_ 1 +<_netargc_{?j>=n{er'C80 network argument missing';}?tb[s,j]!=','{er'C80 network call missing comma';}j=sw[s,j 1 +];}
+            _neta_:=ae[s,j];LI.ap[_netargs_,_neta_[0]];j=sw[s,_neta_[1]];?_neti_ 1 +<_netargc_{?j>=n{er jd[s,i,'SLUG P282: Network argument missing.'];}?tb[s,j]!=','{er jd[s,i,'SLUG P286: Network call missing comma.'];}j=sw[s,j 1 +];}
             _neti_=_neti_ 1 +;
         }
-        ?j>=n{er'C80 network call missing ]';}?tb[s,j]!=']'{er'C80 network call arity mismatch';}
+        ?j>=n{er jd[s,i,'SLUG P285: Network call missing ]. Check the matching opening bracket and the expression immediately before the expected ].'];}?tb[s,j]!=']'{er jd[s,i,'SLUG P283: Network call arity mismatch. Compare the number of arguments or results with the declared contract.'];}
         rv [[_netop_,_netargs_],j 1 +];
     }}
+    ##! Internal finalizer reachability operations are not public provider names.
+    if ?fm[s]==1{if ?i 6 +<n{_fop_:=0;_fpre_:=s[i:i 6 +];if ?_fpre_=='NX.fr['{_fop_=20;}ei ?_fpre_=='NX.fq['{_fop_=21;}if ?_fop_>0{j=sw[s,i 6 +];a:=ae[s,j];j=sw[s,a[1]];vz[s,j,n,93,'SLUG P174: Internal finalizer argument missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];rv [IR.ac[96,[a[0]],[],_fop_],j 1 +];}}}
     ##! Accept only in generated linked compiler source, never public SLUG.
     if ?fm[s]==1{if ?i 6 +<n{if ?s[i:i 6 +]=='NX.er['{
-        j=i 6 +;_n_:=tb[s,j];?_n_!=49{?_n_!=50{er'C78 unknown internal error';}}j=j 1 +;?tb[s,j]!=']'{er'C78 internal error missing close bracket';}
+        j=i 6 +;_n_:=tb[s,j];?_n_!=49{?_n_!=50{er jd[s,i,'SLUG P280: Unknown internal error.'];}}j=j 1 +;?tb[s,j]!=']'{er jd[s,i,'SLUG P279: Internal error missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];}
         _ix_:=_n_ 48 -;rv [IR.aa[78,_ix_],j 1 +];
     }}}
 
     if ?i 3 +<n{if ?s[i:i 3 +]=='TM.'{
         j:=sw[s,i 3 +];?j 2 +>=n{rv nn;}
         _name_:=s[j:j 2 +];j=sw[s,j 2 +];?j>=n{rv nn;}
-        if ?_name_=='tm'{j=ez[s,j];?j<0{rv nn;}rv [IR.ah[74],j];}
-        if ?_name_=='mt'{j=ez[s,j];?j<0{rv nn;}rv [IR.ah[75],j];}
-        if ?_name_=='wt'{?tb[s,j]!='['{rv nn;}j=sw[s,j 1 +];a:=ae[s,j];j=sw[s,a[1]];vz[s,j,n,93,'C76 wt missing close bracket'];rv [IR.aa[76,a[0]],j 1 +];}
+        if ?_name_=='tm'{?j>=n{rv nn;}?tb[s,j]!='['{rv nn;}j=sw[s,j 1 +];?j>=n{rv nn;}?tb[s,j]!=']'{rv nn;}rv [IR.ah[74],j 1 +];}
+        if ?_name_=='mt'{?j>=n{rv nn;}?tb[s,j]!='['{rv nn;}j=sw[s,j 1 +];?j>=n{rv nn;}?tb[s,j]!=']'{rv nn;}rv [IR.ah[75],j 1 +];}
+        if ?_name_=='wt'{?tb[s,j]!='['{rv nn;}j=sw[s,j 1 +];a:=ae[s,j];j=sw[s,a[1]];vz[s,j,n,93,'SLUG P278: Wt missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];rv [IR.aa[76,a[0]],j 1 +];}
         rv nn;
     }}
-    if ?i 3 +<n{?s[i:i 3 +]=='SY.'{rv sv[s,i 3 +];}}
-    rv sv[s,i];
-}
-##! Match empty argument lists with arbitrary insignificant whitespace.
-~ez s@s j@i {n@i:=ln[s];?j>=n{rv 0 1 -;}?tb[s,j]!='['{rv 0 1 -;}j=sw[s,j 1 +];?j>=n{rv 0 1 -;}?tb[s,j]!=']'{rv 0 1 -;}rv j 1 +;}
-##! Dispatch system namespace at a separately typed source cursor.
-~sv s@s j@i {
-    n@i:=ln[s];
+    if ?i 3 +<n{?s[i:i 3 +]=='SY.'{j=i 3 +;}}
     ?j 2 +>=n{rv nn;}
-    if ?s[j:j 2 +]=='cw'{j=sw[s,j 2 +];j=ez[s,j];?j<0{rv nn;}rv [IR.ah[71],j];}
-    if ?s[j:j 2 +]=='ev'{j=sw[s,j 2 +];?j>=n{rv nn;}?tb[s,j]!='['{rv nn;}j=sw[s,j 1 +];a:=ae[s,j];j=sw[s,a[1]];vz[s,j,n,93,'C72 ev missing close bracket'];rv [IR.aa[72,a[0]],j 1 +];}
-    if ?s[j:j 2 +]=='pc'{j=sw[s,j 2 +];?j>=n{rv nn;}?tb[s,j]!='['{rv nn;}j=sw[s,j 1 +];a:=ae[s,j];j=sw[s,a[1]];vz[s,j,n,93,'C73 pc missing close bracket'];rv [IR.aa[73,a[0]],j 1 +];}
-    ?s[j:j 2 +]!='av'{rv nn;}j=sw[s,j 2 +];j=ez[s,j];?j<0{rv nn;}rv [IR.ah[35],j];
+    if ?s[j:j 2 +]=='cw'{j=sw[s,j 2 +];?j>=n{rv nn;}?tb[s,j]!='['{rv nn;}j=sw[s,j 1 +];?j>=n{rv nn;}?tb[s,j]!=']'{rv nn;}rv [IR.ah[71],j 1 +];}
+    if ?s[j:j 2 +]=='ev'{j=sw[s,j 2 +];?j>=n{rv nn;}?tb[s,j]!='['{rv nn;}j=sw[s,j 1 +];a:=ae[s,j];j=sw[s,a[1]];vz[s,j,n,93,'SLUG P276: Ev missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];rv [IR.aa[72,a[0]],j 1 +];}
+    if ?s[j:j 2 +]=='pc'{j=sw[s,j 2 +];?j>=n{rv nn;}?tb[s,j]!='['{rv nn;}j=sw[s,j 1 +];a:=ae[s,j];j=sw[s,a[1]];vz[s,j,n,93,'SLUG P277: Pc missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];rv [IR.aa[73,a[0]],j 1 +];}
+    ?s[j:j 2 +]!='av'{rv nn;}j=sw[s,j 2 +];?j>=n{rv nn;}?tb[s,j]!='['{rv nn;}j=sw[s,j 1 +];?j>=n{rv nn;}?tb[s,j]!=']'{rv nn;}rv [IR.ah[35],j 1 +];
 }
 ~tf s@s i@i {
     n@i:=ln[s];j:=i;
     if ?i 3 +<n{?s[i:i 3 +]=='FS.'{j=i 3 +;}}
-    ?j 2 +>=n{rv nn;}?s[j:j 2 +]!='ft'{rv nn;}j=sw[s,j 2 +];?j>=n{rv nn;}?tb[s,j]!='['{rv nn;}j=sw[s,j 1 +];a:=ae[s,j];j=sw[s,a[1]];vz[s,j,n,93,'C36 ft missing close bracket'];rv [IR.aa[36,a[0]],j 1 +];
+    ?j 2 +>=n{rv nn;}_raw_@i:=0;if ?s[j:j 2 +]!='ft'{if ?j!=i{if ?s[j:j 2 +]=='fr'{_raw_=1;}ei ?s[j:j 2 +]=='fe'{_raw_=2;}ei ?s[j:j 2 +]=='md'{_raw_=3;}ei ?s[j:j 2 +]=='rm'{_raw_=4;}ei ?s[j:j 2 +]=='fw'{_raw_=5;}ei ?s[j:j 2 +]=='fa'{_raw_=6;}ei ?s[j:j 2 +]=='mv'{_raw_=7;}ei ?s[j:j 2 +]=='fm'{_raw_=8;}ei ?s[j:j 2 +]=='fd'{_raw_=9;}ei ?s[j:j 2 +]=='fo'{_raw_=10;}ei ?s[j:j 2 +]=='hr'{_raw_=11;}ei ?s[j:j 2 +]=='hw'{_raw_=12;}ei ?s[j:j 2 +]=='hs'{_raw_=13;}ei ?s[j:j 2 +]=='hp'{_raw_=14;}ei ?s[j:j 2 +]=='hf'{_raw_=15;}ei ?s[j:j 2 +]=='hc'{_raw_=16;}ee{rv nn;}}ee{rv nn;}}j=sw[s,j 2 +];?j>=n{rv nn;}?tb[s,j]!='['{rv nn;}j=sw[s,j 1 +];a:=ae[s,j];j=sw[s,a[1]];
+    if ?_raw_>=10{
+        _args_:=[a[0]];if ?_raw_<=13{vz[s,j,n,44,'SLUG P142: File handle argument missing comma.'];b:=ae[s,sw[s,j 1 +]];j=sw[s,b[1]];LI.ap[_args_,b[0]];}
+        ?_raw_==13{vz[s,j,n,44,'SLUG P145: File seek argument missing comma.'];b:=ae[s,sw[s,j 1 +]];j=sw[s,b[1]];LI.ap[_args_,b[0]];}
+        vz[s,j,n,93,'SLUG P143: File handle operation missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];rv [IR.ac[96,_args_,[],_raw_ 7 -],j 1 +];
+    }
+    if ?[[_raw_>=5]+[_raw_<=7]]{vz[s,j,n,44,'SLUG P147: Filesystem operation missing comma.'];b:=ae[s,sw[s,j 1 +]];j=sw[s,b[1]];vz[s,j,n,93,'SLUG P146: File write missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];rv [IR.ac[96,[a[0],b[0]],[],_raw_ 5 -],j 1 +];}vz[s,j,n,93,'SLUG P144: File read missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];?_raw_>0{rv [IR.ac[36,a[0],0,_raw_],j 1 +];}rv [IR.aa[36,a[0]],j 1 +];
 }
 
 ##! C63 internal linked-source sentinel. This is not public SLUG syntax: the public
@@ -737,6 +768,9 @@
  n@i:=ln[s];?i>=n{rv nn;}
  if ?vr[tb[s,i]]>0{?i 1 +>=n{rv nn;}?vr[tb[s,i 1 +]]==0{rv nn;}rv [s[i:i 2 +],i 2 +];}
  ?fm[s]==0{rv nn;}?tb[s,i]!='$'{rv nn;}j:=i 1 +;b:=j;
+ ##! A decimal boundary followed by digits and another boundary is not a
+ ##! linker-generated callable identity. All generated identities start uppercase.
+ ?j>=n{rv nn;}_lead_:=tb[s,j];?_lead_<65{rv nn;}?_lead_>90{rv nn;}
  wl ?j<n{c:=tb[s,j];if ?c=='$'{?j==b{rv nn;}rv [s[i:j 1 +],j 1 +];}ei ?an[c]==0{rv nn;}j=j 1 +;}
  rv nn;
 }
@@ -747,6 +781,8 @@
     n@i:=ln[s];q:=fn[s,i];?q==nn{rv nn;}m:=q[0];j:=sw[s,q[1]];?j>=n{rv nn;}
     ##! Private SALT compact-call candidate: one inferred RPN argument.
     if ?tb[s,j]!='['{
+        ##! Linked source names real functions with private identities. An unbound two-letter pair is atomic locals, not an invented inferred call.
+        if ?fm[s]==1{?tb[m,0]!='$'{rv nn;}}
         ?m=='nn'{rv nn;}
         ##! Broadcast assignments are not implicit two-letter calls.
         ?tb[s,j]=='='{rv nn;}
@@ -782,7 +818,7 @@
         }}}}
         _dn_:=dn[s,j];?_dn_!=nn{rv [IR.ab[6,m,[_dn_[0]]],_dn_[1]];}
         _arg_:=ex[s,j];_stack_:=rl[_arg_[0]];
-        ?ln[_stack_]!=1{er'C63 inferred call requires one value';}
+        ?ln[_stack_]!=1{er jd[s,i,'SLUG P260: Inferred call requires one value.'];}
         rv [IR.ab[6,m,[_arg_[0]]],_arg_[1]];
     }
     j=sw[s,j 1 +];a:=[];
@@ -792,13 +828,13 @@
             _dx_:=0;_dj_:=j;
             if ?j 1 +<n{if ?s[j:j 2 +]=='xx'{_dk_:=sw[s,j 2 +];if ?_dk_<n{if ?tb[s,_dk_]==']'{LI.ap[a,[IR.ah[58]]];j=_dk_;_dx_=1;}ei ?tb[s,_dk_]==','{LI.ap[a,[IR.ah[58]]];j=_dk_;_dx_=1;}}}}
             if ?_dx_==0{q:=ae[s,_dj_];LI.ap[a,q[0]];j=sw[s,q[1]];}
-            ?j>=n{er'C4 function call missing close bracket';}
+            ?j>=n{er jd[s,i,'SLUG P159: Function call missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];}
             if ?tb[s,j]==']'{z=0;}
             ei ?tb[s,j]==','{j=sw[s,j 1 +];}
-            ee {er'C4 function call expected comma or close bracket';}
+            ee {er jd[s,i,'SLUG P158: Function call expected comma or close bracket.'];}
         }
     }}
-    vz[s,j,n,93,'C4 function call missing close bracket'];
+    vz[s,j,n,93,'SLUG P159: Function call missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];
     ##! PRIVATE SALT: a function result can be followed by one or more map/list
     ##! index expressions; the complete chain forms one expression operand.
     _base_:=IR.ab[6,m,a];_at_:=j 1 +;_scan_:=1;
@@ -806,8 +842,8 @@
         _at_=sw[s,_at_];
         if ?_at_<n{if ?tb[s,_at_]=='['{
             _part_:=ae[s,_at_ 1 +];_close_:=sw[s,_part_[1]];
-            ?_close_>=n{er'C63 post-call index missing close bracket';}
-            ?tb[s,_close_]!=']'{er'C63 post-call index missing close bracket';}
+            ?_close_>=n{er jd[s,i,'SLUG P267: Post-call index missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];}
+            ?tb[s,_close_]!=']'{er jd[s,i,'SLUG P267: Post-call index missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];}
             _base_=IR.ab[28,[_base_],_part_[0]];_at_=_close_ 1 +;cl;
         }}_scan_=0;
     }
@@ -819,34 +855,66 @@
 ##! The returned IR preserves parameter names and the entire parsed body.
 ~kl s@s i@i {
  n@i:=ln[s];i=sw[s,i];?i 1 +>=n{rv nn;}?s[i:i 2 +]!='lb'{rv nn;}
- j:=sw[s,i 2 +];p:=[];
- wl ?j<n {
+ j:=sw[s,i 2 +];p:=[];d:=[];_ckinds_:=[];_cwidths_:=[];_cunsigneds_:=[];_vr_:=nn;_seen_:=0;_ret_:=0 1 -;_retct_:=[];_retcts_:=[];
+ if ?j<n{if ?tb[s,j]=='@'{_retct_=gh[s,j];LI.ap[_retcts_,_retct_];j=sw[s,_retct_[3]];_ret_=1;}
+ ei ?tb[s,j]=='['{_rj_:=sw[s,j 1 +];if ?_rj_<n{if ?tb[s,_rj_]=='@'{_ret_=0;_z_:=1;wl ?_z_==1{_retct_=gh[s,_rj_];LI.ap[_retcts_,_retct_];_rj_=sw[s,_retct_[3]];_ret_=_ret_ 1 +;?_rj_>=n{er jd[s,i,'SLUG P305: Unterminated lambda return contract.'];}if ?tb[s,_rj_]==','{_rj_=sw[s,_rj_ 1 +];}ei ?tb[s,_rj_]==']'{_z_=0;j=sw[s,_rj_ 1 +];}ee{er jd[s,i,'SLUG P301: Malformed lambda return contract.'];}}}}}}
+ wl ?j<n{
   ?tb[s,j]=='\{'{bl;}
-  q:=vo[s,j];LI.ap[p,q[0]];?ln[p]>7{er'L1 lambda parameter limit';}
-  j=sw[s,q[1]];
+  if ?tb[s,j]=='['{?_vr_!=nn{er jd[s,i,'SLUG P295: Duplicate variadic parameter. Use distinct names within the same scope or module.'];}q:=vo[s,sw[s,j 1 +]];_vr_=q[0];j=sw[s,q[1]];vz[s,j,n,93,'SLUG P306: Variadic capture missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];j=sw[s,j 1 +];?tb[s,j]!='\{'{er jd[s,i,'SLUG P307: Variadic capture must be final.'];}bl;}
+  q:=vo[s,j];_pn_:=q[0];_du_:=0;wl ?_du_<ln[p]{?p[_du_]==_pn_{er jd[s,i,'SLUG P294: Duplicate lambda parameter. Use distinct names within the same scope or module.'];}_du_=_du_ 1 +;}LI.ap[p,_pn_];j=sw[s,q[1]];_ck_@i:=0;_cw_@i:=0;_cu_@i:=0;
+  if ?j<n{if ?tb[s,j]=='@'{_ct_:=gh[s,j];_ck_=_ct_[0];_cw_=_ct_[1];_cu_=_ct_[2];j=sw[s,_ct_[3]];}}LI.ap[_ckinds_,_ck_];LI.ap[_cwidths_,_cw_];LI.ap[_cunsigneds_,_cu_];
+  if ?j<n{if ?tb[s,j]=='='{_dd_:=rx[s,sw[s,j 1 +]];LI.ap[d,_dd_[0]];j=sw[s,_dd_[1]];_seen_=1;}ee{?_seen_==1{er jd[s,i,'SLUG P303: Required lambda parameter cannot follow default.'];}LI.ap[d,[]];}}
  }
- ?j>=n{er'L1 lambda body missing';}?tb[s,j]!='\{'{er'L1 lambda body missing';}
- b:=pg[s,j 1 +,1,0 1 -,0];rv [IR.ab[90,p,b[0]],b[1]];
+ ?j>=n{er jd[s,i,'SLUG P298: Lambda body missing.'];}?tb[s,j]!='\{'{er jd[s,i,'SLUG P298: Lambda body missing.'];}
+ q:=pg[s,j 1 +,1,_ret_,0];b:=q[0];
+ ##! Every closure receives one kind-carrying argument list and its captured environment.
+ ##! Bind defaults inside the lifted closure so updates to captured variables are visible.
+ _args_:='_SLUG_LAMBDA_ARGS_';_le_:=[IR.aa[31,[IR.aa[2,_args_]]]];_pro_:=[];_pn_:=ln[p];
+ if ?_vr_==nn{LI.ap[_pro_,[4,IR.cn[5,IR.aa[3,[IR.aa[31,[IR.aa[2,_args_]]]]],IR.aa[1,_pn_]],[[24,'too many arguments for lambda',1]],[]]];}
+ _ii_:=0;wl ?_ii_<_pn_{
+   _tmp_:='_SLUG_LAMBDA_ARG_' @s|_ii_| + '_' +;
+   LI.ap[_pro_,[1,_tmp_,[[32,0]]]];
+   _need_:='_SLUG_LAMBDA_DEFAULT_' @s|_ii_| + '_' +;
+   LI.ap[_pro_,[1,_need_,[[1,1]]]];
+   _probe_:= [[101,[[28,[[2,_args_]],[[1,_ii_]]]],0]];
+   _save_:=[[2,_tmp_,[[28,[[2,_args_]],[[1,_ii_]]]]]];
+   _use_:=[[2,_need_,_probe_],[4,IR.cn[1,IR.aa[2,_need_],IR.aa[1,0]],_save_,[]]];
+   _def_:=[[24,'missing required argument for lambda',2]];if ?ln[d[_ii_]]>0{_def_=[[2,_tmp_,d[_ii_]]];}
+   LI.ap[_pro_,[4,IR.cn[3,IR.aa[1,_ii_],IR.aa[3,[IR.aa[31,[IR.aa[2,_args_]]]]]],_use_,[]]];
+   LI.ap[_pro_,[4,IR.cn[1,IR.aa[2,_need_],IR.aa[1,1]],_def_,[]]];
+   _kind_@i:=_ckinds_[_ii_];_val_:=[[2,_tmp_]];if ?_kind_>0{_chk_:=[_kind_,_cwidths_[_ii_],_cunsigneds_[_ii_],0];_val_=[[99,_val_,_chk_,0]];}LI.ap[_pro_,[1,p[_ii_],_val_]];_ii_=_ii_ 1 +;
+ }
+ if ?_vr_!=nn{LI.ap[_pro_,[1,_vr_,[[27,[2,_args_],[[1,_pn_]],[IR.aa[31,[IR.aa[2,_args_]]]]]]]];
+   _vi_:='_SLUG_LAMBDA_VARIADIC_I_';LI.ap[_pro_,[1,_vi_,[[1,0]]]];
+   _check_:= [4,IR.cn[1,IR.aa[3,[[101,[[28,[[2,_vr_]],[[2,_vi_]]]],0]]],IR.aa[1,1]],[[24,'xx is invalid in variadic tail',7]],[]];
+   LI.ap[_pro_,[5,IR.cn[3,IR.aa[2,_vi_],IR.aa[3,[[31,[[2,_vr_]]]]]],[_check_,[2,_vi_,[[2,_vi_],[1,1],[3,0,0]]]]]];
+ }
+ _arity_:=ar[b];?_arity_==0 2 -{er jd[s,i,'SLUG P297: Inconsistent lambda result arity.'];}if ?_arity_<0{LI.ap[b,[12,[[[32,0]]]]];_arity_=1;}if ?_ret_>=0{?_arity_!=_ret_{er jd[s,i,'SLUG P299: Lambda result arity violates contract.'];}}xh[b,_retcts_];
+ _ii_=0;wl ?_ii_<ln[b]{LI.ap[_pro_,b[_ii_]];_ii_=_ii_ 1 +;}
+ 
+ rv [IR.ab[90,[_args_],_pro_],q[1]];
 }
 
 ##! Explicit first-class callable-value invocation !value[args].
 ##! Distinct from native named direct-call IR.ec.
 ~ic s@s i@i {
  n@i:=ln[s];i=sw[s,i];?i>=n{rv nn;}?tb[s,i]!='!'{rv nn;}
- j:=sw[s,i 1 +];?j>=n{er'L1 callable missing';}
- q:=vo[s,j];v:=[IR.aa[2,q[0]]];j=sw[s,q[1]];
- ?j>=n{er'L1 callable argument list missing';}?tb[s,j]!='['{er'L1 callable argument list missing';}
+ j:=sw[s,i 1 +];?j>=n{er jd[s,i,'SLUG P293: Callable missing.'];}
+ if ?tb[s,j]=='$'{_named_:=fc[s,j];?_named_==nn{er jd[s,i,'SLUG P302: Named callable missing arguments.'];}rv _named_;}
+ q:=vo[s,j];v:=[jp[s,j,q[0]]];j=sw[s,q[1]];
+ ?j>=n{er jd[s,i,'SLUG P289: Callable argument list missing.'];}?tb[s,j]!='['{er jd[s,i,'SLUG P289: Callable argument list missing.'];}
  j=sw[s,j 1 +];a:=[];
  if ?j<n{if ?tb[s,j]!=']'{
   z@i:=1;wl ?z>0{
-   q=ae[s,j];LI.ap[a,q[0]];j=sw[s,q[1]];
-   ?j>=n{er'L1 callable argument list missing close';}
+   _explicit_:=0;_nx_:=j;if ?j 1 +<n{if ?s[j:j 2 +]=='xx'{_de_:=sw[s,j 2 +];if ?_de_<n{if ?tb[s,_de_]==','{LI.ap[a,[[100,0]]];j=_de_;_explicit_=1;}ei ?tb[s,_de_]==']'{LI.ap[a,[[100,0]]];j=_de_;_explicit_=1;}}}}
+   if ?_explicit_==0{q=ae[s,_nx_];LI.ap[a,q[0]];j=sw[s,q[1]];}
+   ?j>=n{er jd[s,i,'SLUG P290: Callable argument list missing close.'];}
    if ?tb[s,j]==']'{z=0;}
    ei ?tb[s,j]==','{j=sw[s,j 1 +];}
-   ee{er'L1 callable arguments require comma or close bracket';}
+   ee{er jd[s,i,'SLUG P291: Callable arguments require comma or close bracket.'];}
   }
  }}
- vz[s,j,n,93,'L1 callable argument list missing close'];
+ vz[s,j,n,93,'SLUG P290: Callable argument list missing close.'];
  rv [IR.ab[91,v,a],j 1 +];
 }
 
@@ -854,16 +922,16 @@
 ##! 0=statement/full ex, 1=nested-definition deterministic atom, 2=call-argument ae.
 ##! This first native slice deliberately leaves string-key/map targets to a later typed-map pass.
 ~zx s@s i@i m {
-    n@i:=ln[s];i=sw[s,i];?i>=n{rv nn;}?vi[tb[s,i]]==0{rv nn;}q:=vo[s,i];_be_:=[IR.aa[2,q[0]]];j:=sw[s,q[1]];?j>=n{rv nn;}?tb[s,j]!='['{rv nn;}
+    n@i:=ln[s];i=sw[s,i];?i>=n{rv nn;}?vi[tb[s,i]]==0{rv nn;}q:=vo[s,i];_be_:=[jp[s,i,q[0]]];j:=sw[s,q[1]];?j>=n{rv nn;}?tb[s,j]!='['{rv nn;}
     ##! Do not speculate through a slice target: zx[] is tried before ordinary slice/index
     ##! expressions in some contexts, so a top-level ':' inside the first bracket belongs to zs[].
     _sj_:=sw[s,j 1 +];if ?_sj_<n{if ?tb[s,_sj_]!='\''{_sl_:=zs[s,i];?_sl_!=nn{rv nn;}}}
-    _ix_:=BN.nv[];_z_:=1;
+    _ix_:=nn;_z_:=1;
     wl ?_z_>0 {
-        j=sw[s,j 1 +];?j>=n{rv nn;}a:=ae[s,j];_ix_=a[0];j=sw[s,a[1]];vz[s,j,n,93,'C57 indexed assignment missing close bracket'];
+        j=sw[s,j 1 +];?j>=n{rv nn;}a:=ae[s,j];_ix_=a[0];j=sw[s,a[1]];vz[s,j,n,93,'SLUG P201: Indexed assignment missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];
         j=sw[s,j 1 +];_z_=0;if ?j<n{if ?tb[s,j]=='['{_qi_:=0;if ?ln[_ix_]==1{_qt_:=_ix_[0];if ?_qt_[0]==20{_qi_=1;}}if ?_qi_==1{_be_=[IR.ab[38,_be_,_ix_]];}ee{_be_=[IR.ab[28,_be_,_ix_]];}_z_=1;}}
     }
-    ?j 1 +>=n{rv nn;}?tb[s,j]!=':'{rv nn;}j=sw[s,j 1 +];?j>=n{er'C57 indexed assignment missing =';}?tb[s,j]!='='{rv nn;}j=sw[s,j 1 +];
+    ?j 1 +>=n{rv nn;}?tb[s,j]!=':'{rv nn;}j=sw[s,j 1 +];?j>=n{er jd[s,i,'SLUG P200: Indexed assignment missing =.'];}?tb[s,j]!='='{rv nn;}j=sw[s,j 1 +];
     if ?m>0{
         v:=rx[s,j];_ve_:=sw[s,v[1]];
         ##! Embedded set-index assignment with a composite bare RHS is ambiguous in V1.
@@ -878,10 +946,10 @@
 ##! the assigned value, so chains such as a:=b:=3 preserve inner-to-outer effects.
 ~ax s@s i@i {
     n@i:=ln[s];i=sw[s,i];?i>=n{rv nn;}?vi[tb[s,i]]==0{rv nn;}q:=vo[s,i];v:=q[0];j:=sw[s,q[1]];_ty_:=0;
-    if ?j<n{if ?tb[s,j]=='@'{_bp_:=j 1 +;?_bp_>=n{er'C57 malformed nested target type';}_tc_:=tb[s,_bp_];?_tc_=='s'{_ty_=2;}ee{_ty_=1;}j=sw[s,hc[s,j]];}}
-    ?j>=n{rv nn;}?tb[s,j]!=':'{rv nn;}j=sw[s,j 1 +];?j>=n{er'C57 nested assignment missing =';}m@i:=1;
-    if ?tb[s,j]==':'{m=3;j=sw[s,j 1 +];?j>=n{er'C57 nested ::= missing =';}}
-    ?tb[s,j]!='='{er'C57 nested assignment missing =';}j=sw[s,j 1 +];
+    if ?j<n{if ?tb[s,j]=='@'{_bp_:=j 1 +;?_bp_>=n{er jd[s,i,'SLUG P202: Malformed nested target type.'];}_tc_:=tb[s,_bp_];?_tc_=='s'{_ty_=2;}ei ?_tc_=='f'{_ty_=9;}ei ?_tc_=='b'{_ty_=6;}ee{_ty_=1;}j=sw[s,hc[s,j]];}}
+    ?j>=n{rv nn;}?tb[s,j]!=':'{rv nn;}j=sw[s,j 1 +];?j>=n{er jd[s,i,'SLUG P205: Nested assignment missing =.'];}m@i:=1;
+    if ?tb[s,j]==':'{m=3;j=sw[s,j 1 +];?j>=n{er jd[s,i,'SLUG P204: Nested ::= missing =.'];}}
+    ?tb[s,j]!='='{er jd[s,i,'SLUG P205: Nested assignment missing =.'];}j=sw[s,j 1 +];
     ##! Keep this compatibility slice intentionally unambiguous: recurse through another
     ##! nested definition or consume one deterministic value atom. Composite RPN RHSs can
     ##! have equally-preferred V1 parses and must not be guessed here.
@@ -898,18 +966,28 @@
 ~dn s@s i@i {
     n@i:=ln[s];?i>=n{rv nn;}
     _first_:=tb[s,i];?dg[_first_]==0{?vr[_first_]==0{?_first_!='.'{rv nn;}}}
-    _seq_:='';_j_:=i;_nd_:=0;_nv_:=0;_no_:=0;
+    _seq_:='';_j_:=i;_nd_:=0;_nv_:=0;_no_:=0;_lastneg_:=0;
     wl ?_j_<n {
         _j_=sw[s,_j_];?_j_>=n{bl;}
         _c_:=tb[s,_j_];
+        ##! An assignment target immediately following a completed numeric RPN
+        ##! operator belongs to the next statement, even without a semicolon.
+        if ?_no_>0{if ?ln[_seq_]>0{_tail_:=tb[_seq_,ln[_seq_] 1 -];if ?[_tail_==43]/[_tail_==45]/[_tail_==42]/[_tail_==47]/[_tail_==58]/[_tail_==37]/[_tail_==94]{
+            if ?vi[_c_]>0{if ?_j_ 1 +<n{_nw_:=s[_j_:_j_ 2 +];if ?[_nw_=='co']/[_nw_=='rv']/[_nw_=='wl']/[_nw_=='if']/[_nw_=='fl']/[_nw_=='tr']/[_nw_=='bl']/[_nw_=='cl']/[_nw_=='er']{bl;}}if ?gq[s,_j_]==1{bl;}if ?xa[s,_j_]==1{bl;}
+                _vq_:=vo[s,_j_];_ve_:=sw[s,_vq_[1]];if ?_ve_<n{
+                    ?tb[s,_ve_]==':'{bl;}
+                    if ?tb[s,_ve_]=='='{_vn_:=sw[s,_ve_ 1 +];if ?_vn_>=n{bl;}?tb[s,_vn_]!='='{bl;}}
+                }
+            }
+        }}}
         if ?dg[_c_]==1{
             _seq_=ta[_seq_,s[_j_:_j_ 1 +]];_nd_=_nd_ 1 +;_j_=_j_ 1 +;
         }
         ei ?_c_=='.'{_seq_=ta[_seq_,'.'];_j_=_j_ 1 +;}
-        ei ?_c_=='$'{_seq_=ta[_seq_,'$'];_j_=_j_ 1 +;}
+        ei ?_c_=='$'{_priv_:=fn[s,_j_];?_priv_!=nn{bl;}_seq_=ta[_seq_,'$'];_j_=_j_ 1 +;}
         ei ?vr[_c_]>0{_seq_=ta[_seq_,s[_j_:_j_ 1 +]];_nv_=_nv_ 1 +;_j_=_j_ 1 +;}
         ei ?_c_=='+'{_seq_=ta[_seq_,'+'];_no_=_no_ 1 +;_j_=_j_ 1 +;}
-        ei ?_c_=='-'{_seq_=ta[_seq_,'-'];_no_=_no_ 1 +;_j_=_j_ 1 +;}
+        ei ?_c_=='-'{_lastneg_=_j_;_seq_=ta[_seq_,'-'];_no_=_no_ 1 +;_j_=_j_ 1 +;}
         ei ?_c_=='*'{_seq_=ta[_seq_,'*'];_no_=_no_ 1 +;_j_=_j_ 1 +;}
         ei ?_c_=='^'{_seq_=ta[_seq_,'^'];_no_=_no_ 1 +;_j_=_j_ 1 +;}
         ei ?_c_=='%'{_seq_=ta[_seq_,'%'];_no_=_no_ 1 +;_j_=_j_ 1 +;}
@@ -923,10 +1001,24 @@
         ei ?_c_==';'{bl;}
         ei ?_c_=='\}'{bl;}
         ei ?_c_=='\{'{bl;}
-        ei ?_c_==','{bl;}
+        ei ?_c_==','{bl;}ei ?_c_==':'{bl;}
+        ei ?_c_=='|'{bl;}
+        ei ?_c_=='~'{bl;}
+        ei ?_c_=='?'{bl;}
+        ei ?[_c_=='<']/[_c_=='>']/[_c_=='=']/[_c_=='!']{bl;}
         ee{rv nn;}
     }
     ?_no_==0{rv nn;}
+    ##! Postfix minus prefers unary negation of a complete preceding value.
+    ##! Check a prefix independently so a forced two-value stack (e.g. three
+    ##! explicit dollar operands followed by % and -) still chooses subtraction.
+    if ?_no_>1{if ?ln[_seq_]>1{_last_:=ln[_seq_] 1 -;if ?tb[_seq_,_last_]=='-'{_before_:=tb[_seq_,_last_ 1 -];
+        if ?[_before_==43]/[_before_==42]/[_before_==47]/[_before_==58]/[_before_==37]/[_before_==94]{
+            _prefix_:=s[i:_lastneg_];_pq_:=dn[_prefix_,0];if ?_pq_!=nn{if ?sw[_prefix_,_pq_[1]]==ln[_prefix_]{
+                _outneg_:=[IR.aa[1,0]];_pp_:=_pq_[0];_pi_:=0;wl ?_pi_<ln[_pp_]{LI.ap[_outneg_,_pp_[_pi_]];_pi_=_pi_ 1 +;}LI.ap[_outneg_,IR.ag[4]];rv [_outneg_,_j_];
+            }} 
+        }
+    }}}
     ##! PRIVATE DECIMAL-UNARY CANDIDATE: a lone decimal literal followed by RPN -
     ##! is unary negation, not two operands made by splitting fractional digits.
     if ?_no_==1{if ?_nv_==0{_sl_:=ln[_seq_];?_sl_>2{_last_:=_sl_ 1 -;
@@ -956,13 +1048,30 @@
                 _e_=_e_ 1 +;
             }
             _len_:=_e_ _pos_ -;_rem_=_rem_ _digits_ -;
+            ##! Dollar marks the entire preceding digit run as one exact integer.
+            ##! It is never legal to split a marked run into convenient RPN operands.
+            if ?_e_<_sz_{if ?tb[_seq_,_e_]=='$'{
+                ?_dots_>0{rv nn;}_tok_:=_seq_[_pos_:_e_];_nx_:=_e_ 1 +;_neg_:=0;
+                if ?_nx_<_sz_{if ?tb[_seq_,_nx_]=='-'{if ?_depth_==0{_neg_=1;}ei ?_nx_ 1 +<_sz_{?tb[_seq_,_nx_ 1 +]=='^'{_neg_=1;}}}}
+                if ?_neg_==1{LI.ap[_out_,uk[_tok_]];_no_=_no_ 1 -;_nx_=_nx_ 1 +;}ee{LI.ap[_out_,un[_tok_]];}
+                _depth_=_depth_ 1 +;_used_=_used_ 1 +;_pos_=_nx_;cl;
+            }}
+
+            ##! A decimal exponent atom immediately before -^ is unary negative,
+            ##! just as its integer counterpart. Keep the earlier base on stack.
+            if ?_depth_>0{if ?_dots_==1{if ?_e_ 1 +<_sz_{if ?tb[_seq_,_e_]=='-'{if ?tb[_seq_,_e_ 1 +]=='^'{
+                _ftok_:=_seq_[_pos_:_e_];_fq_:=fp[_ftok_,0];if ?_fq_!=nn{if ?_fq_[1]==ln[_ftok_]{
+                    LI.ap[_out_,IR.aa[1,0]];LI.ap[_out_,_fq_[0]];LI.ap[_out_,IR.ag[4]];_depth_=_depth_ 1 +;_used_=_used_ 1 +;_no_=_no_ 1 -;_pos_=_e_ 1 +;cl;
+                }}
+            }}}}}
             ##! V1 '23-^': exponent is unary-negated final digit, not binary subtract.
             if ?_depth_==0{if ?_dots_==0{if ?_len_>1{if ?_e_ 1 +<_sz_{if ?tb[_seq_,_e_]=='-'{if ?tb[_seq_,_e_ 1 +]=='^'{
                 _lh_:=_seq_[_pos_:_e_ 1 -];_rh_:=_seq_[_e_ 1 -:_e_];
-                LI.ap[_out_,IR.aa[1,@i|_lh_|]];LI.ap[_out_,IR.ab[44,@i|_rh_|,1]];
+                LI.ap[_out_,un[_lh_]];LI.ap[_out_,uk[_rh_]];
                 _depth_=2;_used_=2;_no_=_no_ 1 -;_pos_=_e_ 1 +;cl;
             }}}}}}
-            if ?_depth_==0{if ?_dots_==0{if ?_e_<_sz_{if ?tb[_seq_,_e_]=='-'{_tok_:=_seq_[_pos_:_e_];_value_:=@i|_tok_|;LI.ap[_out_,IR.ab[44,_value_,1]];_depth_=_depth_ 1 +;_used_=_used_ 1 +;_no_=_no_ 1 -;_pos_=_e_ 1 +;cl;}}}}
+            ##! Prototype nearest-operator integer subtraction. Unmarked multi-digit runs split as for +/*; marked integers, one digit and negative exponents keep intentional unary behavior.
+            if ?_depth_==0{if ?_dots_==0{if ?_len_==1{if ?_e_<_sz_{if ?tb[_seq_,_e_]=='-'{_tok_:=_seq_[_pos_:_e_];LI.ap[_out_,uk[_tok_]];_depth_=_depth_ 1 +;_used_=_used_ 1 +;_no_=_no_ 1 -;_pos_=_e_ 1 +;cl;}}}}}
             _streak_:=0;_look_:=_e_;
             wl ?_look_<_sz_{_peek_:=tb[_seq_,_look_];?dg[_peek_]==1{bl;}?_peek_=='.'{bl;}?_peek_=='$'{bl;}?vr[_peek_]>0{bl;}_streak_=_streak_ 1 +;_look_=_look_ 1 +;}
             _take_:=1;_min_:=_streak_ 1 + _depth_ -;
@@ -973,7 +1082,7 @@
                 ?_take_>_len_{rv nn;}
                 _headlen_:=_len_ _take_ - 1 +;
                 _head_:=_seq_[_pos_:_pos_ _headlen_ +];
-                _value_:=@i|_head_|;LI.ap[_out_,IR.aa[1,_value_]];
+                LI.ap[_out_,un[_head_]];_value_@i:=0;
                 _dix_:=_pos_ _headlen_ +;
                 wl ?_dix_<_e_ {
                     _digit_:=_seq_[_dix_:_dix_ 1 +];_value_=@i|_digit_|;
@@ -1042,24 +1151,30 @@
 }
 
 ##! Parse an RPN arithmetic expression through the required semicolon.
-~ex s@s i@i {
-    i=sw[s,i];q:=zx[s,i,0];?q!=nn{rv [[q[0]],q[1]];}q=ax[s,i];?q!=nn{rv [[q[0]],q[1]];}o:=[];n@i:=ln[s];
+~ex s@s i@i {rv xe[s,i,0];}
+~xe s@s i@i _multi_@i {
+    i=sw[s,i];q:=zx[s,i,0];?q!=nn{rv [[q[0]],q[1]];}q=ax[s,i];?q!=nn{rv [[q[0]],q[1]];}o:=[];n@i:=ln[s];_cut_@i:=0 1 -;_cutlen_@i:=0;
     wl ?i<n {
         c:=tb[s,i];
-        ?c==';'{?ln[o]==0{er'N2 empty expression';}rv [o,i 1 +];}
-        ?c=='\}'{?ln[o]==0{er'N2 empty expression';}rv [o,i];}
+        ?c==';'{?ln[o]==0{er jd[s,i,'SLUG P319: Empty expression.'];}rv xg[o,i 1 +,_cut_,_cutlen_];}
+        ?c=='\}'{?ln[o]==0{er jd[s,i,'SLUG P319: Empty expression.'];}rv xg[o,i,_cut_,_cutlen_];}
         ##! Match ae[] numeric-token recognition at the start of an RPN expression.
         ##! dn[] is bounded to a trailing binary operator and expression boundary.
         ?ln[o]==0{_dn_:=dn[s,i];?_dn_!=nn{o=_dn_[0];i=sw[s,_dn_[1]];cl;}}
         ?ln[o]>0{
-            ?c=='~'{rv [o,i];}
-            ?c=='?'{rv [o,i];}
-            ?c=='\{'{rv [o,i];}
-            ?i 1 +<n{?s[i:i 2 +]=='rv'{rv [o,i];}?s[i:i 2 +]=='+:'{rv [o,i];}?s[i:i 2 +]=='co'{rv [o,i];}?s[i:i 2 +]=='sl'{rv [o,i];}?s[i:i 2 +]=='tr'{rv [o,i];}?s[i:i 2 +]=='bl'{rv [o,i];}?s[i:i 2 +]=='cl'{rv [o,i];}?s[i:i 2 +]=='wl'{rv [o,i];}?s[i:i 2 +]=='fl'{rv [o,i];}?s[i:i 2 +]=='if'{rv [o,i];}}
-            ?i 4 +<n{?s[i:i 5 +]=='LI.ap'{rv [o,i];}?s[i:i 5 +]=='LI.ip'{rv [o,i];}}
-            ?vi[c]>0{_tq_:=vo[s,i];_tj_:=sw[s,_tq_[1]];?_tj_<n{if ?tb[s,_tj_]=='='{rv [o,i];}ei ?tb[s,_tj_]==':'{rv [o,i];}ei ?_tj_ 1 +<n{if ?s[_tj_:_tj_ 2 +]=='++'{rv [o,i];}ei ?s[_tj_:_tj_ 2 +]=='--'{rv [o,i];}}}}
+            if ?_multi_!=1{if ?c=='$'{_bf_:=fn[s,i];if ?_bf_!=nn{_complete_:=0;?gi[o]==1{_complete_=1;}?_complete_==1{_cut_=i;_cutlen_=ln[o];}}}}
+            if ?_multi_!=1{if ?i 2 +<n{_prefix_:=s[i:i 3 +];if ?[_prefix_=='FS.']/[_prefix_=='NE.']/[_prefix_=='SY.']/[_prefix_=='LI.']/[_prefix_=='RA.']/[_prefix_=='TM.']{?gi[o]==1{_cut_=i;_cutlen_=ln[o];}}}}
+            ?gq[s,i]==1{rv xg[o,i,_cut_,_cutlen_];}
+            if ?vi[c]>0{if ?xa[s,i]==1{rv xg[o,i,_cut_,_cutlen_];}}
+            ?c=='~'{rv xg[o,i,_cut_,_cutlen_];}
+            ?c=='?'{rv xg[o,i,_cut_,_cutlen_];}
+            ?c=='\{'{rv xg[o,i,_cut_,_cutlen_];}
+            ?i 1 +<n{?s[i:i 2 +]=='rv'{rv xg[o,i,_cut_,_cutlen_];}?s[i:i 2 +]=='+:'{rv xg[o,i,_cut_,_cutlen_];}?s[i:i 2 +]=='co'{rv xg[o,i,_cut_,_cutlen_];}?s[i:i 2 +]=='sl'{rv xg[o,i,_cut_,_cutlen_];}?s[i:i 2 +]=='tr'{rv xg[o,i,_cut_,_cutlen_];}?s[i:i 2 +]=='bl'{rv xg[o,i,_cut_,_cutlen_];}?s[i:i 2 +]=='cl'{rv xg[o,i,_cut_,_cutlen_];}?s[i:i 2 +]=='wl'{rv xg[o,i,_cut_,_cutlen_];}?s[i:i 2 +]=='fl'{rv xg[o,i,_cut_,_cutlen_];}?s[i:i 2 +]=='if'{rv xg[o,i,_cut_,_cutlen_];}}
+            ?i 4 +<n{?s[i:i 5 +]=='LI.ap'{rv xg[o,i,_cut_,_cutlen_];}?s[i:i 5 +]=='LI.ip'{rv xg[o,i,_cut_,_cutlen_];}}
+            ?vi[c]>0{_tq_:=vo[s,i];_tj_:=sw[s,_tq_[1]];?_tj_<n{if ?tb[s,_tj_]=='='{rv xg[o,i,_cut_,_cutlen_];}ei ?tb[s,_tj_]==':'{rv xg[o,i,_cut_,_cutlen_];}ee{_uc_:=tb[s,_tj_];if ?[_uc_=='+']/[_uc_=='-']{_uk_:=sw[s,_tj_1+];if ?_uk_<n{if ?tb[s,_uk_]==_uc_{_ud_@i:=gi[o];if ?[_ud_==1]/[_multi_==2]{rv xg[o,i,_cut_,_cutlen_];}}}}}}}
         }
-        _np_@i:=0;_np_=vj[s,i,o,1];?_np_>=0{i=_np_;cl;}q:=BN.nv[];
+        q:=bv[s,i];?q!=nn{LI.ap[o,q[0]];i=sw[s,q[1]];cl;}
+        _np_@i:=0;_np_=vj[s,i,o,1];?_np_>=0{i=_np_;cl;}q=nn;
         _np_=vk[s,i,o];?_np_>=0{i=_np_;cl;}
         _np_=vq[s,i,o];?_np_>=0{i=_np_;cl;}
         q=fc[s,i];
@@ -1068,21 +1183,20 @@
         q=nz[s,i];?q!=nn{LI.ap[o,q[0]];i=sw[s,q[1]];cl;}
         q=fp[s,i];if ?q!=nn{LI.ap[o,q[0]];i=q[1];}
         ei ?dg[c]==1 {
-            q=nu[s,i];LI.ap[o,IR.aa[1,q[0]]];i=q[1];
+            q=uq[s,i];LI.ap[o,q[0]];i=q[1];
         }
         ei ?vi[c]>0 {
-            q:=vo[s,i];LI.ap[o,IR.aa[2,q[0]]];i=q[1];
+            q:=vo[s,i];LI.ap[o,jp[s,i,q[0]]];i=q[1];
         }
         ei ?vv[c,o]==1{i=i 1 +;}
-        ei ?c=='/' {
-            if ?i 1 +<n{if ?tb[s,i 1 +]=='/'{LI.ap[o,IR.ah[14]];i=i 2 +;}ee{LI.ap[o,IR.ag[55]];i=i 1 +;}}
-            ee{LI.ap[o,IR.ag[55]];i=i 1 +;}
-        }
-        ee {er'N2 unsupported expression token';}
+        ei ?c=='/'{i=zz[s,i,o];}
+        ee {er jd[s,i,'SLUG P001: Unsupported expression token. Check the operands, postfix operator and delimiters ($, ; or brackets where needed).'];}
         i=sw[s,i];
     }
-    ?ln[o]>0{rv [o,i];}er'N2 empty expression';
+    ?ln[o]>0{rv xg[o,i,_cut_,_cutlen_];}er jd[s,i,'SLUG P319: Empty expression.'];
 }
+
+~xg o i@i c@i l@i {if ?c>=0{if ?gi[o]!=1{wl ?ln[o]>l{LI.pp[o];}rv [o,c];}}rv [o,i];}
 
 ##! C16 ASCII character-literal lowering for comparison operands.
 ##! The current native scalar representation is byte-oriented; map a decoded
@@ -1098,74 +1212,89 @@
     ?c=='['{rv 91;}?c=='\\'{rv 92;}?c==']'{rv 93;}?c=='^'{rv 94;}?c=='_'{rv 95;}?c=='`'{rv 96;}
     a='abcdefghijklmnopqrstuvwxyz';i=0;n=ln[a];wl ?i<n {?tb[a,i]==c{rv i 97 +;}i=i 1 +;}
     ?c=='\{'{rv 123;}?c=='|'{rv 124;}?c=='\}'{rv 125;}?c=='~'{rv 126;}
-    er'C16 comparison character literal must be ASCII';
+    er'SLUG P118: Comparison character literal must be ASCII.';
 }
 
 ~od s@s i@i {
-    i=sw[s,i];n@i:=ln[s];?i>=n{er'N2 expected comparison operand';}
+    i=sw[s,i];n@i:=ln[s];?i>=n{er jd[s,i,'SLUG P328: Expected comparison operand.'];}
     c:=tb[s,i];
     if ?dg[c]==1 {q:=nu[s,i];rv [IR.aa[1,q[0]],q[1]];}
-    ei ?vi[c]>0 {q:=vo[s,i];rv [IR.aa[2,q[0]],q[1]];}
-    ei ?c=='\'' {q:=qs[s,i];?ln[q[0]]!=1{er'C16 comparison character literal requires exactly one ASCII character';}rv [IR.aa[1,cb[q[0]]],q[1]];}
-    er'N2 comparison operands are integer literals, ASCII character literals, or locals';
+    ei ?vi[c]>0 {q:=vo[s,i];rv [jp[s,i,q[0]],q[1]];}
+    ei ?c=='\'' {q:=qs[s,i];?ln[q[0]]!=1{er jd[s,i,'SLUG P119: Comparison character literal requires exactly one ASCII character.'];}rv [IR.aa[1,cb[q[0]]],q[1]];}
+    er jd[s,i,'SLUG P318: Comparison operands are integer literals, ASCII character literals, or locals.'];
 }
 
 ##! C17 condition-side RPN expression parser. k=0 parses the left side and stops
 ##! before a comparison operator or '{'; k=1 parses the right side and stops at '{'.
 ##! Raw one-character quoted literals retain C16 scalar/ASCII condition semantics.
+~gi e {d@i:=0;i@i:=0;n@i:=ln[e];wl ?i<n{t:=e[i];o@i:=t[0];if ?[o==3]/[o==4]/[o==5]/[o==14]/[o==15]/[o==39]/[o==55]/[o==65]/[o==89]{?d<2{rv 0;}d=d 1 -;}ee{d=d 1 +;}i=i 1 +;}rv d;}
 ~ce s@s i@i k {
     o:=[];n@i:=ln[s];i=sw[s,i];
-    if ?k==1{_dq_:=dn[s,i];?_dq_!=nn{rv _dq_;}}
+    _dq_:=dn[s,i];?_dq_!=nn{rv _dq_;}
     wl ?i<n {
         c:=tb[s,i];
-        if ?c=='\{' {?ln[o]==0{er'C17 empty condition expression';}rv [o,i];}
+        if ?[c=='\{']/[c==']']/[c==',']/[c==';']/[c=='|']/[c=='\}']{?ln[o]==0{er jd[s,i,'SLUG P122: Condition is empty. Supply a value or comparison after ?.'];}rv [o,i];}
+        ##! A complete value before + or / is a preferred Boolean atom, unless
+        ##! the operator is terminal or is exact // integer division.
+        if ?ln[o]>0{if ?[c=='+']/[c=='/']{_logic_:=1;
+         _next_:=sw[s,i 1 +];if ?_next_>=n{_logic_=0;}ee{_ch_:=tb[s,_next_];?[_ch_=='\{']/[_ch_==']']/[_ch_==',']/[_ch_==';']/[_ch_=='\}']/[_ch_=='=']/[_ch_=='>']/[_ch_=='<']/[_ch_=='|']/[_ch_=='+']/[_ch_=='/']{_logic_=0;}}
+         if ?_logic_==1{?gi[o]==1{rv [o,i];}}
+        }}
         if ?k==0 {
-            ?c=='='{?ln[o]==0{er'C17 empty comparison left expression';}rv [o,i];}
-            ?c=='!'{?ln[o]==0{er'C17 empty comparison left expression';}rv [o,i];}
-            ?c=='<'{?ln[o]==0{er'C17 empty comparison left expression';}rv [o,i];}
-            ?c=='>'{?ln[o]==0{er'C17 empty comparison left expression';}rv [o,i];}
+            ?c=='='{?ln[o]==0{er jd[s,i,'SLUG P121: Comparison is missing its left operand. Supply both operands for binary comparisons.'];}rv [o,i];}
+            ?c=='!'{?ln[o]==0{er jd[s,i,'SLUG P121: Comparison is missing its left operand. Supply both operands for binary comparisons.'];}rv [o,i];}
+            ?c=='<'{?ln[o]==0{er jd[s,i,'SLUG P121: Comparison is missing its left operand. Supply both operands for binary comparisons.'];}rv [o,i];}
+            ?c=='>'{?ln[o]==0{er jd[s,i,'SLUG P121: Comparison is missing its left operand. Supply both operands for binary comparisons.'];}rv [o,i];}
         }
-        _np_@i:=0;_np_=vj[s,i,o,0];?_np_>=0{i=_np_;cl;}q:=BN.nv[];
+        if ?ln[o]>0{
+            ?gq[s,i]==1{rv [o,i];}
+            if ?i 1 +<n{if ?[s[i:i 2 +]=='rv']/[s[i:i 2 +]=='co']/[s[i:i 2 +]=='wl']/[s[i:i 2 +]=='if']/[s[i:i 2 +]=='fl']/[s[i:i 2 +]=='tr']/[s[i:i 2 +]=='bl']/[s[i:i 2 +]=='cl']/[s[i:i 2 +]=='er']/[s[i:i 2 +]=='+:']{rv [o,i];}}
+            if ?vi[c]>0{_v_:=vo[s,i];_j_:=sw[s,_v_[1]];if ?_j_<n{if ?tb[s,_j_]==':'{rv [o,i];}ei ?tb[s,_j_]=='='{if ?_j_ 1 +<n{?tb[s,_j_ 1 +]!='='{rv [o,i];}}}}}
+        }
+        q:=ax[s,i];if ?q!=nn{LI.ap[o,q[0]];i=sw[s,q[1]];cl;}
+        _np_@i:=0;_np_=vj[s,i,o,0];?_np_>=0{i=_np_;cl;}q=nn;
         _np_=vk[s,i,o];?_np_>=0{i=_np_;cl;}
         _np_=vq[s,i,o];?_np_>=0{i=_np_;cl;}
         q=fc[s,i];?q!=nn{LI.ap[o,q[0]];i=sw[s,q[1]];cl;}
         q=nz[s,i];?q!=nn{LI.ap[o,q[0]];i=sw[s,q[1]];cl;}
         q=fp[s,i];if ?q!=nn{LI.ap[o,q[0]];i=q[1];}
-        ei ?dg[c]==1 {q=nu[s,i];LI.ap[o,IR.aa[1,q[0]]];i=q[1];}
-        ei ?vi[c]>0 {q:=vo[s,i];LI.ap[o,IR.aa[2,q[0]]];i=q[1];}
+        ei ?dg[c]==1 {q=uq[s,i];LI.ap[o,q[0]];i=q[1];}
+        ei ?vi[c]>0 {q:=vo[s,i];LI.ap[o,jp[s,i,q[0]]];i=q[1];}
         ei ?c=='\'' {q:=qs[s,i];if ?ln[q[0]]==1{_chr_:=IR.aa[1,cb[q[0]]];LI.ap[_chr_,q[0]];LI.ap[o,_chr_];}ee{LI.ap[o,IR.aa[20,q[0]]];}i=q[1];}
         ei ?vv[c,o]==1{i=i 1 +;}
-        ei ?c=='/' {?i 1 +>=n{er'C17 true division condition is incomplete';}?tb[s,i 1 +]!='/'{er'C17 true division condition is incomplete';}LI.ap[o,IR.ah[14]];i=i 2 +;}
-        ee {er'C17 unsupported condition-expression token';}
+        ei ?c=='/'{i=zz[s,i,o];}
+        ee {er jd[s,i,'SLUG P002: Unsupported condition-expression token. Check the comparison or Boolean expression.'];}
         i=sw[s,i];
     }
-    er'C17 condition requires block';
+    ?ln[o]>0{rv [o,i];}er jd[s,i,'SLUG P120: Condition requires expression.'];
 }
 
 ##! Collapse a one-token scalar expression back to the original simple operand IR.
 ~zy e {
-    ?ln[e]==1{t:=e[0];?t[0]==1{_ot_:=IR.aa[1,t[1]];?ln[t]>2{LI.ap[_ot_,t[2]];}rv _ot_;}?t[0]==2{rv IR.aa[2,t[1]];}?t[0]==20{rv IR.aa[4,e];}?t[0]==22{rv IR.aa[4,e];}?t[0]==27{rv IR.aa[4,e];}}
+    ?ln[e]==1{t:=e[0];?t[0]==1{_ot_:=IR.aa[1,t[1]];?ln[t]>2{LI.ap[_ot_,t[2]];}rv _ot_;}?t[0]==2{_ot_:=IR.aa[2,t[1]];?ln[t]>2{LI.ap[_ot_,t[2]];}rv _ot_;}?t[0]==20{rv IR.aa[4,e];}?t[0]==22{rv IR.aa[4,e];}?t[0]==27{rv IR.aa[4,e];}}
     rv IR.aa[3,e];
 }
 
 ##! C59 grouped Boolean condition support. Groups use [] with + as AND and / as OR.
 ~gk s@s i@i {
-    n@i:=ln[s];?i>=n{er'C59 Boolean group missing [';}?tb[s,i]!='['{er'C59 Boolean group missing [';}d@i:=1;j:=i 1 +;
+    n@i:=ln[s];?i>=n{er jd[s,i,'SLUG P216: Boolean group missing [.'];}?tb[s,i]!='['{er jd[s,i,'SLUG P216: Boolean group missing [.'];}d@i:=1;j:=i 1 +;
     wl ?j<n {
         if ?tb[s,j]=='\''{q:=qs[s,j];j=q[1];cl;}
         if ?tb[s,j]=='['{d=d 1 +;}
         ei ?tb[s,j]==']'{d=d 1 -;?d==0{rv j;}}
         j=j 1 +;
     }
-    er'C59 unterminated Boolean group';
+    er jd[s,i,'SLUG P230: Unterminated Boolean group.'];
 }
 
 ~gp s@s i@i {
-    i=sw[s,i];n@i:=ln[s];?i>=n{er'C59 Boolean primary missing';}
-    if ?tb[s,i]=='!' {q:=gp[s,i 1 +];rv [[9,q[0]],q[1]];}
-    ?tb[s,i]!='['{er'C59 grouped Boolean operands must use []';}
-    e:=gk[s,i];u:=s[i 1 +:e];x:='{ ';x=x[0:1];u=sx[u,x];q:=cp[u,0];k:=sw[u,q[1]];?k>=ln[u]{er'C59 Boolean group parse failed';}?tb[u,k]!='\{'{er'C59 Boolean group did not terminate cleanly';}
-    rv [q[0],e 1 +];
+ i=sw[s,i];n@i:=ln[s];?i>=n{er jd[s,i,'SLUG P218: Boolean primary missing.'];}
+ if ?tb[s,i]=='!' {
+  j:=sw[s,i 1 +];_invoke_:=0;if ?j<n{if ?vi[tb[s,j]]>0{q:=vo[s,j];j=sw[s,q[1]];?j<n{?tb[s,j]=='['{_invoke_=1;}}}}
+  ?_invoke_==0{q:=gp[s,i 1 +];rv [[9,q[0]],q[1]];}
+ }
+ if ?tb[s,i]=='['{e:=gk[s,i];u:=s[i 1 +:e];x:='{ ';x=x[0:1];u=sx[u,x];q:=cp[u,0];k:=sw[u,q[1]];?k>=ln[u]{er jd[s,i,'SLUG P217: Boolean group parse failed.'];}?tb[u,k]!='\{'{er jd[s,i,'SLUG P215: Boolean group did not terminate cleanly.'];}rv [q[0],e 1 +];}
+ rv gg[s,i];
 }
 
 ~ga s@s i@i {
@@ -1181,18 +1310,20 @@
 }
 
 ##! Parse comparison after the leading '?'. Caller consumes the following '{'.
-~cp s@s i@i {
-    i=sw[s,i];_bn_:=ln[s];?i<_bn_{if ?tb[s,i]=='['{_bq_:=go[s,i];rv _bq_;}ei ?tb[s,i]=='!'{_bq_:=go[s,i];rv _bq_;}}
-    a:=ce[s,i,0];l:=zy[a[0]];i=sw[s,a[1]];n@i:=ln[s];?i>=n{er'N2 expected comparison operator';}
+~cp s@s i@i {rv go[s,i];}
+~gg s@s i@i {
+    i=sw[s,i];
+    a:=ce[s,i,0];l:=zy[a[0]];i=sw[s,a[1]];n@i:=ln[s];?i>=n{rv [[12,l],i];}
     ##! V1 plain Boolean atom: preserve truthiness as its own condition node.
-    ?tb[s,i]=='\{'{rv [[12,l],i];}
+    _tail_:=tb[s,i];if ?[_tail_=='\{']/[_tail_=='+']/[_tail_=='/']/[_tail_==']']/[_tail_==',']/[_tail_==';']/[_tail_=='|']/[_tail_=='\}']{rv [[12,l],i];}
+    if ?i 1 +<n{_word_:=s[i:i 2 +];if ?[_word_=='co']/[_word_=='rv']/[_word_=='wl']/[_word_=='if']/[_word_=='fl']/[_word_=='tr']/[_word_=='bl']/[_word_=='cl']/[_word_=='er']/[_word_=='+:']{?gi[a[0]]==1{rv [[12,l],i];}}}
     o:=0;
     if ?tb[s,i]=='=' {
-        j:=ww[s,i 1 +];?j>=n{er'N2 expected ==';}?tb[s,j]!='='{er'N2 expected ==';}
+        j:=ww[s,i 1 +];?j>=n{er jd[s,i,'SLUG P323: Expected ==.'];}?tb[s,j]!='='{er jd[s,i,'SLUG P323: Expected ==.'];}
         k:=ww[s,j 1 +];if ?k<n{if ?tb[s,k]=='='{o=10;i=k 1 +;}ee{o=1;i=j 1 +;}}ee{o=1;i=j 1 +;}
     }
     ei ?tb[s,i]=='!' {
-        j:=ww[s,i 1 +];?j>=n{er'N2 expected !=';}?tb[s,j]!='='{er'N2 expected !=';}
+        j:=ww[s,i 1 +];?j>=n{er jd[s,i,'SLUG P320: Expected !=.'];}?tb[s,j]!='='{er jd[s,i,'SLUG P320: Expected !=.'];}
         k:=ww[s,j 1 +];if ?k<n{if ?tb[s,k]=='='{o=11;i=k 1 +;}ee{o=2;i=j 1 +;}}ee{o=2;i=j 1 +;}
     }
     ei ?tb[s,i]=='<' {
@@ -1201,7 +1332,7 @@
     ei ?tb[s,i]=='>' {
         j:=ww[s,i 1 +];if ?j<n{if ?tb[s,j]=='='{o=6;i=j 1 +;}ee{o=5;i=i 1 +;}}ee{o=5;i=i 1 +;}
     }
-    ee {er'N2 unsupported comparison';}
+    ee {er jd[s,i,'SLUG P005: Unsupported comparison. Use a supported comparison operator and compatible operands.'];}
     b:=ce[s,i,1];r:=zy[b[0]];
     rv [IR.cn[o,l,r],b[1]];
 }
@@ -1210,7 +1341,7 @@
 ##! exactly one quoted literal; otherwise retain the full RPN expression for typed lowering.
 ~pc s@s i@i {
     n@i:=ln[s];?i 1 +>=n{rv nn;}?s[i:i 2 +]!='co'{rv nn;}
-    i=sw[s,i 2 +];?i>=n{er'C49 co requires expression';}
+    i=sw[s,i 2 +];?i>=n{er jd[s,i,'SLUG P165: Co requires expression.'];}
     ##! Compiler-private finalizer stderr/report/exit forms, consumed after class lowering.
     if ?tb[s,i]=='!' {
         ##! A callable-value print `co!f[...]` is public SLUG syntax, not
@@ -1218,28 +1349,29 @@
         ##! Recognize the explicit argument bracket before selecting the
         ##! private report grammar (which remains available for `co!?`/`co!!`).
         _lj_:=sw[s,i 1 +];_call_:=0;
+        if ?_lj_<n{if ?tb[s,_lj_]=='$'{_nf_:=fn[s,_lj_];if ?_nf_!=nn{_nq_:=sw[s,_nf_[1]];?_nq_<n{?tb[s,_nq_]=='['{_call_=1;}}}}}
         if ?_lj_<n{if ?vi[tb[s,_lj_]]>0{
             _lv_:=vo[s,_lj_];_lk_:=sw[s,_lv_[1]];
             if ?_lk_<n{?_lk_>=0{?tb[s,_lk_]=='['{_call_=1;}}}
         }}
         if ?_call_==1{
             q:=ex[s,i];_ps_:=rl[q[0]];
-            ?ln[_ps_]!=1{er'L1 callable console expression must yield one value';}
+            ?ln[_ps_]!=1{er jd[s,i,'SLUG P292: Callable console expression must yield one value.'];}
             rv [IR.ab[30,q[0],0],q[1]];
         }
-        j:=sw[s,i 1 +];?j>=n{er'C49 incomplete internal finalizer report';}
+        j:=sw[s,i 1 +];?j>=n{er jd[s,i,'SLUG P166: Incomplete internal finalizer report.'];}
         if ?tb[s,j]=='!' {j=sw[s,j 1 +];?j<n{?tb[s,j]==';'{j=j 1 +;}}rv [[30,[IR.aa[1,66]],0,3],j];}
         _fl_:=1;?tb[s,j]=='?'{_fl_=2;j=sw[s,j 1 +];}
-        q:=ex[s,j];?_fl_>0{?ln[rl[q[0]]]!=1{er'C59 finalizer report expression must yield one value';}}
+        q:=ex[s,j];?_fl_>0{?ln[rl[q[0]]]!=1{er jd[s,i,'SLUG P222: Finalizer report expression must yield one value.'];}}
         rv [[30,q[0],0,_fl_],q[1]];
     }
-    if ?tb[s,i]!='['{q:=ex[s,i];_ps_:=rl[q[0]];?ln[_ps_]!=1{er'C59 console expression must yield one value';}rv [IR.ab[30,q[0],0],q[1]];}
-    j:=sw[s,i 1 +];?j>=n{er'C49 co requires expression';}q:=BN.nv[];k:=0;
+    if ?tb[s,i]!='['{q:=ex[s,i];_ps_:=rl[q[0]];?ln[_ps_]!=1{er jd[s,i,'SLUG P006: Console expression must yield exactly one value. Check operands and postfix operators; use $ to separate adjacent integer operands.'];}rv [IR.ab[30,q[0],0],q[1]];}
+    j:=sw[s,i 1 +];?j>=n{er jd[s,i,'SLUG P165: Co requires expression.'];}q:=nn;k:=0;
     if ?tb[s,j]=='\'' {
         q=qs[s,j];k=sw[s,q[1]];
         if ?q[2]==0{if ?k<n{if ?tb[s,k]==']'{k=sw[s,k 1 +];?k<n{?tb[s,k]==';'{k=k 1 +;}}rv [IR.aa[3,q[0]],k];}}}
     }
-    q=ae[s,j];_pt_:=rl[q[0]];?ln[_pt_]!=1{er'C59 console expression must yield one value';}k=sw[s,q[1]];vz[s,k,n,93,'C49 co missing close bracket'];
+    q=ae[s,j];_pt_:=rl[q[0]];?ln[_pt_]!=1{er jd[s,i,'SLUG P006: Console expression must yield exactly one value. Check operands and postfix operators; use $ to separate adjacent integer operands.'];}k=sw[s,q[1]];vz[s,k,n,93,'SLUG P164: Console output expected a closing ] after one expression. Check for extra commas or operands; co42 is also valid without brackets.'];
     k=sw[s,k 1 +];?k<n{?tb[s,k]==';'{k=k 1 +;}}rv [IR.ab[30,q[0],0],k];
 }
 
@@ -1249,24 +1381,16 @@
     n@i:=ln[s];j:=i;
     if ?i 3 +<n{if ?s[i:i 3 +]=='LI.'{j=i 3 +;}}
     ?j 2 +>=n{rv nn;}?s[j:j 2 +]!='ap'{rv nn;}j=sw[s,j 2 +];?j>=n{rv nn;}?tb[s,j]!='['{rv nn;}
-    j=sw[s,j 1 +];a:=ae[s,j];j=sw[s,a[1]];vz[s,j,n,44,'C24 append missing comma'];
-    j=sw[s,j 1 +];v:=ae[s,j];j=sw[s,v[1]];vz[s,j,n,93,'C24 append missing close bracket'];
+    j=sw[s,j 1 +];a:=ae[s,j];j=sw[s,a[1]];vz[s,j,n,44,'SLUG P134: Append missing comma.'];
+    j=sw[s,j 1 +];v:=ae[s,j];j=sw[s,v[1]];vz[s,j,n,93,'SLUG P133: Append missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];
     j=sw[s,j 1 +];_aj_:=j;if ?j<n{if ?tb[s,j]==';'{_aj_=j 1 +;}}
-    x:=a[0];y:=v[0];g:=0;_ao_:=BN.nv[];_vo_:=BN.nv[];t:=BN.nv[];
+    x:=a[0];y:=v[0];g:=0;_ao_:=nn;_vo_:=nn;t:=nn;
     if ?ln[x]==1{t=x[0];if ?t[0]==1{_ao_=t;}ei ?t[0]==2{_ao_=t;}ee{g=1;}}ee{g=1;}
     if ?ln[y]==1{t=y[0];if ?t[0]==1{_vo_=t;}ei ?t[0]==2{g=1;}ee{g=1;}}ee{g=1;}
     ?g==0{rv [IR.ab[16,_ao_,_vo_],_aj_];}rv [IR.ab[25,x,y],_aj_];
 }
 ##! C63 private LI.ip insert statement: three full expression operands.
-~ui s@s i@i {
-    n@i:=ln[s];?i 5 +>=n{rv nn;}?s[i:i 5 +]!='LI.ip'{rv nn;}
-    j:=sw[s,i 5 +];?j>=n{rv nn;}?tb[s,j]!='['{rv nn;}
-    a:=ae[s,j 1 +];j=sw[s,a[1]];?j>=n{er'C63 LI.ip missing index';}?tb[s,j]!=','{er'C63 LI.ip missing comma';}
-    q:=ae[s,j 1 +];j=sw[s,q[1]];?j>=n{er'C63 LI.ip missing value';}?tb[s,j]!=','{er'C63 LI.ip missing second comma';}
-    v:=ae[s,j 1 +];j=sw[s,v[1]];vz[s,j,n,93,'C63 LI.ip missing close bracket'];
-    j=sw[s,j 1 +];?j<n{?tb[s,j]==';'{j=j 1 +;}}
-    rv [[68,a[0],q[0],v[0]],j];
-}
+~ui s@s i@i {n@i:=ln[s];?i 5 +>=n{rv nn;}?s[i:i 5 +]!='LI.ip'{rv nn;}q:=xj[s,i];?q==nn{rv nn;}j:=sw[s,q[1]];?j<n{?tb[s,j]==';'{j=j 1 +;}}rv [IR.aa[36,[q[0]]],j];}
 
 ##! C14 compiler-used canonical final-pop statement. Return value is intentionally discarded in this subset.
 ~pl s@s i@i {
@@ -1277,7 +1401,7 @@
         if ?ln[_px_]==1{_po_:=_px_[0];if ?_po_[0]==1{rv [IR.aa[23,_po_],_pj_];}ei ?_po_[0]==2{rv [IR.aa[23,_po_],_pj_];}}
         rv [IR.aa[27,_px_],_pj_];
     }
-    j=sw[s,j 1 +];a:=ae[s,j];j=sw[s,a[1]];vz[s,j,n,93,'C29 LI.pp missing close bracket'];
+    j=sw[s,j 1 +];a:=ae[s,j];j=sw[s,a[1]];vz[s,j,n,93,'SLUG P137: LI.pp missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];
     j=sw[s,j 1 +];_pj_:=j;if ?j<n{if ?tb[s,j]==';'{_pj_=j 1 +;}}
     x:=a[0];if ?ln[x]==1{t:=x[0];if ?t[0]==1{rv [IR.aa[23,t],_pj_];}ei ?t[0]==2{rv [IR.aa[23,t],_pj_];}}
     rv [IR.aa[27,x],_pj_];
@@ -1290,15 +1414,15 @@
     n@i:=ln[s];?i>=n{rv nn;}?vi[tb[s,i]]==0{rv nn;}q:=vo[s,i];j:=sw[s,q[1]];?j>=n{rv nn;}?tb[s,j]!='['{rv nn;}
     _ix_:=[];z@i:=1;
     wl ?z>0 {
-        j=sw[s,j 1 +];?j>=n{er'C63 indexed assignment missing key/index';}
-        a:=ae[s,j];LI.ap[_ix_,a[0]];j=sw[s,a[1]];vz[s,j,n,93,'C63 indexed assignment missing close bracket'];
+        j=sw[s,j 1 +];?j>=n{er jd[s,i,'SLUG P259: Indexed assignment missing key/index.'];}
+        a:=ae[s,j];LI.ap[_ix_,a[0]];j=sw[s,a[1]];vz[s,j,n,93,'SLUG P258: Indexed assignment missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];
         j=sw[s,j 1 +];z=0;if ?j<n{if ?tb[s,j]=='['{z=1;}}
     }
-    ?j>=n{er'C63 indexed assignment missing assignment';}_md_:=0;
-    if ?tb[s,j]==':'{_md_=1;j=sw[s,j 1 +];?j>=n{er'C63 indexed assignment missing =';}?tb[s,j]!='='{er'C63 indexed assignment missing =';}j=sw[s,j 1 +];}
+    ?j>=n{er jd[s,i,'SLUG P257: Indexed assignment missing assignment.'];}_md_:=0;
+    if ?tb[s,j]==':'{_md_=1;j=sw[s,j 1 +];?j>=n{er jd[s,i,'SLUG P256: Indexed assignment missing =.'];}?tb[s,j]!='='{er jd[s,i,'SLUG P256: Indexed assignment missing =.'];}j=sw[s,j 1 +];}
     ei ?tb[s,j]=='='{j=sw[s,j 1 +];}
-    ee{er'C63 indexed assignment expects = or :=';}
-    v:=ex[s,j];_bs_:=[IR.aa[2,q[0]]];_ni_:=ln[_ix_];?_ni_==0{er'C63 indexed assignment missing key/index';}
+    ee{er jd[s,i,'SLUG P255: Indexed assignment expects = or :=.'];}
+    v:=ex[s,j];_bs_:=[jp[s,i,q[0]]];_ni_:=ln[_ix_];?_ni_==0{er jd[s,i,'SLUG P259: Indexed assignment missing key/index.'];}
     ##! Certified V1 semantics: chained assignment a[i][j]=v mutates the final
     ##! container. Normalize every prefix index into an ordinary generic index
     ##! read, leaving exactly the final index for the runtime set-index operation.
@@ -1309,27 +1433,27 @@
 ##! C54 structured raise/rethrow. Bare er is resolved to the nearest caught error later.
 ~ry s@s i@i {
     n@i:=ln[s];?i 1 +>=n{rv nn;}?s[i:i 2 +]!='er'{rv nn;}j:=sw[s,i 2 +];
-    ?j>=n{rv [IR.aa[33,[]],j];}?tb[s,j]==';'{rv [IR.aa[33,[]],j 1 +];}?tb[s,j]=='\}'{rv [IR.aa[33,[]],j];}
+    ?j>=n{rv [IR.aa[33,[]],j];}?tb[s,j]==';'{rv [IR.aa[33,[]],j 1 +];}?tb[s,j]=='\}'{rv [IR.aa[33,[]],j];}?fh[s,j]==1{rv [IR.aa[33,[]],j];}
     q:=ex[s,j];rv [IR.aa[33,q[0]],q[1]];
 }
 
 ##! C54 try/catch/finally parser. At least one catch/finally arm is required.
 ##! Catch binding is optional and is resolved in a fresh lexical scope.
-~ty s@s i@i r d {
-    n@i:=ln[s];?i 1 +>=n{rv nn;}?s[i:i 2 +]!='tr'{rv nn;}j:=sw[s,i 2 +];?j>=n{er'C54 try missing block';}?tb[s,j]!='\{'{er'C54 try missing block';}
-    q:=pg[s,j 1 +,1,r,d];_tb_:=q[0];j=sw[s,q[1]];_cn_:=BN.nv[];_cb_:=BN.nv[];_fb_:=BN.nv[];_has_:=0;
-    if ?j 1 +<n{if ?s[j:j 2 +]=='ca'{_has_=1;j=sw[s,j 2 +];?j>=n{er'C54 catch missing block';}
+~jy s@s i@i r d {
+    n@i:=ln[s];?i 1 +>=n{rv nn;}?s[i:i 2 +]!='tr'{rv nn;}j:=sw[s,i 2 +];?j>=n{er jd[s,i,'SLUG P192: Try missing block. Check the construct header and its explicitly written block delimiters.'];}?tb[s,j]!='\{'{er jd[s,i,'SLUG P192: Try missing block. Check the construct header and its explicitly written block delimiters.'];}
+    q:=pg[s,j 1 +,1,r,d];_tb_:=q[0];j=sw[s,q[1]];_cn_:=nn;_cb_:=nn;_fb_:=nn;_has_:=0;
+    if ?j 1 +<n{if ?s[j:j 2 +]=='ca'{_has_=1;j=sw[s,j 2 +];?j>=n{er jd[s,i,'SLUG P190: Catch missing block. Check the construct header and its explicitly written block delimiters.'];}
         if ?tb[s,j]!='\{'{_cx_:=vo[s,j];_cn_=_cx_[0];j=sw[s,_cx_[1]];}
-        ?j>=n{er'C54 catch missing block';}?tb[s,j]!='\{'{er'C54 catch missing block';}_bp_:=pg[s,j 1 +,1,r,d];_cb_=_bp_[0];j=sw[s,_bp_[1]];
+        ?j>=n{er jd[s,i,'SLUG P190: Catch missing block. Check the construct header and its explicitly written block delimiters.'];}?tb[s,j]!='\{'{er jd[s,i,'SLUG P190: Catch missing block. Check the construct header and its explicitly written block delimiters.'];}_bp_:=pg[s,j 1 +,1,r,d];_cb_=_bp_[0];j=sw[s,_bp_[1]];
     }}
-    if ?j 1 +<n{if ?s[j:j 2 +]=='fn'{_has_=1;j=sw[s,j 2 +];?j>=n{er'C54 finally missing block';}?tb[s,j]!='\{'{er'C54 finally missing block';}_fx_:=pg[s,j 1 +,1,r,d];_fb_=_fx_[0];j=_fx_[1];}}
-    ?_has_==0{er'C54 try requires catch or finally';}if ?_fb_==nn{_fb_=[];}if ?_cb_==nn{_cb_=[IR.aa[33,[]]];}rv [IR.ae[32,_tb_,_cn_,_cb_,_fb_,nn],j];
+    if ?j 1 +<n{if ?s[j:j 2 +]=='fn'{_has_=1;j=sw[s,j 2 +];?j>=n{er jd[s,i,'SLUG P191: Finally missing block. Check the construct header and its explicitly written block delimiters.'];}?tb[s,j]!='\{'{er jd[s,i,'SLUG P191: Finally missing block. Check the construct header and its explicitly written block delimiters.'];}_fx_:=pg[s,j 1 +,1,r,d];_fb_=_fx_[0];j=_fx_[1];}}
+    ?_has_==0{er jd[s,i,'SLUG P193: Try requires catch or finally.'];}if ?_fb_==nn{_fb_=[];}if ?_cb_==nn{_cb_=[IR.aa[33,[]]];}rv [IR.ae[32,_tb_,_cn_,_cb_,_fb_,nn],j];
 }
 
 ##! C20 hosted user error. The self-host compiler graph uses static string payloads.
 ~uy s@s i@i {
     n@i:=ln[s];?i 1 +>=n{rv nn;}?s[i:i 2 +]!='er'{rv nn;}j:=sw[s,i 2 +];
-    ?j>=n{er'C20 er requires a static string payload';}q:=qs[s,j];j=sw[s,q[1]];
+    ?j>=n{er jd[s,i,'SLUG P130: Er requires a static string payload.'];}q:=qs[s,j];j=sw[s,q[1]];
     ?j<n{?tb[s,j]==';'{j=j 1 +;}}rv [IR.aa[24,q[0]],j];
 }
 
@@ -1341,7 +1465,7 @@
     wl ?z==1 {
         j=sw[s,j];?j>=n{rv nn;}?vi[tb[s,j]]==0{z=0;cl;}
         _ex_:=0;?tb[s,j]=='_'{_ex_=1;}q:=vo[s,j];LI.ap[a,q[0]];LI.ap[g,_ex_];j=sw[s,q[1]];_ty_:=0;
-        if ?j<n{if ?tb[s,j]=='@'{_ta_=1;_bp_:=j 1 +;?_bp_>=n{er'C57 malformed target type';}_tc_:=tb[s,_bp_];?_tc_=='s'{_ty_=2;}ee{_ty_=1;}j=sw[s,hc[s,j]];}}
+        if ?j<n{if ?tb[s,j]=='@'{_ta_=1;_bp_:=j 1 +;?_bp_>=n{er jd[s,j,'SLUG P203: Malformed target type.'];}_tc_:=tb[s,_bp_];?_tc_=='s'{_ty_=2;}ei ?_tc_=='f'{_ty_=9;}ei ?_tc_=='b'{_ty_=6;}ee{_ty_=1;}j=sw[s,hc[s,j]];}}
         LI.ap[y,_ty_];
         ?j>=n{z=0;cl;}
         if ?tb[s,j]==':'{z=0;}
@@ -1350,25 +1474,31 @@
     }
     ?ln[a]<2{?_ta_==0{rv nn;}}j=sw[s,j];?j>=n{rv nn;}m@i:=0;
     if ?tb[s,j]==':'{
-        j=sw[s,j 1 +];?j>=n{er'C56 expected assignment after :';}
-        if ?tb[s,j]==':'{j=sw[s,j 1 +];?j>=n{er'C56 expected = after ::';}?tb[s,j]!='='{er'C56 expected = after ::';}m=3;j=j 1 +;}
-        ee{?tb[s,j]!='='{er'C56 expected = after :';}m=1;j=j 1 +;}
+        j=sw[s,j 1 +];?j>=n{er jd[s,j,'SLUG P197: Expected assignment after :.'];}
+        if ?tb[s,j]==':'{j=sw[s,j 1 +];?j>=n{er jd[s,j,'SLUG P196: Expected = after ::.'];}?tb[s,j]!='='{er jd[s,j,'SLUG P196: Expected = after ::.'];}m=3;j=j 1 +;}
+        ee{?tb[s,j]!='='{er jd[s,j,'SLUG P195: Expected = after :.'];}m=1;j=j 1 +;}
     }
     ei ?tb[s,j]=='='{m=2;j=j 1 +;}
     ee{rv nn;}
     ##! Duplicate lexical targets are never target-atomic; reject before RHS lowering.
-    _i_:=0;wl ?_i_<ln[a]{_k_:=_i_ 1 +;wl ?_k_<ln[a]{_aa_:=a[_i_];_bb_:=a[_k_];_ea_:=g[_i_];_eb_:=g[_k_];if ?_ea_==0{if ?_eb_==0{?_aa_==_bb_{er'C56 duplicate multi-assignment target';}}}ee{if ?_eb_==1{?se[_aa_,_bb_]{er'C56 duplicate multi-assignment target';}}}_k_=_k_ 1 +;}_i_=_i_ 1 +;}
-    x:=ex[s,j];rv [IR.ad[34,m,a,y,x[0]],x[1]];
+    ##! A sequence of console statements may look like one long target run
+    ##! when statement delimiters are omitted. Repeated co cannot form a
+    ##! valid atomic target list, so let the ordinary console parser resolve it.
+    _coseries_:=0;if ?ln[a]>=3{if ?a[0]==99{if ?a[1]==111{_coseries_=1;}}}
+    ##! V1 prioritizes a complete console followed by a declaration, while ordinary = preserves target runs.
+    if ?_coseries_==1{if ?ln[a]>=4{if ?[m==1]/[m==3]{rv nn;}}}
+    _i_:=0;wl ?_i_<ln[a]{_k_:=_i_ 1 +;wl ?_k_<ln[a]{_aa_:=a[_i_];_bb_:=a[_k_];_ea_:=g[_i_];_eb_:=g[_k_];if ?_ea_==0{if ?_eb_==0{?_aa_==_bb_{?_coseries_==1{rv nn;}co['BAD_TARGETS'];co[i];co[s[i:i 160 +]];co[a];er jd[s,j,'SLUG P194: Duplicate multi-assignment target. Use distinct names within the same scope or module.'];}}}ee{if ?_eb_==1{?se[_aa_,_bb_]{?_coseries_==1{rv nn;}co['BAD_TARGETS'];co[i];co[s[i:i 160 +]];co[a];er jd[s,j,'SLUG P194: Duplicate multi-assignment target. Use distinct names within the same scope or module.'];}}}_k_=_k_ 1 +;}_i_=_i_ 1 +;}
+    x:=nn;if ?ln[a]>1{x=xe[s,j,2];}ee{x=ex[s,j];}rv [IR.ad[34,m,a,y,x[0]],x[1]];
 }
 
 ##! C57 postfix ++/-- on a simple lexical target. This is statement-only,
 ##! matching V1; resolver update semantics preserve undefined/immutable/type checks.
 ~pu s@s i@i {
-    n@i:=ln[s];?i>=n{rv nn;}?vi[tb[s,i]]==0{rv nn;}q:=vo[s,i];v:=q[0];j:=sw[s,q[1]];?j 1 +>=n{rv nn;}
-    _op_:=0;if ?tb[s,j]=='+'{?tb[s,j 1 +]=='+'{_op_=1;}}ei ?tb[s,j]=='-'{?tb[s,j 1 +]=='-'{_op_=2;}}?_op_==0{rv nn;}
-    j=sw[s,j 2 +];?j<n{?tb[s,j]==';'{j=j 1 +;}}
-    e:=[IR.aa[2,v],IR.aa[1,1]];?_op_==1{LI.ap[e,IR.ag[3]];}ee{LI.ap[e,IR.ag[4]];}
-    rv [IR.ab[2,v,e],j];
+    n@i:=ln[s];?i>=n{rv nn;}?vi[tb[s,i]]==0{rv nn;}q:=vo[s,i];v:=q[0];j:=sw[s,q[1]];?j>=n{rv nn;}_uj_:=sw[s,j1+];?_uj_>=n{rv nn;}
+    _op_:=0;if ?tb[s,j]=='+'{?tb[s,_uj_]=='+'{_op_=1;}}ei ?tb[s,j]=='-'{?tb[s,_uj_]=='-'{_op_=2;}}?_op_==0{rv nn;}
+    j=sw[s,_uj_1+];?j<n{?tb[s,j]==';'{j=j 1 +;}}
+    e:=[jp[s,i,v],IR.aa[1,1]];?_op_==1{LI.ap[e,IR.ag[3]];}ee{LI.ap[e,IR.ag[4]];}
+    rv [jq[s,i,IR.ab[2,v,e]],j];
 }
 
 ##! C63 A v111 private candidate: value-producing simple comparison as assignment RHS.
@@ -1381,42 +1511,32 @@
  ei ?tb[s,j]=='='{_mode_=2;j=sw[s,j 1 +];}
  ee{rv nn;}
  j=sw[s,j];?j>=n{rv nn;}?tb[s,j]!='?'{rv nn;}
- _lhs_:=od[s,j 1 +];j=sw[s,_lhs_[1]];?j>=n{er'C63 comparison assignment missing operator';}
- _op_:=0;
- if ?j 2 +<n{if ?s[j:j 3 +]=='!=='{_op_=11;j=j 3 +;}ei ?s[j:j 3 +]=='==='{_op_=10;j=j 3 +;}}
- ?_op_==0{if ?j 1 +<n{if ?s[j:j 2 +]=='=='{_op_=1;j=j 2 +;}ei ?s[j:j 2 +]=='!='{_op_=2;j=j 2 +;}}}
- ?_op_==0{er'C63 comparison assignment expects ==, !=, ===, or !==';}
- _rhs_:=od[s,j];j=sw[s,_rhs_[1]];
- _out_:=[];_val0_:=[IR.aa[46,0]];_val1_:=[IR.aa[46,1]];
- if ?_mode_==1{LI.ap[_out_,IR.ab[1,v,_val0_]];}
- ei ?_mode_==3{LI.ap[_out_,IR.ab[19,v,_val0_]];}
- ee{LI.ap[_out_,IR.ab[2,v,_val0_]];}
- LI.ap[_out_,IR.ac[4,IR.cn[_op_,_lhs_[0],_rhs_[0]],[IR.ab[2,v,_val1_]],[]]];
- ?j<n{?tb[s,j]==';'{j=j 1 +;}}
- rv [_out_,j];
+ _bv_:=bv[s,j];_out_:=[];_val_:=[_bv_[0]];
+ if ?_mode_==1{LI.ap[_out_,IR.ab[1,v,_val_]];}ei ?_mode_==3{LI.ap[_out_,IR.ab[19,v,_val_]];}ee{LI.ap[_out_,jq[s,i,IR.ab[2,v,_val_]]];}
+ j=sw[s,_bv_[1]];?j<n{?tb[s,j]==';'{j=j 1 +;}}rv [_out_,j];
 }
 
 ##! Parse one local definition/update or return nn.
 ~az s@s i@i {
     n@i:=ln[s];?i>=n{rv nn;}?vi[tb[s,i]]==0{rv nn;}
-    q:=vo[s,i];v:=q[0];i=sw[s,q[1]];?i>=n{er'N2 expected assignment';}
+    _diagbegin_:=i;q:=vo[s,i];v:=q[0];i=sw[s,q[1]];?i>=n{er jd[s,i,'SLUG P325: Expected assignment.'];}
     k@i:=0;
     if ?tb[s,i]==':' {
-        i=sw[s,i 1 +];?i>=n{er'N2 expected assignment after :';}
+        i=sw[s,i 1 +];?i>=n{er jd[s,i,'SLUG P326: Expected assignment after :.'];}
         if ?tb[s,i]==':' {
-            i=sw[s,i 1 +];?i>=n{er'C9 expected = after ::';}?tb[s,i]!='='{er'C9 expected = after ::';}k=3;i=i 1 +;
+            i=sw[s,i 1 +];?i>=n{er jd[s,i,'SLUG P287: Expected = after ::.'];}?tb[s,i]!='='{er jd[s,i,'SLUG P287: Expected = after ::.'];}k=3;i=i 1 +;
         }
-        ee {?tb[s,i]!='='{er'N2 expected = after :';}k=1;i=i 1 +;}
+        ee {?tb[s,i]!='='{er jd[s,i,'SLUG P322: Expected = after :.'];}k=1;i=i 1 +;}
     }
     ei ?tb[s,i]=='=' {k=2;i=i 1 +;}
-    ee {er'N2 expected :=, ::=, or =';}
+    ee {er jd[s,i,'SLUG P321: Expected :=, ::=, or =.'];}
     ##! A value-producing indexed assignment at the head of an ordinary assignment RHS
     ##! uses the same shortest deterministic boundary as V1. A composite bare inner RHS
     ##! is ambiguous (for example b:=a[0]:=2 3 +) and must reject rather than greedily bind.
-    x:=BN.nv[];_zx_:=zx[s,i,1];if ?_zx_!=nn{x=[[_zx_[0]],_zx_[1]];}ee{x=ex[s,i];}
+    x:=nn;_zx_:=zx[s,i,1];if ?_zx_!=nn{x=[[_zx_[0]],_zx_[1]];}ee{x=ex[s,i];}
     ?k==1{rv [IR.ab[1,v,x[0]],x[1]];}
     ?k==3{rv [IR.ab[19,v,x[0]],x[1]];}
-    rv [IR.ab[2,v,x[0]],x[1]];
+    rv [jq[s,_diagbegin_,IR.ab[2,v,x[0]]],x[1]];
 }
 
 ##! N6 x2/x3/x5[function,args...,result-local]; target-ABI indirect calls.
@@ -1424,16 +1544,16 @@
     n@i:=ln[s];?i 2 +>=n{rv nn;}?tb[s,i]!='x'{rv nn;}c:=tb[s,i 1 +];k@i:=0;
     ?c=='2'{k=2;}?c=='3'{k=3;}?c=='5'{k=5;}?k==0{rv nn;}j:=sw[s,i 2 +];
     ?j>=n{rv nn;}?tb[s,j]!='['{rv nn;}j=sw[s,j 1 +];f:=od[s,j];j=sw[s,f[1]];a:=[];z@i:=0;
-    wl ?z<k { vz[s,j,n,44,'N6 foreign call missing argument comma'];j=sw[s,j 1 +];q:=od[s,j];LI.ap[a,q[0]];j=sw[s,q[1]];z=z 1 +; }
-    vz[s,j,n,44,'N6 foreign call missing result comma'];j=sw[s,j 1 +];q:=vo[s,j];d:=q[0];j=sw[s,q[1]];
-    vz[s,j,n,93,'N6 foreign call missing close bracket'];j=sw[s,j 1 +];
-    ?j>=n{er'N6 foreign call requires semicolon';}?tb[s,j]!=';'{er'N6 foreign call requires semicolon';}
+    wl ?z<k { vz[s,j,n,44,'SLUG P349: Foreign call missing argument comma.'];j=sw[s,j 1 +];q:=od[s,j];LI.ap[a,q[0]];j=sw[s,q[1]];z=z 1 +; }
+    vz[s,j,n,44,'SLUG P351: Foreign call missing result comma.'];j=sw[s,j 1 +];q:=vo[s,j];d:=q[0];j=sw[s,q[1]];
+    vz[s,j,n,93,'SLUG P350: Foreign call missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];j=sw[s,j 1 +];
+    ?j>=n{er jd[s,i,'SLUG P352: Foreign call requires semicolon. This particular construct requires an explicit context delimiter; semicolons are not mandatory for every SLUG statement.'];}?tb[s,j]!=';'{er jd[s,i,'SLUG P352: Foreign call requires semicolon. This particular construct requires an explicit context delimiter; semicolons are not mandatory for every SLUG statement.'];}
     rv [IR.ad[7,k,f[0],a,d],j 1 +];
 }
 
 ##! N6 hl[]; transfers into the target's inert halt loop. Hosted target rejects it.
 ~hs s@s i@i {
-    n@i:=ln[s];j@i:=0;j=vy[s,i,n,104,108];?j>=n{rv nn;}j=sw[s,j 1 +];vz[s,j,n,93,'N6 halt missing close bracket'];j=sw[s,j 1 +];?j>=n{er'N6 halt requires semicolon';}?tb[s,j]!=';'{er'N6 halt requires semicolon';}rv [IR.ah[8],j 1 +];
+    n@i:=ln[s];j@i:=0;j=vy[s,i,n,104,108];?j>=n{rv nn;}j=sw[s,j 1 +];vz[s,j,n,93,'SLUG P353: Halt missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];j=sw[s,j 1 +];?j>=n{er jd[s,i,'SLUG P354: Halt requires semicolon. This particular construct requires an explicit context delimiter; semicolons are not mandatory for every SLUG statement.'];}?tb[s,j]!=';'{er jd[s,i,'SLUG P354: Halt requires semicolon. This particular construct requires an explicit context delimiter; semicolons are not mandatory for every SLUG statement.'];}rv [IR.ah[8],j 1 +];
 }
 
 
@@ -1442,17 +1562,17 @@
 ##! N12 x86 byte port output: po[port,value]; experimental architecture primitive.
 ~kp s@s i@i {
     n@i:=ln[s];j@i:=0;j=vy[s,i,n,112,111];?j>=n{rv nn;}
-    j=sw[s,j 1 +];p:=od[s,j];j=sw[s,p[1]];vz[s,j,n,44,'N12 po missing comma'];
-    j=sw[s,j 1 +];v:=od[s,j];j=sw[s,v[1]];vz[s,j,n,93,'N12 po missing close bracket'];
-    j=sw[s,j 1 +];?j>=n{er'N12 po requires semicolon';}?tb[s,j]!=';'{er'N12 po requires semicolon';}
+    j=sw[s,j 1 +];p:=od[s,j];j=sw[s,p[1]];vz[s,j,n,44,'SLUG P316: Po missing comma.'];
+    j=sw[s,j 1 +];v:=od[s,j];j=sw[s,v[1]];vz[s,j,n,93,'SLUG P315: Po missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];
+    j=sw[s,j 1 +];?j>=n{er jd[s,i,'SLUG P317: Po requires semicolon. This particular construct requires an explicit context delimiter; semicolons are not mandatory for every SLUG statement.'];}?tb[s,j]!=';'{er jd[s,i,'SLUG P317: Po requires semicolon. This particular construct requires an explicit context delimiter; semicolons are not mandatory for every SLUG statement.'];}
     rv [IR.ab[11,p[0],v[0]],j 1 +];
 }
 
 ##! N11 freestanding stack ownership: ss[address]; experimental systems primitive.
 ~ks s@s i@i {
     n@i:=ln[s];j@i:=0;j=vy[s,i,n,115,115];?j>=n{rv nn;}
-    j=sw[s,j 1 +];a:=od[s,j];j=sw[s,a[1]];vz[s,j,n,93,'N11 ss missing close bracket'];
-    j=sw[s,j 1 +];?j>=n{er'N11 ss requires semicolon';}?tb[s,j]!=';'{er'N11 ss requires semicolon';}
+    j=sw[s,j 1 +];a:=od[s,j];j=sw[s,a[1]];vz[s,j,n,93,'SLUG P313: Ss missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];
+    j=sw[s,j 1 +];?j>=n{er jd[s,i,'SLUG P314: Ss requires semicolon. This particular construct requires an explicit context delimiter; semicolons are not mandatory for every SLUG statement.'];}?tb[s,j]!=';'{er jd[s,i,'SLUG P314: Ss requires semicolon. This particular construct requires an explicit context delimiter; semicolons are not mandatory for every SLUG statement.'];}
     rv [IR.aa[10,a[0]],j 1 +];
 }
 
@@ -1461,23 +1581,23 @@
 ~wf s@s i@i {
     n@i:=ln[s];j:=i;
     if ?i 3 +<n{?s[i:i 3 +]=='FS.'{j=i 3 +;}}
-    ?j 2 +>=n{rv nn;}?s[j:j 2 +]!='fw'{rv nn;}j=sw[s,j 2 +];?j>=n{rv nn;}?tb[s,j]!='['{rv nn;}j=sw[s,j 1 +];a:=ae[s,j];j=sw[s,a[1]];vz[s,j,n,44,'C36 fw missing comma'];j=sw[s,j 1 +];b:=ae[s,j];j=sw[s,b[1]];vz[s,j,n,93,'C36 fw missing close bracket'];j=sw[s,j 1 +];?j>=n{er'C36 fw requires semicolon';}?tb[s,j]!=';'{er'C36 fw requires semicolon';}rv [IR.ab[28,a[0],b[0]],j 1 +];
+    ?j 2 +>=n{rv nn;}?s[j:j 2 +]!='fw'{rv nn;}j=sw[s,j 2 +];?j>=n{rv nn;}?tb[s,j]!='['{rv nn;}j=sw[s,j 1 +];a:=ae[s,j];j=sw[s,a[1]];vz[s,j,n,44,'SLUG P149: Fw missing comma.'];j=sw[s,j 1 +];b:=ae[s,j];j=sw[s,b[1]];vz[s,j,n,93,'SLUG P148: Fw missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];j=sw[s,j 1 +];?j>=n{er jd[s,i,'SLUG P150: Fw requires semicolon. This particular construct requires an explicit context delimiter; semicolons are not mandatory for every SLUG statement.'];}?tb[s,j]!=';'{er jd[s,i,'SLUG P150: Fw requires semicolon. This particular construct requires an explicit context delimiter; semicolons are not mandatory for every SLUG statement.'];}rv [IR.ab[28,a[0],b[0]],j 1 +];
 }
 
 ##! C38 explicit dynamic map update mu[map-expression,key-expression,value-expression];
 ~um s@s i@i {
     n@i:=ln[s];j@i:=0;j=vy[s,i,n,109,117];?j>=n{rv nn;}j=sw[s,j 1 +];a:=ae[s,j];j=sw[s,a[1]];
-    vz[s,j,n,44,'C38 mu missing first comma'];
-    j=sw[s,j 1 +];k:=ae[s,j];j=sw[s,k[1]];vz[s,j,n,44,'C38 mu missing second comma'];
-    j=sw[s,j 1 +];v:=ae[s,j];j=sw[s,v[1]];vz[s,j,n,93,'C38 mu missing close bracket'];
-    j=sw[s,j 1 +];?j>=n{er'C38 mu requires semicolon';}?tb[s,j]!=';'{er'C38 mu requires semicolon';}
+    vz[s,j,n,44,'SLUG P154: Mu missing first comma.'];
+    j=sw[s,j 1 +];k:=ae[s,j];j=sw[s,k[1]];vz[s,j,n,44,'SLUG P155: Mu missing second comma.'];
+    j=sw[s,j 1 +];v:=ae[s,j];j=sw[s,v[1]];vz[s,j,n,93,'SLUG P153: Mu missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];
+    j=sw[s,j 1 +];?j>=n{er jd[s,i,'SLUG P156: Mu requires semicolon. This particular construct requires an explicit context delimiter; semicolons are not mandatory for every SLUG statement.'];}?tb[s,j]!=';'{er jd[s,i,'SLUG P156: Mu requires semicolon. This particular construct requires an explicit context delimiter; semicolons are not mandatory for every SLUG statement.'];}
     rv [IR.ac[29,a[0],k[0],v[0]],j 1 +];
 }
 
 ~cs s@s i@i {
     n@i:=ln[s];j@i:=0;j=vy[s,i,n,99,51];?j>=n{rv nn;}
-    j=sw[s,j 1 +];a:=od[s,j];j=sw[s,a[1]];vz[s,j,n,93,'N10 c3 missing close bracket'];
-    j=sw[s,j 1 +];?j>=n{er'N10 c3 requires semicolon';}?tb[s,j]!=';'{er'N10 c3 requires semicolon';}
+    j=sw[s,j 1 +];a:=od[s,j];j=sw[s,a[1]];vz[s,j,n,93,'SLUG P311: C3 missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];
+    j=sw[s,j 1 +];?j>=n{er jd[s,i,'SLUG P312: C3 requires semicolon. This particular construct requires an explicit context delimiter; semicolons are not mandatory for every SLUG statement.'];}?tb[s,j]!=';'{er jd[s,i,'SLUG P312: C3 requires semicolon. This particular construct requires an explicit context delimiter; semicolons are not mandatory for every SLUG statement.'];}
     rv [IR.aa[9,a[0]],j 1 +];
 }
 
@@ -1485,19 +1605,19 @@
 ~ms s@s i@i {
     n@i:=ln[s];?i 2 +>=n{rv nn;}?tb[s,i]!='w'{rv nn;}w:=wd[tb[s,i 1 +]];?w==0{rv nn;}j:=sw[s,i 2 +];
     ?j>=n{rv nn;}?tb[s,j]!='['{rv nn;}j=sw[s,j 1 +];a:=od[s,j];j=sw[s,a[1]];
-    vz[s,j,n,44,'N3 memory store missing comma'];
-    j=sw[s,j 1 +];v:=od[s,j];j=sw[s,v[1]];vz[s,j,n,93,'N3 memory store missing close bracket'];
-    j=sw[s,j 1 +];?j>=n{er'N3 memory store requires semicolon';}?tb[s,j]!=';'{er'N3 memory store requires semicolon';}
+    vz[s,j,n,44,'SLUG P343: Memory store missing comma.'];
+    j=sw[s,j 1 +];v:=od[s,j];j=sw[s,v[1]];vz[s,j,n,93,'SLUG P342: Memory store missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];
+    j=sw[s,j 1 +];?j>=n{er jd[s,i,'SLUG P344: Memory store requires semicolon. This particular construct requires an explicit context delimiter; semicolons are not mandatory for every SLUG statement.'];}?tb[s,j]!=';'{er jd[s,i,'SLUG P344: Memory store requires semicolon. This particular construct requires an explicit context delimiter; semicolons are not mandatory for every SLUG statement.'];}
     rv [IR.ac[6,w,a[0],v[0]],j 1 +];
 }
 
 ##! C56 shortest deterministic return-value atom used for the leading values of
 ##! a declared multi-return. The final value is still parsed by the full RPN parser.
 ~rx s@s i@i {
-    i=sw[s,i];n@i:=ln[s];?i>=n{er'C56 missing return value';}c:=tb[s,i];
+    i=sw[s,i];n@i:=ln[s];?i>=n{er jd[s,i,'SLUG P198: Missing return value.'];}c:=tb[s,i];
     q:=zx[s,i,1];?q!=nn{rv [[q[0]],q[1]];}
     q=ts[s,i];?q!=nn{rv [[q[0]],q[1]];}
-    q=tc[s,i];?q!=nn{rv [[q[0]],q[1]];}
+    q=tc[s,i];?q!=nn{rv [[q[0]],q[1]];}q=ur[s,i];?q!=nn{rv [[q[0]],q[1]];}
     q=fv[s,i];?q!=nn{rv [[q[0]],q[1]];}
     q=kz[s,i];?q!=nn{rv [[q[0]],q[1]];}
     q=rn[s,i];?q!=nn{rv [[q[0]],q[1]];}
@@ -1506,10 +1626,10 @@
     q=fc[s,i];?q!=nn{rv [[q[0]],q[1]];}
     q=nz[s,i];?q!=nn{rv [[q[0]],q[1]];}
     q:=fp[s,i];if ?q!=nn{rv [[q[0]],q[1]];}
-    ei ?dg[c]==1{q=nu[s,i];rv [[IR.aa[1,q[0]]],q[1]];}
+    ei ?dg[c]==1{q=uq[s,i];rv [[q[0]],q[1]];}
     ei ?c=='\''{q=qs[s,i];rv [[IR.aa[20,q[0]]],q[1]];}
-    ei ?vi[c]>0{q=vo[s,i];rv [[IR.aa[2,q[0]]],q[1]];}
-    er'C56 unsupported leading multi-return expression';
+    ei ?vi[c]>0{q=vo[s,i];rv [[jp[s,i,q[0]]],q[1]];}
+    er jd[s,i,'SLUG P199: Unsupported leading multi-return expression.'];
 }
 
 ##! C59 split one complete RPN token stream into its surviving top-level stack
@@ -1521,13 +1641,13 @@
         t:=e[i];o:=t[0];_rb_:=0;
         if ?[o==3]/[o==4]/[o==5]/[o==14]/[o==15]/[o==39]/[o==55]/[o==89]{_rb_=1;}
         if ?_rb_==1{
-            h:=ln[a];?h<2{er'C59 malformed inferred return RPN';}
+            h:=ln[a];?h<2{co['BAD_RETURN_IR'];co[i];co[e];er'SLUG P223: Malformed inferred return RPN.';}
             r:=a[h 1 -];LI.pp[a];h=ln[a];l:=a[h 1 -];LI.pp[a];q:=[[0]];LI.pp[q];j@i:=0;k@i:=ln[l];wl ?j<k{LI.ap[q,l[j]];j=j 1 +;}j=0;k=ln[r];wl ?j<k{LI.ap[q,r[j]];j=j 1 +;}LI.ap[q,t];LI.ap[a,q];
         }
         ee{LI.ap[a,[t]];}
         i=i 1 +;
     }
-    ?ln[a]==0{er'C59 empty inferred return';}rv a;
+    ?ln[a]==0{er'SLUG P221: Empty inferred return.';}rv a;
 }
 
 ##! C56/C59 return statement. Declared arity uses the fixed-width path; r<0 means
@@ -1565,11 +1685,11 @@
             }}
           }}
         }}
-        x:=ex[s,j];a:=rl[x[0]];rv [IR.aa[12,a],x[1]];
+        x:=xe[s,j,1];a:=rl[x[0]];rv [IR.aa[12,a],x[1]];
     }
     ##! A declared multi-return may directly forward one call with compatible arity.
     if ?r>1{_fq_:=fc[s,j];if ?_fq_!=nn{_fj_:=sw[s,_fq_[1]];_fo_:=0;if ?_fj_>=n{_fo_=1;}ee{?_fj_<n{if ?tb[s,_fj_]==';'{_fo_=1;}ei ?tb[s,_fj_]=='\}'{_fo_=1;}}}if ?_fo_==1{?_fj_<n{?tb[s,_fj_]==';'{_fj_=_fj_ 1 +;}}rv [IR.aa[35,_fq_[0]],_fj_];}}}
-    a:=[];k:=r;?k<1{k=1;}z@i:=0;x:=BN.nv[];
+    a:=[];k:=r;?k<1{k=1;}z@i:=0;x:=nn;
     wl ?z<k {
         if ?z 1 +<k{x=rx[s,j];LI.ap[a,x[0]];j=sw[s,x[1]];}
         ee{x=ex[s,j];LI.ap[a,x[0]];j=x[1];}
@@ -1628,20 +1748,6 @@
 
 ##! Parse program/block. z=0 means EOF-terminated root; z=1 means stop at block close.
 ##! r=1 permits function return statements in this block and nested structured blocks.
-##! Parse else-if as a nested conditional immediately. Avoid mixed return-kind
-##! transport through the temporary list of branch bodies.
-~na s@s i@i r d {
-    c:=cp[s,i];i=sw[s,c[1]];n@i:=ln[s];?i>=n{er'C12 expected block after condition';}?tb[s,i]!='\{'{er'C12 expected block after condition';}
-    t:=pg[s,i 1 +,1,r,d];i=sw[s,t[1]];e:=[[0]];LI.pp[e];
-    ?i 1 +<n{
-      if ?s[i:i 2 +]=='ei'{i=sw[s,i 2 +];?i>=n{er'C12 expected ? after ei';}?tb[s,i]!='?'{er'C12 expected ? after ei';}
-        q:=na[s,i 1 +,r,d];LI.ap[e,q[0]];i=q[1];
-      }
-      ei ?s[i:i 2 +]=='ee'{i=sw[s,i 2 +];?i>=n{er'C12 expected block after else';}?tb[s,i]!='\{'{er'C12 expected block after else';}q:=pg[s,i 1 +,1,r,d];e=q[0];i=q[1];}
-    }
-    rv [IR.si[c[0],t[0],e],i];
-}
-
 ~pg s@s i@i z r d {
  o:=[[0]];LI.pp[o];n@i:=ln[s];
  wl ?1 {
@@ -1651,24 +1757,24 @@
       q:=fh[s,i];?q==1{rv [o,i];}
       ?i 1 +<n{?s[i:i 2 +]=='+:'{rv [o,i];}}
   }}}
-  ?i>=n{?z==1{er'N2 missing block close';}rv [o,i];}
+  ?i>=n{?z==1{er jd[s,i,'SLUG P336: Missing block close. Check the construct header and its explicitly written block delimiters.'];}rv [o,i];}
   ?z==1{?tb[s,i]=='\}'{rv [o,i 1 +];}}
   ?tb[s,i]==';'{i=i 1 +;cl;}
   ?i 1 +<n {
    ?s[i:i 2 +]=='fl' {
-    j:=sw[s,i 2 +];?j>=n{er'C11 fl missing loop form';}
+    j:=sw[s,i 2 +];?j>=n{er jd[s,i,'SLUG P104: Fl missing loop form.'];}
     if ?tb[s,j]=='?' {
-        q:=cp[s,j 1 +];j=sw[s,q[1]];?j>=n{er'C11 repeat missing block';}?tb[s,j]!='\{'{er'C11 counted repeat expects one count expression';}
+        q:=cp[s,j 1 +];j=sw[s,q[1]];?j>=n{er jd[s,i,'SLUG P106: Repeat missing block. Check the construct header and its explicitly written block delimiters.'];}?tb[s,j]!='\{'{er jd[s,i,'SLUG P101: Counted repeat expects one count expression.'];}
         ##! Logic-mode repeat count is Boolean 0/1; condition node is lowered through the ordinary condition evaluator later.
         ##! Reuse a tiny expression by materializing the condition through a nested if around one repeat body.
         b:=pg[s,j 1 +,1,r,d 1 +];LI.ap[o,IR.ac[4,q[0],b[0],[]]];i=b[1];cl;
     }
     ei ?dg[tb[s,j]]==1 {
-        q:=od[s,j];j=sw[s,q[1]];?j>=n{er'C11 repeat missing block';}?tb[s,j]!='\{'{er'C11 counted repeat expects one count expression';}
+        q:=od[s,j];j=sw[s,q[1]];?j>=n{er jd[s,i,'SLUG P106: Repeat missing block. Check the construct header and its explicitly written block delimiters.'];}?tb[s,j]!='\{'{er jd[s,i,'SLUG P101: Counted repeat expects one count expression.'];}
         b:=pg[s,j 1 +,1,r,d 1 +];LI.ap[o,IR.ad[21,[q[0]],b[0],nn,nn]];i=b[1];cl;
     }
     ei ?vi[tb[s,j]]>0 {
-        q:=vo[s,j];v:=q[0];j=sw[s,q[1]];?j>=n{er'C11 fl missing block or operand';}
+        q:=vo[s,j];v:=q[0];j=sw[s,q[1]];?j>=n{er jd[s,i,'SLUG P102: Fl missing block or operand. Check the construct header and its explicitly written block delimiters.'];}
         if ?tb[s,j]=='\{' {
             b:=pg[s,j 1 +,1,r,d 1 +];LI.ap[o,IR.ad[21,[IR.aa[2,v]],b[0],nn,nn]];i=b[1];cl;
         }
@@ -1683,45 +1789,60 @@
                 b:=pg[s,_lj_ 1 +,1,r,d 1 +];LI.ap[o,IR.af[20,v,[_li_[0]],b[0],nn,nn,0]];i=b[1];cl;
             }}
         }
-        a:=od[s,j];j=sw[s,a[1]];?j>=n{er'C11 fl missing block or stop bound';}
+        a:=od[s,j];j=sw[s,a[1]];?j>=n{er jd[s,i,'SLUG P103: Fl missing block or stop bound. Check the construct header and its explicitly written block delimiters.'];}
         if ?tb[s,j]=='\{' {
-            ?a[0][0]!=2{er'C10 compact foreach source must be a local list';}
+            ?a[0][0]!=2{er jd[s,i,'SLUG P100: Compact foreach source must be a local list.'];}
             b:=pg[s,j 1 +,1,r,d 1 +];LI.ap[o,IR.af[20,v,[a[0]],b[0],nn,nn,0]];i=b[1];cl;
         }
-        z:=od[s,j];j=sw[s,z[1]];?j>=n{er'C11 range/slice missing block or bound';}
+        z:=od[s,j];j=sw[s,z[1]];?j>=n{er jd[s,i,'SLUG P105: Range/slice missing block or bound. Check the construct header and its explicitly written block delimiters.'];}
         if ?tb[s,j]=='\{' {
             b:=pg[s,j 1 +,1,r,d 1 +];LI.ap[o,IR.af[22,v,[a[0]],[z[0]],b[0],nn,nn]];i=b[1];cl;
         }
-        u:=od[s,j];j=sw[s,u[1]];?j>=n{er'C59 slice missing block or step';}
+        u:=od[s,j];j=sw[s,u[1]];?j>=n{er jd[s,i,'SLUG P225: Slice missing block or step. Check the construct header and its explicitly written block delimiters.'];}
         if ?tb[s,j]=='\{' {
             b:=pg[s,j 1 +,1,r,d 1 +];LI.ap[o,IR.fy[v,[a[0]],[z[0]],[u[0]],[IR.aa[1,1]],b[0],[nn,nn,0]]];i=b[1];cl;
         }
-        w:=od[s,j];j=sw[s,w[1]];?j>=n{er'C59 slice-step missing block';}?tb[s,j]!='\{'{er'C59 slice-step expects source,start,stop,step';}
+        w:=od[s,j];j=sw[s,w[1]];?j>=n{er jd[s,i,'SLUG P228: Slice-step missing block. Check the construct header and its explicitly written block delimiters.'];}?tb[s,j]!='\{'{er jd[s,i,'SLUG P227: Slice-step expects source,start,stop,step.'];}
         ##! Statically obvious zero step is rejected here; dynamic zero remains a C60 runtime-error audit item.
-        ?w[0][0]==1{?w[0][1]==0{er'C59 slice step cannot be zero';}}
+        ?w[0][0]==1{?w[0][1]==0{er jd[s,i,'SLUG P226: Slice step is zero. Use a positive or negative nonzero integer.'];}}
         b:=pg[s,j 1 +,1,r,d 1 +];LI.ap[o,IR.fy[v,[a[0]],[z[0]],[u[0]],[w[0]],b[0],[nn,nn,0]]];i=b[1];cl;
     }
-    ee {er'C11 unsupported fl form';}
+    ee {er jd[s,i,'SLUG P107: Unsupported fl form.'];}
    }
   }
   ?i 1 +<n {
    ?s[i:i 2 +]=='wl' {
-    i=sw[s,i 2 +];?i>=n{er'N2 expected ? after wl';}?tb[s,i]!='?'{er'N2 expected ? after wl';}
-    c:=cp[s,i 1 +];i=sw[s,c[1]];?i>=n{er'N2 expected block after while condition';}?tb[s,i]!='\{'{er'N2 expected block after while condition';}
+    i=sw[s,i 2 +];?i>=n{er jd[s,i,'SLUG P324: Expected ? after wl.'];}?tb[s,i]!='?'{er jd[s,i,'SLUG P324: Expected ? after wl.'];}
+    c:=cp[s,i 1 +];i=sw[s,c[1]];?i>=n{er jd[s,i,'SLUG P327: Expected block after while condition.'];}?tb[s,i]!='\{'{er jd[s,i,'SLUG P327: Expected block after while condition.'];}
     b:=pg[s,i 1 +,1,r,d 1 +];LI.ap[o,IR.ab[5,c[0],b[0]]];i=b[1];cl;
    }
   }
   _ih_:=0;
   if ?tb[s,i]=='?' {_ih_=1;i=i 1 +;}
-  ei ?i 1 +<n {?s[i:i 2 +]=='if'{_ih_=1;i=sw[s,i 2 +];?i>=n{er'C12 expected ? after if';}?tb[s,i]!='?'{er'C12 expected ? after if';}i=i 1 +;}}
-  ?_ih_==1{q:=na[s,i,r,d];LI.ap[o,q[0]];i=q[1];cl;}
+  ei ?i 1 +<n {?s[i:i 2 +]=='if'{_ih_=1;i=sw[s,i 2 +];?i>=n{er jd[s,i,'SLUG P109: Expected ? after if.'];}?tb[s,i]!='?'{er jd[s,i,'SLUG P109: Expected ? after if.'];}i=i 1 +;}}
+  ?_ih_==1{
+    c:=cp[s,i];i=sw[s,c[1]];?i>=n{er jd[s,i,'SLUG P110: Expected block after condition.'];}?tb[s,i]!='\{'{er jd[s,i,'SLUG P110: Expected block after condition.'];}
+    t:=pg[s,i 1 +,1,r,d];_cs_:=[c[0]];_bs_:=[t[0]];i=sw[s,t[1]];_go_:=1;
+    wl ?_go_==1{
+        _go_=0;
+        ?i 1 +<n{?s[i:i 2 +]=='ei'{
+            i=sw[s,i 2 +];?i>=n{er jd[s,i,'SLUG P108: Expected ? after ei.'];}?tb[s,i]!='?'{er jd[s,i,'SLUG P108: Expected ? after ei.'];}
+            c=cp[s,i 1 +];i=sw[s,c[1]];?i>=n{er jd[s,i,'SLUG P111: Expected block after ei condition.'];}?tb[s,i]!='\{'{er jd[s,i,'SLUG P111: Expected block after ei condition.'];}
+            t=pg[s,i 1 +,1,r,d];LI.ap[_cs_,c[0]];LI.ap[_bs_,t[0]];i=sw[s,t[1]];_go_=1;
+        }}
+    }
+    e:=[];?i 1 +<n{?s[i:i 2 +]=='ee'{i=sw[s,i 2 +];?i>=n{er jd[s,i,'SLUG P112: Expected block after else.'];}?tb[s,i]!='\{'{er jd[s,i,'SLUG P112: Expected block after else.'];}q:=pg[s,i 1 +,1,r,d];e=q[0];i=q[1];}}
+    _tail_:=e;_k_:=ln[_cs_];wl ?_k_>0{_k_=_k_ 1 -;_tail_=[IR.ac[4,_cs_[_k_],_bs_[_k_],_tail_]];}
+    LI.ap[o,_tail_[0]];cl;
+  }
   q:=mz[s,i];?q!=nn{LI.ap[o,q[0]];i=q[1];cl;}
-  q:=ty[s,i,r,d];?q!=nn{LI.ap[o,q[0]];i=q[1];cl;}
+  q:=jy[s,i,r,d];?q!=nn{LI.ap[o,q[0]];i=q[1];cl;}
   q=ry[s,i];?q!=nn{LI.ap[o,q[0]];i=q[1];cl;}
   if ?r!=0{q:=rr[s,i,r];?q!=nn{LI.ap[o,q[0]];i=q[1];cl;}}
-  q:=bk[s,i];?q!=nn{?d==0{er'C6 break/continue outside loop';}LI.ap[o,q[0]];i=q[1];cl;}
+  q:=bk[s,i];?q!=nn{?d==0{er jd[s,i,'SLUG P232: Loop control used outside a loop. Move bl or cl into a loop body.'];}LI.ap[o,q[0]];i=q[1];cl;}
   q:=xf[s,i];?q!=nn{LI.ap[o,q[0]];i=q[1];cl;}
   q=hs[s,i];?q!=nn{LI.ap[o,q[0]];i=q[1];cl;}
+  q=tf[s,i];?q!=nn{LI.ap[o,IR.aa[36,[q[0]]]];i=q[1];?i<n{?tb[s,i]==';'{i=i 1 +;}}cl;}
   q=wf[s,i];?q!=nn{LI.ap[o,q[0]];i=q[1];cl;}
   q=um[s,i];?q!=nn{LI.ap[o,q[0]];i=q[1];cl;}
   q=cs[s,i];?q!=nn{LI.ap[o,q[0]];i=q[1];cl;}
@@ -1741,10 +1862,10 @@
   q=kc[s,i];?q!=nn{LI.ap[o,q[0]];i=q[1];cl;}
   q=pu[s,i];?q!=nn{LI.ap[o,q[0]];i=q[1];cl;}
   q=mz[s,i];?q!=nn{LI.ap[o,q[0]];i=q[1];cl;}
-  q=eb[s,i];?q!=nn{_es_:=q[0];LI.ap[o,_es_[0]];LI.ap[o,_es_[1]];i=q[1];cl;}
+  q=eb[s,i];?q!=nn{_es_:=q[0];_ix_@i:=0;wl ?_ix_<ln[_es_]{LI.ap[o,_es_[_ix_]];_ix_=_ix_ 1 +;}i=q[1];cl;}
   q=az[s,i];?q!=nn{LI.ap[o,q[0]];i=q[1];cl;}
   q=va[s,i];?q!=nn{LI.ap[o,q[0]];i=q[1];?i<n{?tb[s,i]==';'{i=i 1 +;}}cl;}
-  er'N2 unsupported statement';
+  er jd[s,i,'SLUG P003: Cannot interpret this statement. Check the command, assignment or expression delimiters.'];
  }
 }
 
@@ -1760,16 +1881,17 @@
    if ?ln[t[3]]>0{if ?nf[t[2]]==1{?nf[t[3]]==1{rv 1;}}}
    ee{
     c:=t[1];z@i:=0;
-    if ?c[1][0]==1{if ?c[2][0]==1{
+    if ?c[0]==12{_truth_:=c[1];if ?_truth_[0]==1{?_truth_[1]!=0{z=1;}}}
+    ei ?ln[c]>2{if ?[c[0]>=1]+[c[0]<=6]{if ?c[1][0]==1{if ?c[2][0]==1{
      _la_:=c[1][1];_lb_:=c[2][1];q:=c[0];
      ?q==1{?_la_==_lb_{z=1;}}?q==2{?_la_!=_lb_{z=1;}}?q==3{?_la_<_lb_{z=1;}}?q==4{?_la_<=_lb_{z=1;}}?q==5{?_la_>_lb_{z=1;}}?q==6{?_la_>=_lb_{z=1;}}
-    }}
+    }}}}
     ?z==1{?nf[t[2]]==1{rv 1;}}
    }
   }
   ei ?o==5{
    c:=t[1];
-   if ?c[0]==12{a:=c[1];if ?a[0]==1{?a[1]!=0{rv 1;}}}
+   if ?c[0]==12{_truth_:=c[1];if ?_truth_[0]==1{?_truth_[1]!=0{rv 1;}}}
    ei ?c[0]==2{if ?c[1][0]==1{if ?c[2][0]==1{if ?c[1][1]!=c[2][1]{rv 1;}}}}
   }
   ei ?o==21{
@@ -1794,19 +1916,20 @@
  i@i:=0;n@i:=ln[a];
  wl ?i<n {
   t:=a[i];o:=t[0];q:=0; ?[o==12]/[o==35]/[o==24]/[o==33]{rv 1;}
-  if ?o==13{c:=t[1];e:=ni[f,c[1]];if ?e!=nn{?nf[e[2]]==1{rv 1;}}}
+  if ?o==13{c:=t[1];e:=ni[f,c[1]];if ?e!=nn{if ?ar[e[2]]<0{?nf[e[2]]==1{rv 1;}}}}
   ei ?o==4{
    if ?ln[t[3]]>0{if ?ng[t[2],f]==1{?ng[t[3],f]==1{rv 1;}}}
    ee{
     c:=t[1];z@i:=0;
-    if ?c[1][0]==1{if ?c[2][0]==1{
+    if ?c[0]==12{_truth_:=c[1];if ?_truth_[0]==1{?_truth_[1]!=0{z=1;}}}
+    ei ?ln[c]>2{if ?[c[0]>=1]+[c[0]<=6]{if ?c[1][0]==1{if ?c[2][0]==1{
      _la_:=c[1][1];_lb_:=c[2][1];q=c[0];
      ?q==1{?_la_==_lb_{z=1;}}?q==2{?_la_!=_lb_{z=1;}}?q==3{?_la_<_lb_{z=1;}}?q==4{?_la_<=_lb_{z=1;}}?q==5{?_la_>_lb_{z=1;}}?q==6{?_la_>=_lb_{z=1;}}
-    }}
+    }}}}
     ?z==1{?ng[t[2],f]==1{rv 1;}}
    }
   }
-  ei ?o==5{c:=t[1];if ?c[0]==12{a:=c[1];if ?a[0]==1{?a[1]!=0{rv 1;}}}ei ?c[0]==2{if ?c[1][0]==1{if ?c[2][0]==1{if ?c[1][1]!=c[2][1]{rv 1;}}}}}
+  ei ?o==5{c:=t[1];if ?c[0]==12{_truth_:=c[1];if ?_truth_[0]==1{?_truth_[1]!=0{rv 1;}}}ei ?c[0]==2{if ?c[1][0]==1{if ?c[2][0]==1{if ?c[1][1]!=c[2][1]{rv 1;}}}}}
   ei ?o==21{e:=t[1];if ?ln[e]==1{q=e[0];if ?q[0]==1{?q[1]>0{?ng[t[2],f]==1{rv 1;}}}}}
   ei ?o==32{
    if ?t[4]!=nn{?ng[t[4],f]==1{rv 1;}}
@@ -1818,8 +1941,8 @@
 }
 
 ~hc s@s i@i {
-    n@i:=ln[s];?i>=n{rv nn;}?tb[s,i]!='@'{rv nn;}i=i 1 +;?i>=n{er'C53 malformed type annotation';}
-    c:=tb[s,i];_ok_:=0;?c=='i'{_ok_=1;}?c=='u'{_ok_=1;}?c=='f'{_ok_=1;}?c=='s'{_ok_=1;}?c=='b'{_ok_=1;}?_ok_==0{er'C53 malformed type annotation';}i=i 1 +;
+    n@i:=ln[s];?i>=n{rv nn;}?tb[s,i]!='@'{rv nn;}i=i 1 +;?i>=n{er jd[s,i,'SLUG P181: Malformed type annotation.'];}
+    c:=tb[s,i];_ok_:=0;?c=='i'{_ok_=1;}?c=='u'{_ok_=1;}?c=='f'{_ok_=1;}?c=='s'{_ok_=1;}?c=='b'{_ok_=1;}?_ok_==0{er jd[s,i,'SLUG P181: Malformed type annotation.'];}i=i 1 +;
     if ?c=='i' {if ?i<n{if ?tb[s,i]=='8'{i=i 1 +;}ei ?i 1 +<n{if ?s[i:i 2 +]=='16'{i=i 2 +;}ei ?s[i:i 2 +]=='32'{i=i 2 +;}ei ?s[i:i 2 +]=='64'{i=i 2 +;}}}}
     ei ?c=='u' {if ?i<n{if ?tb[s,i]=='8'{i=i 1 +;}ei ?i 1 +<n{if ?s[i:i 2 +]=='16'{i=i 2 +;}ei ?s[i:i 2 +]=='32'{i=i 2 +;}ei ?s[i:i 2 +]=='64'{i=i 2 +;}}}}
     ei ?c=='f' {if ?i 1 +<n{?s[i:i 2 +]=='64'{i=i 2 +;}}}
@@ -1832,7 +1955,7 @@
 ~hd s@s i@i {
     i=sw[s,i];n@i:=ln[s];?i>=n{rv nn;}c:=tb[s,i];
     q:=fp[s,i];if ?q!=nn{rv [[q[0]],q[1]];}
-    ei ?dg[c]==1{q=nu[s,i];rv [[IR.aa[1,q[0]]],q[1]];}
+    ei ?dg[c]==1{q=uq[s,i];rv [[q[0]],q[1]];}
     ei ?c=='\''{q:=qs[s,i];rv [[IR.aa[20,q[0]]],q[1]];}
     ei ?i 2 +<n{if ?s[i:i 2 +]=='@i'{j:=sw[s,i 2 +];if ?j<n{if ?tb[s,j]=='\''{q:=qs[s,j];r:=pi[q[0]];?r[0]==3{rv [[IR.aa[49,[IR.aa[20,q[0]]]]],q[1]];}?r[0]==0{rv [[IR.aa[1,r[1]]],q[1]];}rv [[IR.ab[44,r[1],r[0]]],q[1]];}}}}
     q:=nz[s,i];?q!=nn{rv [[q[0]],q[1]];}rv nn;
@@ -1846,51 +1969,64 @@
     if ?tb[s,i]=='-' {j:=sw[s,i 1 +];?j>=n{rv nn;}?tb[s,j]!='~'{rv nn;}i=j;}
     ?tb[s,i]!='~'{rv nn;}i=sw[s,i 1 +];
     ?i<n{?tb[s,i]=='~'{i=sw[s,i 1 +];}}
-    q:=fn[s,i];?q==nn{er'N2 function name requires exactly two lowercase letters';}
-    m:=q[0];i=sw[s,q[1]];p:=[];_rc_:=BN.nv[];_hr_:=0;_df_:=[];_rq_:=0;_fx_:=0;_pc_:=[];
+    q:=fn[s,i];?q==nn{er jd[s,i,'SLUG P333: Function name requires exactly two lowercase letters.'];}
+    m:=q[0];i=sw[s,q[1]];p:=[];_rc_:=nn;_hr_:=0;_df_:=[];_rq_:=0;_fx_:=0;_pc_:=[];
     if ?i<n {if ?tb[s,i]=='@'{q:=hc[s,i];_rc_=1;_hr_=1;i=sw[s,q];}
         ei ?tb[s,i]=='[' {
-            j:=sw[s,i 1 +];if ?j<n{if ?tb[s,j]=='@'{_rc_=0;_hr_=1;z@i:=1;wl ?z==1{q:=hc[s,j];_rc_=_rc_ 1 +;j=sw[s,q];if ?j<n{if ?tb[s,j]==','{j=sw[s,j 1 +];}ei ?tb[s,j]==']'{z=0;j=sw[s,j 1 +];}ee{er'C53 malformed return contract';}}ee{er'C53 unterminated return contract';}}i=j;}}
+            j:=sw[s,i 1 +];if ?j<n{if ?tb[s,j]=='@'{_rc_=0;_hr_=1;z@i:=1;wl ?z==1{q:=hc[s,j];_rc_=_rc_ 1 +;j=sw[s,q];if ?j<n{if ?tb[s,j]==','{j=sw[s,j 1 +];}ei ?tb[s,j]==']'{z=0;j=sw[s,j 1 +];}ee{er jd[s,i,'SLUG P180: Malformed return contract.'];}}ee{er jd[s,i,'SLUG P185: Unterminated return contract.'];}}i=j;}}
         }
     }
-    _sd_:=0;_vx_:=BN.nv[];
+    _sd_:=0;_vx_:=nn;_guards_:=[];
     wl ?i<n {
         ?tb[s,i]=='\{'{bl;}
         if ?tb[s,i]=='[' {
-            ?_vx_!=nn{er'C53 duplicate variadic capture';}j:=sw[s,i 1 +];q:=vo[s,j];_vx_=q[0];j=sw[s,q[1]];vz[s,j,n,93,'C53 variadic capture missing close bracket'];
-            k@i:=0;z@i:=ln[p];wl ?k<z{?p[k]==_vx_{er'C53 variadic binding duplicates a fixed parameter';}k=k 1 +;}LI.ap[p,_vx_];LI.ap[_pc_,nn];?ln[p]>7{er'C15 native functions support at most seven parameters';}i=sw[s,j 1 +];?_sd_==2{er'C53 invalid variadic header';}_sd_=2;cl;
+            ?_vx_!=nn{er jd[s,i,'SLUG P177: Duplicate variadic capture. Use distinct names within the same scope or module.'];}j:=sw[s,i 1 +];q:=vo[s,j];_vx_=q[0];j=sw[s,q[1]];vz[s,j,n,93,'SLUG P188: Variadic capture missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];
+            k@i:=0;z@i:=ln[p];wl ?k<z{?p[k]==_vx_{er jd[s,i,'SLUG P186: Variadic binding duplicates a fixed parameter. Use distinct names within the same scope or module.'];}k=k 1 +;}LI.ap[p,_vx_];LI.ap[_pc_,nn];?ln[p]>7{er jd[s,i,'SLUG P117: Native functions support at most seven parameters.'];}i=sw[s,j 1 +];?_sd_==2{er jd[s,i,'SLUG P179: Invalid variadic header.'];}_sd_=2;cl;
         }
-        ?_sd_==2{er'C53 variadic capture must be final';}
-        q:=vo[s,i];LI.ap[p,q[0]];?ln[p]>7{er'C15 native functions support at most seven parameters';}i=sw[s,q[1]];_fx_=_fx_ 1 +;_ct_:=BN.nv[];
-        ?i<n{?tb[s,i]=='@'{_cb_:=i;q=hc[s,i];_ct_=s[_cb_ 1 +:q];i=sw[s,q];}}LI.ap[_pc_,_ct_];
-        if ?i<n{if ?tb[s,i]=='='{i=sw[s,i 1 +];d:=hd[s,i];?d==nn{er'C53 unsupported/default expression';}LI.ap[_df_,d[0]];i=sw[s,d[1]];_sd_=1;}ee{?_sd_==1{er'C53 required parameter cannot follow a defaulted parameter';}LI.ap[_df_,nn];_rq_=_rq_ 1 +;}}
-        ee{?_sd_==1{er'C53 required parameter cannot follow a defaulted parameter';}LI.ap[_df_,nn];_rq_=_rq_ 1 +;}
+        ?_sd_==2{er jd[s,i,'SLUG P189: Variadic capture must be final.'];}
+        q:=vo[s,i];LI.ap[p,q[0]];?ln[p]>7{er jd[s,i,'SLUG P117: Native functions support at most seven parameters.'];}i=sw[s,q[1]];_fx_=_fx_ 1 +;_ct_:=nn;
+        ?i<n{?tb[s,i]=='@'{_cb_:=i;q=hc[s,i];_ct_=s[_cb_ 1 +:q];_gc_:=gh[s,_cb_];_pn_:=p[ln[p] 1 -];LI.ap[_guards_,IR.aa[36,[[99,[[2,_pn_]],_gc_,11,1]]]];i=sw[s,q];}}LI.ap[_pc_,_ct_];
+        if ?i<n{if ?tb[s,i]=='='{i=sw[s,i 1 +];d:=hd[s,i];?d==nn{er jd[s,i,'SLUG P184: Unsupported/default expression. Check the default parameter value against the supported default-expression forms.'];}LI.ap[_df_,d[0]];i=sw[s,d[1]];_sd_=1;}ee{?_sd_==1{er jd[s,i,'SLUG P183: Required parameter cannot follow a defaulted parameter.'];}LI.ap[_df_,nn];_rq_=_rq_ 1 +;}}
+        ee{?_sd_==1{er jd[s,i,'SLUG P183: Required parameter cannot follow a defaulted parameter.'];}LI.ap[_df_,nn];_rq_=_rq_ 1 +;}
     }
-    ?i>=n{er'N2 function requires body';}?tb[s,i]!='\{'{er'N2 function requires body';}
-    _pr_:=0 1 -;?_hr_==1{_pr_=_rc_;}q:=pg[s,i 1 +,1,_pr_,0];b:=q[0];?ln[b]==0{er'C3 function body cannot be empty';}
+    ?i>=n{er jd[s,i,'SLUG P334: Function requires body.'];}?tb[s,i]!='\{'{er jd[s,i,'SLUG P334: Function requires body.'];}
+    _pr_:=0 1 -;?_hr_==1{_pr_=_rc_;}q:=pg[s,i 1 +,1,_pr_,0];b:=q[0];?ln[b]==0{er jd[s,i,'SLUG P138: Function body cannot be empty.'];}
     if ?nf[b]==0{if ?ng[b,f]==0{
         _fa_:=ar[b];
-        if ?_fa_==0 1 -{?_hr_==1{?_rc_!=1{er'C53 function return contract arity mismatch';}}_ne_:=[IR.ah[32]];_nr_:=[_ne_];LI.ap[b,IR.aa[12,_nr_]];}
-        ee{er'C25 function body may fall through';}
+        if ?_fa_==0 1 -{?_hr_==1{?_rc_!=1{er jd[s,i,'SLUG P178: Function return contract arity mismatch. Compare the number of arguments or results with the declared contract.'];}}_ne_:=[IR.ah[32]];_nr_:=[_ne_];LI.ap[b,IR.aa[12,_nr_]];}
+        ee{er jd[s,i,'SLUG P135: A value-returning function can reach the end without returning. Add rv on every reachable path or declare a compatible contract.'];}
     }}
-    r:=ar[b];?r==0 2 -{er'C5 function return arity mismatch';}?r==0 1 -{r=0;?_hr_==1{r=_rc_;}}?_hr_==1{?r!=_rc_{er'C53 function return contract arity mismatch';}}
-    _vf_:=0;?_vx_!=nn{_vf_=1;}rv [IR.fd[m,p,b,r],q[1],[m,_rq_,_fx_,_df_,_vf_,_pc_]];
+    r:=ar[b];?r==0 2 -{er jd[s,i,'SLUG P168: Function return value count does not match its declared or inferred return count. Check each rv branch.'];}?r==0 1 -{r=0;?_hr_==1{r=_rc_;}}?_hr_==1{?r!=_rc_{er jd[s,i,'SLUG P178: Function return contract arity mismatch. Compare the number of arguments or results with the declared contract.'];}}
+    if ?ln[_guards_]>0{_gi_:=0;wl ?_gi_<ln[b]{LI.ap[_guards_,b[_gi_]];_gi_=_gi_ 1 +;}b=_guards_;}_vf_:=0;?_vx_!=nn{_vf_=1;}rv [IR.fd[m,p,b,r],q[1],[m,_rq_,_fx_,_df_,_vf_,_pc_,r]];
 }
 
 ##! C53 lookup one parsed function-call descriptor by private function name.
-~jh h n {i@i:=0;k@i:=ln[h];wl ?i<k{q:=h[i];x:=q[0];y:=n;?se[x,y]{rv q;}i=i 1 +;}rv nn;}
+##! Index header names once, only for call normalization. Collision buckets
+##! preserve original declaration order and exact first-match behavior.
+##! Small or very large inputs retain the simple bounded linear lookup.
+~ji n@s k@i {i@i:=0;z@i:=ln[n];a@i:=0;wl ?i<z{a=a 131 * bc[n,i] + k %;i=i1+;}rv a;}
+~jj h {
+ n@i:=ln[h];?n<64{rv [h,[]];}?n>32768{rv [h,[]];}
+ k@i:=n2*;b:=[];i@i:=0;wl ?i<k{LI.ap[b,nn];i=i1+;}
+ i=0;wl ?i<n{q:=h[i];j@i:=ji[q[0],k];a:=b[j];if ?a==nn{a=[];b[j]=a;}LI.ap[a,q];i=i1+;}
+ rv [h,b];
+}
+~jh h n {
+ b:=h[1];if ?ln[b]>0{a:=b[ji[n,ln[b]]];?a==nn{rv nn;}h=a;}ee{h=h[0];}
+ i@i:=0;k@i:=ln[h];wl ?i<k{q:=h[i];x:=q[0];y:=n;?se[x,y]{rv q;}i=i1+;}rv nn;
+}
 
 ##! C53 normalize one call token after every function header is known.
 ##! Defaults become ordinary argument expressions; variadic surplus becomes one list arg.
 ~ja c h {
     a:=c[2];i:=0;n@i:=ln[a];wl ?i<n{je[a[i],h];i=i 1 +;}
     d:=jh[h,c[1]];
-    if ?d==nn{i=0;n=ln[a];wl ?i<n{_de_:=a[i];if ?ln[_de_]==1{?_de_[0][0]==58{er'C60 xx is invalid for this callable';}}i=i 1 +;}rv c;}
-    r:=d[1];f:=d[2];v:=d[4];x:=BN.nv[];n=ln[a];i=0;
-    wl ?i<n{if ?ln[a[i]]==1{if ?a[i][0][0]==58{?i>=f{er'C60 xx is invalid in variadic tail';}x=d[3][i];?x==nn{er'C60 xx used for required function argument';}a[i]=x;}}i=i 1 +;}
-    ?n<r{er'C53 missing required function argument';}
-    if ?v==0{?n>f{er'C5 function argument arity mismatch';}wl ?n<f{x=d[3][n];?x==nn{er'C53 missing required function argument';}LI.ap[a,x];n=n 1 +;}rv c;}
-    ?n<f{wl ?n<f{x=d[3][n];?x==nn{er'C53 missing required function argument';}LI.ap[a,x];n=n 1 +;}}
+    if ?d==nn{i=0;n=ln[a];wl ?i<n{_de_:=a[i];if ?ln[_de_]==1{?_de_[0][0]==58{er'SLUG P248: Xx is invalid for this callable.';}}i=i 1 +;}if ?ln[c[1]]==2{_fn_:=c[1];er sx['SLUG B119: Undefined function: ',_fn_];}rv c;}
+    _rcn_@i:=d[6];if ?ln[c]==3{LI.ap[c,[]];}if ?ln[c]==4{LI.ap[c,_rcn_];}ee{c[4]=_rcn_;}r:=d[1];f:=d[2];v:=d[4];x:=nn;n=ln[a];i=0;
+    wl ?i<n{if ?ln[a[i]]==1{if ?a[i][0][0]==58{?i>=f{er'SLUG P249: Xx is invalid in variadic tail.';}x=d[3][i];?x==nn{er'SLUG P250: Xx used for required function argument.';}a[i]=x;}}i=i 1 +;}
+    ?n<r{de[n,r,f,v,'SLUG P182: A required function argument is missing. Supply its value or use xx only when that parameter has a default.'];}
+    if ?v==0{?n>f{de[n,r,f,v,'SLUG P167: Wrong number of function arguments. Compare the call with the function declaration and any defaults or variadic capture.'];}wl ?n<f{x=d[3][n];?x==nn{er'SLUG P182: A required function argument is missing. Supply its value or use xx only when that parameter has a default.';}LI.ap[a,x];n=n 1 +;}rv c;}
+    ?n<f{wl ?n<f{x=d[3][n];?x==nn{er'SLUG P182: A required function argument is missing. Supply its value or use xx only when that parameter has a default.';}LI.ap[a,x];n=n 1 +;}}
     x=[[0]];LI.pp[x];n=ln[a];i=f;wl ?i<n{LI.ap[x,a[i]];i=i 1 +;}wl ?ln[a]>f{LI.pp[a];}LI.ap[a,[IR.aa[30,x]]];rv c;
 }
 
@@ -1901,18 +2037,18 @@
         ei ?o==90{js[t[2],h];}
         ei ?o==91{je[t[1],h];j@i:=0;wl ?j<ln[t[2]]{je[t[2][j],h];j=j 1 +;}}
         ei ?o==27{je[t[2],h];je[t[3],h];}
-        ei ?o==28{je[t[1],h];je[t[2],h];}
-        ei ?o==30{j@i:=0;k:=ln[t[1]];wl ?j<k{je[t[1][j],h];j=j 1 +;}}
+        ei ?[o==28]/[o==102]{je[t[1],h];je[t[2],h];}
+        ei ?[o==30]/[o==96]{j@i:=0;k:=ln[t[1]];wl ?j<k{je[t[1][j],h];j=j 1 +;}}
         ei ?o==31{je[t[1],h];}
         ei ?o==33{je[t[1],h];je[t[2],h];}
         ei ?[o==34]/[o==36]{je[t[1],h];}
         ei ?o==37{je[t[2],h];}
         ei ?o==38{je[t[1],h];je[t[2],h];}
         ei ?o==41{je[t[1],h];}
-        ei ?o==43{je[t[1],h];je[t[2],h];je[t[3],h];}
+        ei ?[o==43]/[o==103]{je[t[1],h];je[t[2],h];je[t[3],h];}
         ei ?[o==49]/[o==51]/[o==53]/[o==56]{je[t[1],h];}
         ei ?o==57{je[t[1],h];je[t[2],h];}
-        ei ?[o==59]/[o==60]/[o==61]{je[t[1],h];}
+        ei ?[o==59]/[o==60]/[o==61]/[o==98]/[o==99]/[o==101]{je[t[1],h];}
         i=i 1 +;
     }rv e;
 }
@@ -1931,11 +2067,11 @@
         ei ?o==20{je[t[2],h];js[t[3],h];}
         ei ?o==21{je[t[1],h];js[t[2],h];}
         ei ?o==22{je[t[2],h];je[t[3],h];js[t[4],h];}
-        ei ?o==25{je[t[1],h];je[t[2],h];}
+        ei ?o==25{ac[h,t];}
         ei ?o==26{je[t[1],h];j@i:=0;k:=ln[t[2]];wl ?j<k{je[t[2][j],h];j=j 1 +;}je[t[3],h];}
         ei ?o==27{je[t[1],h];}
-        ei ?o==28{je[t[1],h];je[t[2],h];}
-        ei ?o==29{je[t[1],h];je[t[2],h];je[t[3],h];}
+        ei ?[o==28]/[o==102]{ac[h,t];}
+        ei ?o==29{ac[h,t];je[t[3],h];}
         ei ?o==30{je[t[1],h];}
         ei ?o==31{je[t[2],h];}
         ei ?o==32{js[t[1],h];?t[3]!=nn{js[t[3],h];}?t[4]!=nn{js[t[4],h];}}
@@ -1947,35 +2083,36 @@
 }
 
 ##! Normalize root/function call sites after full-program parsing.
-~jn f a h {i@i:=0;n@i:=ln[f];wl ?i<n{js[f[i][2],h];i=i 1 +;}js[a,h];rv 0;}
+~jn f a h {h=jj[h];i@i:=0;n@i:=ln[f];wl ?i<n{js[f[i][2],h];i=i 1 +;}js[a,h];rv 0;}
 
 
 ##! C50 exported/global declaration. Parsed separately from ordinary lexical locals.
 ##! record = [name,initializer-expression,immutable-flag].
 ~gd s@s i@i {
     n@i:=ln[s];?i 2 +>=n{rv nn;}?s[i:i 2 +]!='+:'{rv nn;}j:=sw[s,i 2 +];
-    ?j>=n{er'C50 global declaration missing name';}q:=vo[s,j];v:=q[0];j=sw[s,q[1]];
-    ?j>=n{er'C50 global declaration missing assignment';}m@i:=0;
+    ?j>=n{er jd[s,i,'SLUG P171: Global declaration missing name.'];}q:=vo[s,j];v:=q[0];j=sw[s,q[1]];_ct_:=nn;
+    if ?j<n{if ?tb[s,j]=='@'{_ct_=gh[s,j];j=sw[s,_ct_[3]];}}
+    ?j>=n{er jd[s,i,'SLUG P170: Global declaration missing assignment.'];}m@i:=0;
     if ?tb[s,j]==':' {
-        j=sw[s,j 1 +];?j>=n{er'C50 global declaration missing =';}
-        if ?tb[s,j]==':' {j=sw[s,j 1 +];?j>=n{er'C50 immutable global missing =';}?tb[s,j]!='='{er'C50 immutable global missing =';}m=1;j=j 1 +;}
-        ee {?tb[s,j]!='='{er'C50 global declaration missing =';}j=j 1 +;}
+        j=sw[s,j 1 +];?j>=n{er jd[s,i,'SLUG P169: Global declaration missing =.'];}
+        if ?tb[s,j]==':' {j=sw[s,j 1 +];?j>=n{er jd[s,i,'SLUG P173: Immutable global missing =.'];}?tb[s,j]!='='{er jd[s,i,'SLUG P173: Immutable global missing =.'];}m=1;j=j 1 +;}
+        ee {?tb[s,j]!='='{er jd[s,i,'SLUG P169: Global declaration missing =.'];}j=j 1 +;}
     }
-    ee {er'C50 global declaration requires := or ::=';}
-    e:=ex[s,j];rv [[v,e[0],m],e[1]];
+    ee {er jd[s,i,'SLUG P172: Global declaration requires := or ::=.'];}
+    e:=ex[s,j];if ?_ct_!=nn{rv [[v,e[0],m,_ct_],e[1]];}rv [[v,e[0],m],e[1]];
 }
 
 ##! C44 canonical hosted standard-module imports accepted by the compact frontend.
 ~mi s@s i@i {
-    i=sw[s,i];n@i:=ln[s];?i>=n{rv [0];}?tb[s,i]!='>'{rv [0];}j:=sw[s,i 1 +];?j>=n{er'C13 import missing module URI';}
+    i=sw[s,i];n@i:=ln[s];?i>=n{rv [0];}?tb[s,i]!='>'{rv [0];}j:=sw[s,i 1 +];?j>=n{er jd[s,i,'SLUG P115: Import missing module URI.'];}
     q:=qs[s,j];u:=q[0];j=sw[s,q[1]];
-    ?j>=n{er'C13 import missing alias';}?tb[s,j]!=':'{er'C13 standard import requires alias';}j=sw[s,j 1 +];
-    if ?u=='@std/list'{?j 1 +>=n{er'C13 @std/list requires LI alias';}?s[j:j 2 +]!='LI'{er'C13 @std/list requires LI alias';}rv [1,j 2 +];}
-    ei ?u=='@std/rand'{?j 1 +>=n{er'C44 @std/rand requires RA alias';}?s[j:j 2 +]!='RA'{er'C44 @std/rand requires RA alias';}rv [1,j 2 +];}
-    ei ?u=='@std/fs'{?j 1 +>=n{er'C44 @std/fs requires FS alias';}?s[j:j 2 +]!='FS'{er'C44 @std/fs requires FS alias';}rv [1,j 2 +];}
-    ei ?u=='@std/sys'{?j 1 +>=n{er'C44 @std/sys requires SY alias';}?s[j:j 2 +]!='SY'{er'C44 @std/sys requires SY alias';}rv [1,j 2 +];}
-    ei ?u=='@std/net'{?j 1 +>=n{er'C80 @std/net requires NE alias';}?s[j:j 2 +]!='NE'{er'C80 @std/net requires NE alias';}rv [1,j 2 +];}
-    er'C44 compact frontend unsupported standard module';
+    ?j>=n{er jd[s,i,'SLUG P114: Import missing alias.'];}?tb[s,j]!=':'{er jd[s,i,'SLUG P116: Standard import requires alias.'];}j=sw[s,j 1 +];
+    if ?u=='@std/list'{?j 1 +>=n{er jd[s,i,'SLUG P113: @std/list requires LI alias.'];}?s[j:j 2 +]!='LI'{er jd[s,i,'SLUG P113: @std/list requires LI alias.'];}rv [1,j 2 +];}
+    ei ?u=='@std/rand'{?j 1 +>=n{er jd[s,i,'SLUG P161: @std/rand requires RA alias.'];}?s[j:j 2 +]!='RA'{er jd[s,i,'SLUG P161: @std/rand requires RA alias.'];}rv [1,j 2 +];}
+    ei ?u=='@std/fs'{?j 1 +>=n{er jd[s,i,'SLUG P160: @std/fs requires FS alias.'];}?s[j:j 2 +]!='FS'{er jd[s,i,'SLUG P160: @std/fs requires FS alias.'];}rv [1,j 2 +];}
+    ei ?u=='@std/sys'{?j 1 +>=n{er jd[s,i,'SLUG P162: @std/sys requires SY alias.'];}?s[j:j 2 +]!='SY'{er jd[s,i,'SLUG P162: @std/sys requires SY alias.'];}rv [1,j 2 +];}
+    ei ?u=='@std/net'{?j 1 +>=n{er jd[s,i,'SLUG P281: @std/net requires NE alias.'];}?s[j:j 2 +]!='NE'{er jd[s,i,'SLUG P281: @std/net requires NE alias.'];}rv [1,j 2 +];}
+    er jd[s,i,'SLUG P163: Compact frontend unsupported standard module. Check the standard-library module name and supported target.'];
 }
 
 ##! Shared whole-program parser. Internal mode is carried only by the private sentinel.
@@ -1990,34 +2127,35 @@
         q=gd[s,i];if ?q!=nn{LI.ap[d,q[0]];i=q[1];cl;}
         q=fd[s,i,f];if ?q!=nn{LI.ap[f,q[0]];LI.ap[h,q[2]];i=q[1];cl;}
         q=pg[s,i,0,0,0];b:=q[0];j@i:=0;k@i:=ln[b];wl ?j<k{LI.ap[a,b[j]];j=j 1 +;}
-        e:=q[1];?e<=i{er'C59 root parser made no progress';}i=e;
+        e:=q[1];?e<=i{er jd[s,i,'SLUG P224: Compiler could not advance while parsing the next statement. Check the preceding construct; if valid SLUG reproduces this, report a compiler defect.'];}i=e;
     }
     jn[f,a,h];rv [f,a,d,h];
 }
 
 ##! Public parser entry. The internal sentinel is explicitly reserved and cannot be
 ##! used as a source-level escape hatch into compiler-only callable identities.
-~pa s@s {?fm[s]==1{er'N2 internal parser sentinel is reserved';}rv pn[s];}
+~pa s@s {?fm[s]==1{er'SLUG P335: Internal parser sentinel is reserved.';}rv pn[s];}
 
 ##! Compiler-only linked-source parser entry. Module compilation alone calls px[].
 ~px s@s {p:='##! C63 internal parser source.
-';rv pn[ta[p,s]];}
+';_DMP_=ta[p,s];_DMN_=ln[p];r:=pn[_DMP_];rv r;}
 
 ##! OPT62: one token-dispatch loop for argument, map-key, and hard-pipe syntax.
 ~vh s@s i@i _mode_@i {
     o:=[];n@i:=ln[s];i=sw[s,i];
     wl ?i<n {
         c:=tb[s,i];
-        if ?_mode_==2{?c=='|'{?ln[o]==0{er'C60 empty hard-pipe expression';}rv [o,i];}}
+        if ?_mode_==2{?c=='|'{?ln[o]==0{er jd[s,i,'SLUG P237: Empty hard-pipe expression.'];}rv [o,i];}}
         ee{
-            if ?[c==',']/[c==']']{if ?ln[o]==0{if ?_mode_==0{er'C4 empty argument expression';}ee{er'C63 empty map-key expression';}}rv [o,i];}
-            if ?_mode_==1{?c==':'{?ln[o]==0{er'C63 empty map-key expression';}rv [o,i];}}
+            if ?[c==',']/[c==']']{if ?ln[o]==0{if ?_mode_==0{er jd[s,i,'SLUG P157: Empty argument expression.'];}ee{er jd[s,i,'SLUG P254: Empty map-key expression.'];}}rv [o,i];}
+            if ?_mode_==1{?c==':'{?ln[o]==0{er jd[s,i,'SLUG P254: Empty map-key expression.'];}rv [o,i];}}
         }
+        if ?_mode_==2{?ln[o]==0{_dn_:=dn[s,i];?_dn_!=nn{o=_dn_[0];i=sw[s,_dn_[1]];cl;}}}
         if ?_mode_==0{
             ?ln[o]==0{_dn_:=dn[s,i];?_dn_!=nn{o=_dn_[0];i=sw[s,_dn_[1]];cl;}}
             q:=bv[s,i];?q!=nn{LI.ap[o,q[0]];i=sw[s,q[1]];cl;}
         }
-        _np_@i:=0;_np_=vj[s,i,o,1];?_np_>=0{i=_np_;cl;}q:=BN.nv[];
+        _np_@i:=0;_np_=vj[s,i,o,1];?_np_>=0{i=_np_;cl;}q:=nn;
         if ?_mode_==0{q=ax[s,i];?q!=nn{LI.ap[o,q[0]];i=sw[s,q[1]];cl;}}
         q=zx[s,i,2];?q!=nn{LI.ap[o,q[0]];i=sw[s,q[1]];cl;}
         _np_=vk[s,i,o];?_np_>=0{i=_np_;cl;}
@@ -2026,18 +2164,18 @@
         if ?_mode_==0{q=yp[s,i];?q!=nn{LI.ap[o,q[0]];i=sw[s,q[1]];cl;}}
         q=nz[s,i];?q!=nn{LI.ap[o,q[0]];i=sw[s,q[1]];cl;}
         q=fp[s,i];if ?q!=nn{LI.ap[o,q[0]];i=q[1];}
-        ei ?dg[c]==1 {q=nu[s,i];LI.ap[o,IR.aa[1,q[0]]];i=q[1];}
-        ei ?vi[c]>0 {q:=vo[s,i];LI.ap[o,IR.aa[2,q[0]]];i=q[1];}
+        ei ?dg[c]==1 {q=uq[s,i];LI.ap[o,q[0]];i=q[1];}
+        ei ?vi[c]>0 {q:=vo[s,i];LI.ap[o,jp[s,i,q[0]]];i=q[1];}
         ei ?vv[c,o]==1{i=i 1 +;}
-        ei ?c=='/' {if ?i 1 +<n{if ?tb[s,i 1 +]=='/'{LI.ap[o,IR.ah[14]];i=i 2 +;}ee{LI.ap[o,IR.ag[55]];i=i 1 +;}}ee{LI.ap[o,IR.ag[55]];i=i 1 +;}}
-        ee {if ?_mode_==0{er'C4 unsupported argument-expression token';}ei ?_mode_==1{er'C63 unsupported map-key expression token';}ee{er'C60 unsupported hard-pipe expression token';}}
+        ei ?c=='/'{i=zz[s,i,o];}
+        ee {if ?_mode_==0{er jd[s,i,'SLUG P004: Unsupported argument-expression token. Check for a missing closing bracket, comma or invalid expression.'];}ei ?_mode_==1{er jd[s,i,'SLUG P268: Unsupported map-key expression token.'];}ee{er jd[s,i,'SLUG P247: Unsupported hard-pipe expression token.'];}}
         i=sw[s,i];
     }
-    if ?_mode_==0{er'C4 function call missing close bracket';}ei ?_mode_==1{er'C63 map-key expression missing colon';}ee{er'C60 hard-pipe expression missing close |';}
+    if ?_mode_==0{er jd[s,i,'SLUG P159: Function call missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];}ei ?_mode_==1{er jd[s,i,'SLUG P266: Map-key expression missing colon.'];}ee{er jd[s,i,'SLUG P239: Hard-pipe expression missing close |.'];}
 }
 
 ~vj s@s i@i o _tx_@i {
-    q:=BN.nv[];wl ?1==1{
+    q:=nn;wl ?1==1{
         q=en[s,i];?q!=nn{bl;}
         q=wa[s,i];?q!=nn{bl;}
         q=hp[s,i];?q!=nn{bl;}
@@ -2057,20 +2195,21 @@
 }
 
 ~vk s@s i@i o {
-    q:=BN.nv[];wl ?1==1{
+    q:=nn;wl ?1==1{
+        q=xj[s,i];?q!=nn{bl;}
         q=mx[s,i];?q!=nn{bl;}
         q=lt[s,i];?q!=nn{bl;}
         q=lh[s,i];?q!=nn{bl;}
         q=zs[s,i];?q!=nn{bl;}
         q=lx[s,i];?q!=nn{bl;}
         q=ts[s,i];?q!=nn{bl;}
-        q=tc[s,i];?q!=nn{bl;}
+        q=tc[s,i];?q!=nn{bl;}q=ur[s,i];?q!=nn{bl;}
         q=fv[s,i];?q!=nn{bl;}
         q=kz[s,i];?q!=nn{bl;}
         q=dk[s,i];?q!=nn{bl;}
-        q=ib[s,i];?q!=nn{bl;}
+        q=ib[s,i];?q!=nn{bl;}q=iv[s,i];?q!=nn{bl;}
         q=md[s,i];?q!=nn{bl;}
-        q=yb[s,i];?q!=nn{bl;}
+        q=yb[s,i];?q!=nn{bl;}q=sj[s,i];?q!=nn{bl;}
         q=rn[s,i];?q!=nn{bl;}
         bl;
     }
@@ -2078,7 +2217,7 @@
 }
 
 ~vq s@s i@i o {
-    q:=BN.nv[];wl ?1==1{
+    q:=nn;wl ?1==1{
         q=va[s,i];?q!=nn{bl;}
         q=tf[s,i];?q!=nn{bl;}
         q=tq[s,i];?q!=nn{bl;}
@@ -2092,7 +2231,7 @@
 }
 
 ~vz s@s j@i n@i c@i e@s {
-    ?j>=n{er e;}?tb[s,j]!=c{er e;}rv 0;
+    ?j>=n{er jd[s,j,e];}?tb[s,j]!=c{er jd[s,j,e];}rv 0;
 }
 
 ~vv c a {if ?c=='+'{LI.ap[a,IR.ag[3]];rv 1;}ei ?c=='-'{LI.ap[a,IR.ag[4]];rv 1;}ei ?c=='*'{LI.ap[a,IR.ag[5]];rv 1;}ei ?c=='^'{LI.ap[a,IR.ag[89]];rv 1;}ei ?c=='%'{LI.ap[a,IR.ah[15]];rv 1;}rv 0;}
@@ -2105,3 +2244,90 @@
     j@i:=0;j=sw[s,i 2 +];?j>=n{rv n;}
     _br_@i:=0;_br_=tb[s,j];?_br_!=91{rv n;}rv j;
 }
+
+##! Shared header readers, without requiring a nonempty function body.
+##! Return [body index, exact contract key, raw return prefix, parameter start].
+~tj s@s i@i {
+ i=sw[s,i];n@i:=ln[s];b:=i;r:='';_sig_:='R';j@i:=0;
+ if ?i<n{if ?tb[s,i]=='@'{j:=hc[s,i];_sig_=ta[_sig_,s[i:j]];i=sw[s,j];}
+ ei ?tb[s,i]=='['{j:=sw[s,i 1 +];if ?j<n{if ?tb[s,j]=='@'{_sig_=ta[_sig_,'['];wl ?j<n{q:=hc[s,j];_sig_=ta[_sig_,s[j:q]];j=sw[s,q];if ?tb[s,j]==','{_sig_=ta[_sig_,','];j=sw[s,j 1 +];cl;}?tb[s,j]!=']'{er jd[s,i,'SLUG P180: Malformed return contract.'];}_sig_=ta[_sig_,']'];i=sw[s,j 1 +];bl;}}}}}
+ r=s[b:i];_pstart_:=i;_sig_=ta[_sig_,'P'];_seen_:=[:];_default_:=0;k@i:=0;
+ wl ?i<n{
+  ?tb[s,i]=='\{'{rv [i,_sig_,r,_pstart_];}
+  if ?tb[s,i]=='['{j:=sw[s,i 1 +];q:=vo[s,j];?in[q[0],_seen_]{er jd[s,i,'SLUG P187: Variadic binding duplicates fixed parameter. Use distinct names within the same scope or module.'];}j=sw[s,q[1]];?tb[s,j]!=']'{er jd[s,i,'SLUG P188: Variadic capture missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];}i=sw[s,j 1 +];?tb[s,i]!='\{'{er jd[s,i,'SLUG P189: Variadic capture must be final.'];}rv [i,ta[_sig_,'V'],r,_pstart_];}
+  q:=vo[s,i];?in[q[0],_seen_]{er jd[s,i,'SLUG P176: Duplicate method parameter. Use distinct names within the same scope or module.'];}mu[_seen_,q[0],1];k=k 1 +;?k>7{er jd[s,i,'SLUG P117: Native functions support at most seven parameters.'];}i=sw[s,q[1]];_sig_=ta[_sig_,'|'];
+  ?tb[s,i]=='@'{j=hc[s,i];_sig_=ta[_sig_,s[i:j]];i=sw[s,j];}
+  if ?tb[s,i]=='='{i=sw[s,i 1 +];q=hd[s,i];?q==nn{er jd[s,i,'SLUG P184: Unsupported/default expression. Check the default parameter value against the supported default-expression forms.'];}i=sw[s,q[1]];_sig_=ta[_sig_,'D'];_default_=1;}
+  ee{?_default_==1{er jd[s,i,'SLUG P183: Required parameter cannot follow a defaulted parameter.'];}_sig_=ta[_sig_,'N'];}
+ }
+ er jd[s,i,'SLUG P175: Method missing body. Check the construct header and its explicitly written block delimiters.'];
+}
+
+##! Binding contract = [runtime kind, integer width in bits, unsigned flag, end].
+~gh s@s i@i {j:=hc[s,i];c:=tb[s,i 1 +];k:=1;w:=64;u:=0;?c=='s'{k=2;}ei ?c=='f'{k=9;}ei ?c=='b'{k=6;}ei ?c=='u'{u=1;k=16;}
+ if ?[k==1]/[k==16]{if ?j>i 2 +{w=@i|s[i 2 +:j]|;}}rv [k,w,u,j];}
+
+##! Lexically detect an indexed target followed by assignment. Do not parse its RHS
+##! while determining the preceding expression's optional-semicolon boundary.
+~gq s@s i@i {n@i:=ln[s];?i>=n{rv 0;}?vi[tb[s,i]]==0{rv 0;}q:=vo[s,i];j:=sw[s,q[1]];?j>=n{rv 0;}?tb[s,j]!='['{rv 0;}wl ?j<n{?tb[s,j]!='['{bl;}j=sw[s,gk[s,j] 1 +];}?j>=n{rv 0;}
+ if ?tb[s,j]==':'{k:=sw[s,j 1 +];?k<n{?tb[s,k]=='='{rv 1;}}}ei ?tb[s,j]=='='{k:=sw[s,j 1 +];?k>=n{rv 1;}?tb[s,k]!='='{rv 1;}}rv 0;}
+
+##! Insert return-value contract checks in every path (not nested lambda expressions).
+~gy a c {i@i:=0;n@i:=ln[a];wl ?i<n{t:=a[i];o@i:=t[0];if ?o==12{?ln[t[1]]!=1{er'SLUG P300: Lambda return contract expects a single value.';}_e_:=t[1][0];t[1]=[[[99,_e_,c,0]]];}
+ ei ?o==4{gy[t[2],c];gy[t[3],c];}ei ?o==5{gy[t[2],c];}
+ ei ?o==20{gy[t[3],c];}ei ?o==21{gy[t[2],c];}ei ?o==22{gy[t[4],c];}ei ?o==37{gy[t[6],c];}
+ ei ?o==32{gy[t[1],c];?t[3]!=nn{gy[t[3],c];}?t[4]!=nn{gy[t[4],c];}}
+ i=i 1 +;}rv a;}
+
+##! Decimal limb parser, exact unsigned literals above INT64_MAX.
+~un t@s {n@i:=ln[t];?n==0{er'SLUG P243: Missing decimal.';}h@i:=0;l@i:=0;i@i:=0;wl ?i<n{c@i:=bc[t,i];?c<48{er'SLUG P242: Invalid decimal digit.';}?c>57{er'SLUG P242: Invalid decimal digit.';}v@i:=l 10 * c 48 - +;h=h 10 * v 4294967296$ // +;?h>4294967295$ {er'SLUG P236: Decimal integer literal exceeds the unsigned 64-bit range. Maximum is 18446744073709551615.';}l=v 4294967296$ %;i=i 1 +;}
+ if ?h<2147483648$ {rv [1,h 4294967296$ * l +];}rv [97,l,h];}
+~uq s@s i@i {n@i:=ln[s];b:=i;wl ?i<n{?dg[tb[s,i]]==0{bl;}i=i 1 +;}?i==b{rv nn;}q:=un[s[b:i]];j:=sw[s,i];?j<n{?tb[s,j]=='$'{_mark_:=0;if ?j 1 +<n{_mc_:=tb[s,j 1 +];if ?[_mc_>=65]+[_mc_<=90]{_mf_:=fn[s,j];if ?_mf_!=nn{_mark_=1;}}}?_mark_==0{i=j 1 +;}}}rv [q,i];}
+~ur s@s i@i {n@i:=ln[s];?i 2 +>=n{rv nn;}?s[i:i 2 +]!='@u'{rv nn;}j:=hc[s,i];if ?j<n{?dg[tb[s,j]]==1{j=i 2 +;}}w@i:=64;?j>i 2 +{w=@i|s[i 2 +:j]|;}j=sw[s,j];?j>=n{er jd[s,i,'SLUG P246: Unsigned cast missing value.'];}
+ if ?tb[s,j]=='|'{q:=pe[s,j 1 +];k:=sw[s,q[1]];vz[s,k,n,124,'SLUG P245: Unsigned cast missing close |.'];rv [[98,q[0],0,w],k 1 +];}
+ q:=rx[s,j];rv [[98,q[0],0,w],q[1]];}
+~uk t@s {q:=un[t];if ?q[0]==1{rv [44,q[1],1];}l@i:=q[1];h@i:=q[2];?h==2147483648$ {?l==0{rv [44,9223372036854775807$,2];}}er'SLUG P244: Negative integer literal exceeds the signed 64-bit range. Use a value from -9223372036854775808 to 9223372036854775807.';}
+
+##! Lexical slice recognition, before parsing a speculative bound.
+~zc s@s j@i {n:=ln[s];j=j 1 +;wl ?j<n{c:=tb[s,j];if ?c=='\''{q:=qs[s,j];j=q[1];cl;}ei ?c=='['{j=gk[s,j] 1 +;cl;}ei ?c==']'{rv 0;}ei ?c==':'{rv 1;}j=j 1 +;}rv 0;}
+
+##! Closure result tuple: apply per-result contracts, then return one tagged list.
+~xh a c {i@i:=0;n@i:=ln[a];wl ?i<n{t:=a[i];o@i:=t[0];
+ if ?o==12{_v_:=t[1];if ?ln[c]>0{?ln[_v_]!=ln[c]{er'SLUG P304: Result tuple contract arity mismatch. Compare the number of arguments or results with the declared contract.';}j:=0;wl ?j<ln[_v_]{_v_[j]=[[99,_v_[j],c[j],0]];j=j 1 +;}}t[1]=[[[30,_v_]]];}
+ ei ?o==35{er'SLUG P296: Forwarded named multi-result in lambda requires tuple forwarding.';}
+ ei ?o==4{xh[t[2],c];xh[t[3],c];}ei ?o==5{xh[t[2],c];}
+ ei ?o==20{xh[t[3],c];}ei ?o==21{xh[t[2],c];}ei ?o==22{xh[t[4],c];}ei ?o==37{xh[t[6],c];}
+ ei ?o==32{xh[t[1],c];?t[3]!=nn{xh[t[3],c];}?t[4]!=nn{xh[t[4],c];}}
+ i=i 1 +;}rv a;}
+
+##! Value-producing list append/insert: the actual mutated list remains the result.
+~xj s@s i@i {n@i:=ln[s];?i 5 +>=n{rv nn;}p:=s[i:i 5 +];_op_:=0;if ?p=='LI.ap'{_op_=102;}ei ?p=='LI.ip'{_op_=103;}?_op_==0{rv nn;}
+ j:=sw[s,i 5 +];?j>=n{rv nn;}?tb[s,j]!='['{rv nn;}a:=ae[s,j 1 +];j=sw[s,a[1]];vz[s,j,n,44,'SLUG P364: List mutation missing comma.'];b:=ae[s,j 1 +];j=sw[s,b[1]];
+ if ?_op_==102{vz[s,j,n,93,'SLUG P308: LI.ap missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];rv [[102,a[0],b[0]],j 1 +];}
+ vz[s,j,n,44,'SLUG P310: LI.ip missing second comma.'];c:=ae[s,j 1 +];j=sw[s,c[1]];vz[s,j,n,93,'SLUG P309: LI.ip missing close bracket. Check the matching opening bracket and the expression immediately before the expected ].'];rv [[103,a[0],b[0],c[0]],j 1 +];
+}
+
+##! A complete simultaneous target run owns its assignment boundary.
+##! Scan actual atom names, not whitespace; don't steal a comparison or indexed access.
+~xa s@s i@i {n@i:=ln[s];j:=i;z:=0;wl ?j<n{?vi[tb[s,j]]==0{bl;}q:=vo[s,j];j=sw[s,q[1]];z=z 1 +;?j<n{if ?tb[s,j]=='@'{j=sw[s,hc[s,j]];}}}
+ ?z<2{rv 0;}?j>=n{rv 0;}if ?tb[s,j]==':'{j=sw[s,j 1 +];?j>=n{rv 0;}if ?tb[s,j]==':'{j=sw[s,j 1 +];}?j>=n{rv 0;}?tb[s,j]=='='{rv 1;}rv 0;}
+ if ?tb[s,j]=='='{j=sw[s,j 1 +];?j>=n{rv 1;}?tb[s,j]!='='{rv 1;}}rv 0;}
+
+##! Linked-source offset (not a physical source-file location).
+~jd @s s@s i@i m@s {
+ if ?ln[_DMP_]>0{if ?se[s,_DMP_]{if ?i>=_DMN_{
+  _at_:=i _DMN_ -;q:=nn;tr{q=ML.dq[_at_];}ca _maperr_{q=nn;}
+  if ?q!=nn{p:=q[0];l:=q[1];c:=q[2];_ls_:=@s|l|;_cs_:=@s|c|;_msg_:=sx[p,':'];_msg_=sx[_msg_,_ls_];_msg_=sx[_msg_,':'];_msg_=sx[_msg_,_cs_];_msg_=sx[_msg_,': '];er sx[_msg_,m];}
+  _pos_:=@s|_at_|;_msg_:=sx[m,' Linked-source offset (zero-based): '];er sx[_msg_,_pos_];
+ }}}
+ er sx[m,''];
+ rv m;
+}
+
+~de n@i r@i f@i v@i m@s {_n_:=@s|n|;_r_:=@s|r|;_f_:=@s|f|;_text_:=sx[m,' Received: '];_text_=sx[_text_,_n_];_text_=sx[_text_,'. Required: '];_text_=sx[_text_,_r_];if ?v==0{_text_=sx[_text_,'. Maximum: '];_text_=sx[_text_,_f_];}ee{_text_=sx[_text_,'. Variadic arguments are allowed'];}er sx[_text_,'.'];}
+
+##! Private repeated pure call-sequence helpers.
+~ac h t{je[t[1],h];je[t[2],h];rv 0;}
+
+##! Exact division token matches two slash symbols across insignificant layout.
+~zz s@s i@i o {j@i:=sw[s,i1+];if ?j<ln[s]{if ?tb[s,j]=='/'{LI.ap[o,IR.ah[14]];rv j1+;}}LI.ap[o,IR.ag[55]];rv i1+;}

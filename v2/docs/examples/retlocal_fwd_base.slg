@@ -1,0 +1,1 @@
+~aa {r:=bb[];rv r;}~bb {rv [7];}a:=aa[];co[a[0]];

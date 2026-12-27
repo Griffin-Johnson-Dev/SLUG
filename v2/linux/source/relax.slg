@@ -63,7 +63,7 @@
     wl ?i<n{
         if ?i==f{
             v=bd[b,q];v=v q 4 + +;v=mp[c,s,v] j 2 + -;
-            if ?v 128 +<0{er'OPT56 backward displacement overflow';}?v>127{er'OPT56 forward displacement overflow';}?v<0{v=v 256 +;}
+            if ?v 128 +<0{er'SLUG B195: Backward displacement overflow.';}?v>127{er'SLUG B196: Forward displacement overflow.';}?v<0{v=v 256 +;}
             o=235;?h==1{o=b[q 1 -] 16 -;}
             bw[b,j,o];bw[b,j 1 +,v];j=j 2 +;i=q 4 +;
             l=l 1 +;f=n;?l<m{q=c[l];h=u[l];f=q 1 -;?h==1{f=f 1 -;}}
@@ -80,7 +80,7 @@
         if ?o==0{
             q=mp[c,s,q];v=mp[c,s,v] q h + -;
             if ?h==4{BT.pt[b,q,v];}
-            ee{if ?v 128 +<0{er'OPT42 short backward overflow';}?v>127{er'OPT42 short forward overflow';}?v<0{v=v 256 +;}b[q]=v;}
+            ee{if ?v 128 +<0{er'SLUG B190: Short backward overflow.';}?v>127{er'SLUG B191: Short forward overflow.';}?v<0{v=v 256 +;}b[q]=v;}
         }
         i=i 1 +;
     }
@@ -129,12 +129,14 @@
     m=ln[c];?m==0{rv [b,p,k,r,t,w,_static_];}
     ##! Compact code/data bytes once, then rebase every surviving recorded
     ##! branch and patch. The original image was already fully validated.
-    i=0;j=0;l=0;n=ln[b];z=c[0];_new_:=[];
+    i=0;j=0;l=0;n=ln[b];z=c[0];
+    ##! Stable in-place compaction: write cursor never overtakes read cursor.
+    ##! Original offset tables remain intact until every surviving fixup is rebased.
     wl ?i<n{
         if ?i==z{i=f[l];l=l 1 +;z=n;?l<m{z=c[l];}}
-        ee{d=b[i];LI.ap[_new_,d];i=i 1 +;j=j 1 +;}
+        ee{if ?i!=j{b[j]=b[i];}i=i 1 +;j=j 1 +;}
     }
-    b=_new_;
+    wl ?n>j{LI.pp[b];n=n 1 -;}
     ##! Filter/rebase candidate branch positions (ordered by emission).
     i=0;m=ln[p];_np_:=[];_nk_:=[];
     wl ?i<m{
@@ -146,11 +148,11 @@
     i=0;m=ln[r];o@i:=0;_nr_:=[];_nt_:=[];_nw_:=[];
     wl ?i<m{
         d=r[i];l=rg[g,d];if ?v[l]==1{
-            z=t[i];o=rg[g,z];?v[o]==0{er'OPT43 relocation points into pruned code';}
+            z=t[i];o=rg[g,z];?v[o]==0{er'SLUG B192: Relocation points into pruned code.';}
             d=dm[f,s,d];z=dm[f,s,z];l=w[i];LI.ap[_nr_,d];LI.ap[_nt_,z];LI.ap[_nw_,l];
             z=z d l + -;
             if ?l==4{BT.pt[b,d,z];}
-            ee{?z 128 +<0{er'OPT43 short relocation underflow';}?z>127{er'OPT43 short relocation overflow';}?z<0{z=z 256 +;}bw[b,d,z];}
+            ee{?z 128 +<0{er'SLUG B194: Short relocation underflow.';}?z>127{er'SLUG B193: Short relocation overflow.';}?z<0{z=z 256 +;}bw[b,d,z];}
         }i=i 1 +;
     }
     ##! Static records have not been emitted. Filter and rebase just

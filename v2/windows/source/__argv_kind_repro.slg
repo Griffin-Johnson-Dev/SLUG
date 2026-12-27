@@ -1,8 +1,0 @@
->'@std/sys':SY
-a:=SY.av[];
-co[ty[a]];
-co[ty[a[0]]];
-co[a[0]];
-s:=a[0];
-co[ty[s]];
-co[s];
